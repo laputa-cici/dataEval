@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dataEval Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">dataEval</p>
+          <h1>数据集质量评估看板</h1>
+        </div>
+        <div class="status" id="run-status">Loading report</div>
+      </section>
+
+      <section class="summary-grid">
+        <article class="score-panel">
+          <span class="label">总评分</span>
+          <strong id="final-score">--</strong>
+          <span id="risk-level" class="pill">--</span>
+        </article>
+        <article>
+          <span class="label">数据集</span>
+          <strong id="dataset-name">--</strong>
+          <p id="dataset-meta">--</p>
+        </article>
+        <article>
+          <span class="label">样本量</span>
+          <strong id="sample-count">--</strong>
+          <p>当前评估样本数</p>
+        </article>
+        <article>
+          <span class="label">高质量候选</span>
+          <strong id="quality-candidate">--</strong>
+          <p>三大维度均需达到 90 分</p>
+        </article>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>三大维度</h2>
+        </div>
+        <div class="dimension-grid" id="dimensions"></div>
+      </section>
+
+      <section class="section layout">
+        <div>
+          <div class="section-head">
+            <h2>指标评分</h2>
+          </div>
+          <div class="indicator-list" id="indicators"></div>
+        </div>
+        <aside>
+          <div class="section-head">
+            <h2>问题与建议</h2>
+          </div>
+          <div class="issue-list" id="issues"></div>
+        </aside>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

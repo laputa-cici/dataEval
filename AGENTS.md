@@ -27,4 +27,22 @@ Build an MVP that can ingest datasets and metadata, run a configurable set of me
 
 ## Expected Commands
 
-Commands are not finalized yet. Add setup, dev, test, and evaluation commands here once the tech stack is chosen.
+Run the demo evaluation:
+
+```bash
+python3 -m dataeval examples/sample_traffic_dataset/manifest.json -o reports/latest-report.json
+```
+
+Run tests:
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+Preview the dashboard:
+
+```bash
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/frontend/`.

@@ -78,14 +78,15 @@ Start with text/JSON/CSV datasets because they cover many LLM/RAG and structured
 - Local filesystem or object storage for datasets and reports.
 - JSON files for early-stage metric configs.
 
-## Backend Candidates
+## Current Backend
 
 - Python for evaluation operators and data profiling.
-- FastAPI for API service.
-- Pandas, NumPy, Pydantic, scikit-learn, and optional Great Expectations for data checks.
+- The MVP intentionally uses only the Python standard library so a new computer can run the demo immediately.
+- FastAPI can be added after the operator/report contract stabilizes.
+- Pandas, NumPy, Pydantic, scikit-learn, and optional Great Expectations can be introduced when larger datasets require them.
 
-## Frontend Candidates
+## Current Frontend
 
-- React or Next.js for dashboard.
-- ECharts or Recharts for charts.
-- A compact operational dashboard style rather than a marketing landing page.
+- Static HTML/CSS/JavaScript dashboard under `frontend/`.
+- It reads `reports/latest-report.json`.
+- React or Next.js can be added after the first dashboard workflows are validated.

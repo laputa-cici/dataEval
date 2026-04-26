@@ -1,0 +1,13 @@
+event_id,road_section,toll_station,event_type,severity,weather,occurred_at,description,disposal_status
+E001,G15-Shenhai-Hangzhou,Ningbo-East,congestion,medium,clear,2026-01-10,Peak-hour congestion near interchange,closed
+E002,G60-Hukun-Jiaxing,Jiaxing-South,accident,high,rain,2026-01-11,Two-car rear-end accident occupying right lane,closed
+E003,S2-Hangyong-Shaoxing,Shaoxing-North,construction,low,clear,2026-01-12,Temporary lane closure for pavement maintenance,closed
+E004,G25-Changshen-Huzhou,Huzhou-West,weather,medium,fog,2026-01-13,Low visibility warning on bridge section,monitoring
+E005,G15-Shenhai-Taizhou,Taizhou-South,device_fault,low,clear,2026-01-14,CCTV signal interruption at monitoring point,processing
+E006,G92-Hangzhou-Bay,Ningbo-North,congestion,medium,clear,2026-01-15,Holiday return traffic queue at toll station,closed
+E007,G60-Hukun-Jinhua,Jinhua-East,accident,high,clear,2026-01-16,Truck breakdown with secondary collision risk,closed
+E008,S26-Zhuyong-Shaoxing,Shaoxing-South,construction,low,rain,2026-01-17,Night maintenance with temporary speed limit,closed
+E009,G25-Changshen-Lishui,Lishui,weather,medium,snow,2026-01-18,Icy road surface warning on mountain section,monitoring
+E010,G15-Shenhai-Wenzhou,Wenzhou-East,device_fault,low,clear,2026-01-19,Toll gate sensor abnormal reading,processing
+E011,G92-Hangzhou-Bay,Ningbo-North,congestion,medium,clear,2026-01-15,Holiday return traffic queue at toll station,closed
+E012,,Hangzhou-West,accident,high,rain,2026-01-20,Missing road section should be flagged,processing

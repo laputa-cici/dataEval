@@ -1,0 +1,270 @@
+{
+  "dataset": {
+    "dataset_id": "traffic-events-demo",
+    "name": "Traffic Events Demo Dataset",
+    "dataset_type": "structured_event_dataset",
+    "domain": "zhejiang_transportation"
+  },
+  "summary": {
+    "final_score": 98.32,
+    "risk_level": "excellent",
+    "high_quality_candidate": true,
+    "sample_count": 12,
+    "operator_count": 7
+  },
+  "dimensions": {
+    "documentation": {
+      "name": "Documentation",
+      "score": 100.0,
+      "risk_level": "excellent",
+      "indicator_count": 1
+    },
+    "data_quality": {
+      "name": "Data Quality",
+      "score": 99.54,
+      "risk_level": "excellent",
+      "indicator_count": 3
+    },
+    "model_application": {
+      "name": "Model Application",
+      "score": 95.41,
+      "risk_level": "excellent",
+      "indicator_count": 3
+    }
+  },
+  "indicators": [
+    {
+      "metric_id": "DOC-001",
+      "metric_name": "Documentation completeness checklist",
+      "score": 100.0,
+      "risk_level": "excellent",
+      "status": "completed",
+      "evidence": [
+        "21/21 documentation checklist items are present."
+      ],
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "metric_id": "DQ-005",
+      "metric_name": "Format compliance",
+      "score": 100.0,
+      "risk_level": "excellent",
+      "status": "completed",
+      "evidence": [
+        "1/1 files are readable.",
+        "1/1 files match schema."
+      ],
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "metric_id": "DQ-008",
+      "metric_name": "Structural completeness",
+      "score": 98.61,
+      "risk_level": "excellent",
+      "status": "completed",
+      "evidence": [
+        "Required-field missing rate is 1.39%."
+      ],
+      "issue_count": 1,
+      "recommendations": [
+        "Fill required fields or adjust required-field rules."
+      ]
+    },
+    {
+      "metric_id": "DQ-012",
+      "metric_name": "Content cleanliness",
+      "score": 100.0,
+      "risk_level": "excellent",
+      "status": "completed",
+      "evidence": [
+        "Duplicate row rate is 0.00%."
+      ],
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "metric_id": "MA-013",
+      "metric_name": "Content diversity",
+      "score": 99.37,
+      "risk_level": "excellent",
+      "status": "completed",
+      "evidence": [
+        "Observed 5/5 expected classes.",
+        "Normalized label entropy is 98.73%."
+      ],
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "metric_id": "MA-014",
+      "metric_name": "Scale completeness",
+      "score": 100.0,
+      "risk_level": "excellent",
+      "status": "completed",
+      "evidence": [
+        "Dataset has 12 samples; configured minimum is 10."
+      ],
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "metric_id": "MA-015",
+      "metric_name": "Content timeliness",
+      "score": 86.85,
+      "risk_level": "good",
+      "status": "completed",
+      "evidence": [
+        "Latest timestamp is 2026-01-20T00:00:00; age is 96 days."
+      ],
+      "issue_count": 0,
+      "recommendations": []
+    }
+  ],
+  "operator_results": [
+    {
+      "metric_id": "DOC-001",
+      "metric_name": "Documentation completeness checklist",
+      "status": "completed",
+      "raw_values": {
+        "present": 21,
+        "total": 21,
+        "missing": []
+      },
+      "score": 100.0,
+      "risk_level": "excellent",
+      "evidence": [
+        "21/21 documentation checklist items are present."
+      ],
+      "sample_issues": [],
+      "confidence": 0.85,
+      "recommendations": []
+    },
+    {
+      "metric_id": "DQ-005",
+      "metric_name": "Format compliance",
+      "status": "completed",
+      "raw_values": {
+        "readable_files": 1,
+        "total_files": 1,
+        "schema_matched_files": 1
+      },
+      "score": 100.0,
+      "risk_level": "excellent",
+      "evidence": [
+        "1/1 files are readable.",
+        "1/1 files match schema."
+      ],
+      "sample_issues": [],
+      "confidence": 0.95,
+      "recommendations": []
+    },
+    {
+      "metric_id": "DQ-008",
+      "metric_name": "Structural completeness",
+      "status": "completed",
+      "raw_values": {
+        "missing_required": 1,
+        "total_required_cells": 72,
+        "missing_rate": 0.013888888888888888
+      },
+      "score": 98.61,
+      "risk_level": "excellent",
+      "evidence": [
+        "Required-field missing rate is 1.39%."
+      ],
+      "sample_issues": [
+        {
+          "row": 12,
+          "missing_required": [
+            "road_section"
+          ]
+        }
+      ],
+      "confidence": 0.95,
+      "recommendations": [
+        "Fill required fields or adjust required-field rules."
+      ]
+    },
+    {
+      "metric_id": "DQ-012",
+      "metric_name": "Content cleanliness",
+      "status": "completed",
+      "raw_values": {
+        "duplicate_rows": 0,
+        "duplicate_rate": 0.0
+      },
+      "score": 100.0,
+      "risk_level": "excellent",
+      "evidence": [
+        "Duplicate row rate is 0.00%."
+      ],
+      "sample_issues": [],
+      "confidence": 0.9,
+      "recommendations": []
+    },
+    {
+      "metric_id": "MA-013",
+      "metric_name": "Content diversity",
+      "status": "completed",
+      "raw_values": {
+        "label_counts": {
+          "congestion": 3,
+          "accident": 3,
+          "construction": 2,
+          "weather": 2,
+          "device_fault": 2
+        },
+        "coverage": 1.0,
+        "entropy": 0.9873179343530822,
+        "missing_classes": []
+      },
+      "score": 99.37,
+      "risk_level": "excellent",
+      "evidence": [
+        "Observed 5/5 expected classes.",
+        "Normalized label entropy is 98.73%."
+      ],
+      "sample_issues": [],
+      "confidence": 0.85,
+      "recommendations": []
+    },
+    {
+      "metric_id": "MA-014",
+      "metric_name": "Scale completeness",
+      "status": "completed",
+      "raw_values": {
+        "sample_count": 12,
+        "minimum_samples": 10
+      },
+      "score": 100.0,
+      "risk_level": "excellent",
+      "evidence": [
+        "Dataset has 12 samples; configured minimum is 10."
+      ],
+      "sample_issues": [],
+      "confidence": 0.9,
+      "recommendations": []
+    },
+    {
+      "metric_id": "MA-015",
+      "metric_name": "Content timeliness",
+      "status": "completed",
+      "raw_values": {
+        "timestamp_min": "2026-01-10T00:00:00",
+        "timestamp_max": "2026-01-20T00:00:00",
+        "max_age_days": 730
+      },
+      "score": 86.85,
+      "risk_level": "good",
+      "evidence": [
+        "Latest timestamp is 2026-01-20T00:00:00; age is 96 days."
+      ],
+      "sample_issues": [],
+      "confidence": 0.85,
+      "recommendations": []
+    }
+  ],
+  "generated_at": "2026-04-26T15:09:42.638673+00:00"
+}

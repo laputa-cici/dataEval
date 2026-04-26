@@ -1,0 +1,66 @@
+{
+  "dataset_id": "traffic-events-demo",
+  "name": "Traffic Events Demo Dataset",
+  "dataset_type": "structured_event_dataset",
+  "domain": "zhejiang_transportation",
+  "files": [
+    {
+      "path": "events.csv",
+      "format": "csv",
+      "encoding": "utf-8"
+    }
+  ],
+  "schema": {
+    "fields": {
+      "event_id": {"type": "string", "required": true},
+      "road_section": {"type": "string", "required": true},
+      "toll_station": {"type": "string", "required": false},
+      "event_type": {"type": "string", "required": true},
+      "severity": {"type": "string", "required": true},
+      "weather": {"type": "string", "required": false},
+      "occurred_at": {"type": "date", "required": true},
+      "description": {"type": "string", "required": true},
+      "disposal_status": {"type": "string", "required": false}
+    }
+  },
+  "labels": {
+    "field": "event_type",
+    "classes": ["congestion", "accident", "construction", "weather", "device_fault"]
+  },
+  "expectations": {
+    "minimum_samples": 10,
+    "timestamp_field": "occurred_at",
+    "max_age_days": 730
+  },
+  "documentation": {
+    "basic_info": {
+      "sample_count": "12 demo traffic event samples",
+      "dataset_size": "Small demo CSV",
+      "format": "CSV",
+      "file_structure": "One events.csv file",
+      "access_channel": "Repository example directory",
+      "support_contact": "project maintainer"
+    },
+    "content_features": {
+      "modality": "structured tabular data",
+      "distribution": "traffic events across event types and weather conditions",
+      "label_statistics": "event_type distribution is computed by evaluator",
+      "examples": "events.csv contains sample rows",
+      "limitations": "demo data only, not production data"
+    },
+    "construction_process": {
+      "source": "synthetic demo records",
+      "collection_method": "manual construction",
+      "processing_flow": "CSV normalization",
+      "annotation_rules": "event_type uses configured taxonomy",
+      "version_control": "Git"
+    },
+    "application_instruction": {
+      "license": "internal demo",
+      "target_scenario": "traffic event quality evaluation workflow",
+      "evaluation_method": "dataEval MVP operators",
+      "benchmark_result": "not applicable for demo",
+      "application_case": "dashboard smoke test"
+    }
+  }
+}
