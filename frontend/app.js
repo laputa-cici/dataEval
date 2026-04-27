@@ -1,3 +1,4 @@
+const platformApiPath = "http://127.0.0.1:8010/api/platform";
 const reportPath = "../reports/latest-report.json";
 
 const riskClass = {
@@ -74,25 +75,44 @@ function bindFilters() {
 }
 
 function loadPlatform() {
-  fetch(reportPath)
+  fetchPlatformData()
+    .then((platform) => {
+      state.platform = platform;
+      state.selectedDatasetId = state.platform.datasets[0]?.id ?? null;
+      state.selectedResultId = state.platform.results[0]?.id ?? null;
+      renderPlatform();
+    })
+    .catch((error) => {
+      document.querySelector("#run-status").textContent = `平台数据加载失败：${error.message}`;
+    });
+}
+
+function fetchPlatformData() {
+  return fetch(platformApiPath)
     .then((response) => {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
       return response.json();
     })
-    .then((report) => {
-      state.platform = buildPlatformData(report);
-      state.selectedDatasetId = state.platform.datasets[0]?.id ?? null;
-      state.selectedResultId = state.platform.results[0]?.id ?? null;
-      renderPlatform();
-    })
-    .catch((error) => {
-      document.querySelector("#run-status").textContent = `报告加载失败：${error.message}`;
+    .then((payload) => buildPlatformData(payload.latest_report, payload))
+    .catch(() => {
+      return fetch(reportPath)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response.json();
+        })
+        .then((report) => buildPlatformData(report));
     });
 }
 
-function buildPlatformData(report) {
+function buildPlatformData(report, apiPayload = null) {
+  if (!report) {
+    return buildEmptyPlatformData(apiPayload);
+  }
+
   const dataset = {
     id: report.dataset["数据集ID"],
     name: report.dataset["名称"],
@@ -164,15 +184,19 @@ function buildPlatformData(report) {
     }
   ];
 
+  const apiDatasets = apiPayload?.datasets?.length ? apiPayload.datasets.map((item) => normalizeApiDataset(item, report)) : null;
+  const apiResults = apiPayload?.reports?.length ? apiPayload.reports.map((item) => normalizeApiResult(item, report)) : null;
+  const apiOperators = apiPayload?.operators?.length ? apiPayload.operators.map(normalizeApiOperator) : null;
+
   return {
     report,
-    datasets: [dataset],
-    results,
-    operators,
+    datasets: apiDatasets ?? [dataset],
+    results: apiResults ?? results,
+    operators: apiOperators ?? operators,
     stats: {
-      datasetCount: 1,
-      resultCount: results.length,
-      implementedOperatorCount: operators.filter((item) => item.operatorName).length,
+      datasetCount: apiDatasets?.length ?? 1,
+      resultCount: apiResults?.length ?? results.length,
+      implementedOperatorCount: apiOperators?.length ?? operators.filter((item) => item.operatorName).length,
       totalIndicatorCount: report.summary["指标总数"],
       coveredIndicatorCount: report.summary["已覆盖指标数"],
       dimensionCount: Object.keys(report.dimensions).length
@@ -180,9 +204,91 @@ function buildPlatformData(report) {
   };
 }
 
+function buildEmptyPlatformData(apiPayload = null) {
+  const apiOperators = apiPayload?.operators?.length ? apiPayload.operators.map(normalizeApiOperator) : [];
+  return {
+    report: null,
+    datasets: (apiPayload?.datasets ?? []).map((item) => normalizeApiDataset(item)),
+    results: (apiPayload?.reports ?? []).map((item) => normalizeApiResult(item)),
+    operators: apiOperators,
+    stats: {
+      datasetCount: apiPayload?.datasets?.length ?? 0,
+      resultCount: apiPayload?.reports?.length ?? 0,
+      implementedOperatorCount: apiOperators.length,
+      totalIndicatorCount: 0,
+      coveredIndicatorCount: 0,
+      dimensionCount: 0
+    }
+  };
+}
+
+function normalizeApiDataset(item, report = null) {
+  const isLatestDataset = report ? item.id === report.dataset["数据集ID"] : false;
+  return {
+    id: item.id,
+    name: item.name,
+    domain: item.domain,
+    type: item.dataset_type,
+    sampleCount: isLatestDataset ? report.summary["样本数"] : "",
+    finalScore: item.latest_score ?? null,
+    riskLevel: item.latest_risk_level ?? "暂无评估",
+    highQualityCandidate: Boolean(item.high_quality_candidate),
+    evaluatedAt: item.latest_generated_at,
+    detail: {
+      "数据集ID": item.id,
+      "名称": item.name,
+      "领域": item.domain,
+      "类型": item.dataset_type,
+      "样本数": isLatestDataset ? report.summary["样本数"] : "暂无",
+      "最近评分": item.latest_score == null ? "暂无" : Number(item.latest_score).toFixed(1),
+      "风险等级": item.latest_risk_level ?? "暂无评估",
+      "高质量候选": item.high_quality_candidate ? "是" : "否",
+      "Manifest 路径": item.manifest_path,
+      "最近评估时间": item.latest_generated_at ? formatDate(item.latest_generated_at) : "暂无"
+    },
+    dimensions: isLatestDataset
+      ? Object.values(report.dimensions).map((dimension) => ({
+          name: dimension.name,
+          score: dimension.score,
+          covered: `${dimension.covered_indicator_count}/${dimension.indicator_count}`
+        }))
+      : []
+  };
+}
+
+function normalizeApiResult(item, report = null) {
+  const isLatestReport =
+    report && item.dataset_id === report.dataset["数据集ID"] && item.generated_at === report.generated_at;
+  return {
+    id: String(item.id),
+    datasetId: item.dataset_id,
+    datasetName: item.dataset_name,
+    domain: item.domain,
+    finalScore: Number(item.final_score),
+    riskLevel: item.risk_level,
+    highQualityCandidate: Boolean(item.high_quality_candidate),
+    evaluatedAt: item.generated_at,
+    dimensions: isLatestReport ? report.dimensions : {}
+  };
+}
+
+function normalizeApiOperator(item) {
+  return {
+    id: item.id,
+    dimensionName: item.dimension_name,
+    indicatorCode: item.indicator_id,
+    indicatorName: item.indicator_name,
+    operatorName: item.name,
+    status: item.status,
+    source: item.source
+  };
+}
+
 function renderPlatform() {
   const { platform } = state;
-  document.querySelector("#run-status").textContent = `最近更新：${formatDate(platform.report.generated_at)}`;
+  document.querySelector("#run-status").textContent = platform.report
+    ? `最近更新：${formatDate(platform.report.generated_at)}`
+    : "暂无评估记录";
   renderOverview();
   renderDatasetPage();
   renderEvaluationPage();
@@ -226,9 +332,9 @@ function renderOverview() {
 
   const summaryItems = [
     ["最近评估数据集", datasets[0]?.name ?? ""],
-    ["最近评估时间", formatDate(report.generated_at)],
-    ["当前总评分", report.summary["总评分"].toFixed(1)],
-    ["当前风险等级", report.summary["风险等级"]],
+    ["最近评估时间", report ? formatDate(report.generated_at) : "暂无"],
+    ["当前总评分", report ? report.summary["总评分"].toFixed(1) : "暂无"],
+    ["当前风险等级", report ? report.summary["风险等级"] : "暂无"],
     ["三大类数量", String(stats.dimensionCount)],
     ["已覆盖指标", `${stats.coveredIndicatorCount} 项`]
   ];
@@ -330,15 +436,17 @@ function renderEvaluationPage() {
     .join("");
   select.value = state.selectedDatasetId ?? state.platform.datasets[0]?.id ?? "";
 
-  document.querySelector("#evaluation-operator-picker").innerHTML = Object.values(state.platform.report.dimensions)
-    .map((dimension) => renderEvaluationDimension(dimension))
-    .join("");
+  document.querySelector("#evaluation-operator-picker").innerHTML = state.platform.report
+    ? Object.values(state.platform.report.dimensions)
+        .map((dimension) => renderEvaluationDimension(dimension))
+        .join("")
+    : renderEmptyBlock("暂无评估指标", "当前还没有可用于展示的最近评估报告。");
 
   const evaluationSummary = [
     ["可选数据集数量", String(state.platform.datasets.length)],
     ["已实现算子数量", String(state.platform.stats.implementedOperatorCount)],
     ["待实现指标数量", String(state.platform.stats.totalIndicatorCount - state.platform.stats.coveredIndicatorCount)],
-    ["最近评估时间", formatDate(state.platform.report.generated_at)]
+    ["最近评估时间", state.platform.report ? formatDate(state.platform.report.generated_at) : "暂无"]
   ];
 
   document.querySelector("#evaluation-status").innerHTML = evaluationSummary
@@ -474,19 +582,7 @@ function renderResultDetail() {
                   <span>${dimension.name}</span>
                   <strong>${dimension.score.toFixed(1)} 分</strong>
                 </summary>
-                <div class="result-indicator-list">
-                  ${dimension.indicators
-                    .map(
-                      (indicator) => `
-                        <div class="result-indicator-row">
-                          <span>${indicator.code}. ${indicator.name}</span>
-                          <span>${indicator.operator_count} 个算子</span>
-                          <strong>${indicator.status === "待实现" ? "待实现" : `${indicator.score.toFixed(1)} 分`}</strong>
-                        </div>
-                      `
-                    )
-                    .join("")}
-                </div>
+                <div class="result-indicator-list">${renderResultIndicators(dimension)}</div>
               </details>
             `
           )
@@ -494,6 +590,24 @@ function renderResultDetail() {
       </div>
     </div>
   `;
+}
+
+function renderResultIndicators(dimension) {
+  if (!dimension.indicators?.length) {
+    return renderEmptyRow("历史报告详情暂未加载。");
+  }
+
+  return dimension.indicators
+    .map(
+      (indicator) => `
+        <div class="result-indicator-row">
+          <span>${indicator.code}. ${indicator.name}</span>
+          <span>${indicator.operator_count} 个算子</span>
+          <strong>${indicator.status === "待实现" ? "待实现" : `${indicator.score.toFixed(1)} 分`}</strong>
+        </div>
+      `
+    )
+    .join("");
 }
 
 function renderOperatorTree() {
@@ -540,6 +654,10 @@ function renderOperatorStats() {
 }
 
 function buildOperatorTableGroups(query) {
+  if (!state.platform.report) {
+    return [];
+  }
+
   return Object.values(state.platform.report.dimensions)
     .map((dimension) => {
       const dimensionMatched = query && dimension.name.toLowerCase().includes(query);

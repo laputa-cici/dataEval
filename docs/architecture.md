@@ -34,6 +34,13 @@ dataeval/
     data_quality/                   # 数据质量指标算子
     model_application/              # 模型应用指标算子
     registry.py                     # 默认算子注册表
+  storage/
+    database.py                     # SQLite 连接和表结构初始化
+    repository.py                   # 数据集、任务、报告、算子的持久化访问
+  services/
+    evaluation_service.py           # 评估执行、入库和平台聚合服务
+  api/
+    app.py                          # FastAPI 接口
   reporting/                        # 后续放 Markdown/PDF 报告生成逻辑
 ```
 
@@ -98,9 +105,31 @@ reports/latest-report.json
 
 后续可扩展 Markdown、PDF 和接口化报告。
 
+### 后台服务
+
+当前已经引入 FastAPI 和 SQLite，形成“数据接入 -> 自动评估 -> 报告入库 -> 平台接口”的基础链路。
+
+主要接口：
+
+- `GET /api/platform`：返回网页端平台所需的数据集、报告、任务、算子和最近报告；
+- `GET /api/datasets`：返回已登记数据集；
+- `GET /api/reports`：返回历史评估结果列表；
+- `GET /api/reports/latest`：返回最近一次完整评估报告；
+- `GET /api/tasks`：返回评估任务记录；
+- `GET /api/operators`：返回当前代码中已注册的检测算子；
+- `POST /api/evaluations`：传入 manifest 路径并执行一次评估。
+
+默认数据库位于：
+
+```text
+runtime/dataeval.db
+```
+
+该文件属于本地运行产物，不提交到 GitHub。换电脑后执行 `python3 scripts/init_demo_db.py` 即可重建示例数据库。
+
 ### 网页端平台
 
-当前为静态 HTML/CSS/JavaScript，网页端读取 `reports/latest-report.json`，采用横屏系统布局，包含：
+当前为静态 HTML/CSS/JavaScript，采用横屏系统布局。网页端优先读取 `http://127.0.0.1:8010/api/platform`，后台未启动时回退读取 `reports/latest-report.json`，包含：
 
 - 左侧模块导航；
 - 数据集管理；
@@ -112,12 +141,9 @@ reports/latest-report.json
 
 ## 后续技术演进
 
-当前 MVP 刻意只使用 Python 标准库，保证换电脑后可以立即运行。
+当前 MVP 已经具备本地 API 和 SQLite 持久化。后续可逐步引入：
 
-后续可逐步引入：
-
-- FastAPI：提供评估任务和报告 API；
-- SQLite/PostgreSQL：保存数据集、任务和历史报告；
+- PostgreSQL：替换本地 SQLite，支撑多人、多环境和生产部署；
 - Pandas/NumPy：处理更大规模结构化数据；
 - Great Expectations：增强结构化数据规则检查；
 - Sentence-Transformers/向量库：实现语义多样性和一致性；

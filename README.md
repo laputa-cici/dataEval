@@ -11,6 +11,12 @@ dataEval 是一个数据集质量评估平台，目标是围绕《高质量数�
 
 ## 快速开始
 
+安装本项目和接口依赖：
+
+```bash
+python3 -m pip install -e .
+```
+
 运行样例数据集评估：
 
 ```bash
@@ -29,7 +35,14 @@ python3 -m dataeval examples/sample_traffic_dataset/manifest.json -o reports/lat
 python3 -m unittest discover -s tests
 ```
 
-预览网页端平台：
+启动后端 API 和示例数据库：
+
+```bash
+python3 scripts/init_demo_db.py
+uvicorn dataeval.api.app:app --host 127.0.0.1 --port 8010
+```
+
+预览网页端平台。网页端会优先读取 `http://127.0.0.1:8010/api/platform`，后台未启动时回退读取 `reports/latest-report.json`：
 
 ```bash
 python3 -m http.server 8000
@@ -51,7 +64,9 @@ http://localhost:8000/frontend/
 - 10 个初始检测算子，覆盖 10 个指标；
 - 未覆盖指标在报告和网页端中显示为“待实现”；
 - JSON 评估报告生成；
-- 横屏工作台布局，读取 `reports/latest-report.json`。
+- SQLite 保存数据集、评估任务、历史报告和算子注册信息；
+- FastAPI 提供平台数据、数据集、报告、任务和算子接口；
+- 横屏工作台布局，优先读取后台 API 数据，本地报告作为兜底。
 
 ## 关键文档
 

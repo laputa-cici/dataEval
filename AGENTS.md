@@ -50,10 +50,28 @@ dataeval/spec/quality_spec.py
 
 ## 运行命令
 
+安装依赖：
+
+```bash
+python3 -m pip install -e .
+```
+
 运行样例评估：
 
 ```bash
 python3 -m dataeval examples/sample_traffic_dataset/manifest.json -o reports/latest-report.json
+```
+
+初始化本地平台数据库：
+
+```bash
+python3 scripts/init_demo_db.py
+```
+
+启动后端 API：
+
+```bash
+uvicorn dataeval.api.app:app --host 127.0.0.1 --port 8010
 ```
 
 运行测试：
