@@ -226,6 +226,10 @@ h3 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.operator-stats-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .content-grid {
   margin-top: 14px;
 }
@@ -269,6 +273,10 @@ h3 {
 .stat-card strong {
   display: block;
   font-size: 30px;
+}
+
+.compact-stat strong {
+  font-size: 24px;
 }
 
 .panel,
@@ -512,81 +520,6 @@ h3 {
   background: var(--paper);
 }
 
-.operator-table {
-  display: grid;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.operator-table-head,
-.operator-table-row {
-  display: grid;
-  grid-template-columns: 150px minmax(260px, 1fr) minmax(260px, 1fr) 190px;
-  align-items: stretch;
-}
-
-.operator-table-head {
-  min-height: 42px;
-  background: #eef3f8;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.operator-table-head span,
-.operator-table-row > div {
-  padding: 12px;
-  border-right: 1px solid var(--line);
-}
-
-.operator-table-head span:last-child,
-.operator-table-row > div:last-child {
-  border-right: 0;
-}
-
-.operator-table-row {
-  min-height: 72px;
-  border-top: 1px solid var(--line);
-  background: var(--paper);
-}
-
-.operator-table-row:first-of-type {
-  border-top: 0;
-}
-
-.operator-table-row strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 14px;
-}
-
-.operator-table-row p {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.dimension-cell {
-  background: #fbfcfe;
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.add-row {
-  min-height: 54px;
-  background: #f8fbff;
-}
-
-.add-row .dimension-cell {
-  color: transparent;
-}
-
-.muted-text strong,
-.muted-text p {
-  color: var(--muted);
-}
-
 .operator-actions {
   display: flex;
   align-items: center;
@@ -607,8 +540,8 @@ h3 {
 }
 
 .table-action.add-action {
-  border-color: rgba(37, 99, 235, 0.35);
-  background: var(--accent-soft);
+  border-color: #cdd8e5;
+  background: #ffffff;
   color: var(--blue);
 }
 
@@ -627,7 +560,7 @@ h3 {
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--paper);
+  background: #ffffff;
 }
 
 .operator-management-table {
@@ -635,17 +568,18 @@ h3 {
   min-width: 980px;
   border-collapse: separate;
   border-spacing: 0;
+  font-size: 13px;
 }
 
 .operator-management-table th {
   position: sticky;
   top: 0;
   z-index: 2;
-  height: 44px;
-  padding: 0 14px;
+  height: 40px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--line);
   border-right: 1px solid var(--line);
-  background: #eef3f8;
+  background: #f3f6fa;
   color: #475467;
   font-size: 12px;
   font-weight: 800;
@@ -658,7 +592,7 @@ h3 {
 }
 
 .operator-management-table td {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   vertical-align: top;
@@ -673,47 +607,34 @@ h3 {
 }
 
 .operator-management-table .dimension-cell {
-  width: 168px;
-  background: linear-gradient(180deg, #eef6ff 0%, #f8fbff 100%);
-  border-left: 4px solid var(--accent);
-}
-
-.dimension-kicker,
-.indicator-code {
-  display: inline-flex;
-  min-height: 22px;
-  align-items: center;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: rgba(37, 99, 235, 0.1);
-  color: var(--blue);
-  font-size: 12px;
-  font-weight: 800;
+  width: 170px;
+  background: #f8fafc;
+  border-left: 3px solid #64748b;
 }
 
 .operator-management-table .dimension-cell strong {
   display: block;
-  margin-top: 10px;
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .operator-management-table .dimension-cell em {
   display: block;
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--muted);
   font-size: 12px;
   font-style: normal;
 }
 
 .operator-management-table .indicator-cell {
-  width: 310px;
-  background: #fbfcff;
+  width: 330px;
+  background: #fbfcfe;
 }
 
 .operator-management-table .indicator-cell strong {
   display: block;
-  margin-top: 8px;
   font-size: 15px;
+  line-height: 1.45;
 }
 
 .operator-management-table .indicator-cell p {
@@ -724,7 +645,7 @@ h3 {
 }
 
 .operator-management-table .indicator-start-row td {
-  border-top: 2px solid #cdd8e5;
+  border-top: 2px solid #d7e0ea;
 }
 
 .operator-management-table tbody tr:first-child td {
@@ -757,8 +678,8 @@ h3 {
   float: right;
   min-width: 56px;
   padding: 4px 7px;
-  border-radius: 6px;
-  background: #ecfdf3;
+  border-radius: 4px;
+  background: #eef8f5;
   color: var(--green);
   font-size: 12px;
   font-weight: 800;
@@ -771,11 +692,11 @@ h3 {
 }
 
 .operator-add-row td {
-  background: #f8fbff;
+  background: #f9fbfd;
 }
 
 .operator-add-row .operator-cell strong {
-  color: var(--blue);
+  color: #344054;
 }
 
 .operator-action-cell {

@@ -184,6 +184,7 @@ function renderPlatform() {
   renderDatasetPage();
   renderEvaluationPage();
   renderResultsPage();
+  renderOperatorStats();
   renderOperatorTree();
   switchPage(state.currentPage);
 }
@@ -519,6 +520,32 @@ function renderOperatorTree() {
   `;
 }
 
+function renderOperatorStats() {
+  const { stats } = state.platform;
+  const pendingIndicatorCount = stats.totalIndicatorCount - stats.coveredIndicatorCount;
+  const coverageRate = stats.totalIndicatorCount
+    ? `${Math.round((stats.coveredIndicatorCount / stats.totalIndicatorCount) * 100)}%`
+    : "0%";
+  const statItems = [
+    ["评估维度", `${stats.dimensionCount} 个`],
+    ["评估指标", `${stats.totalIndicatorCount} 项`],
+    ["已接入算子", `${stats.implementedOperatorCount} 个`],
+    ["指标覆盖率", coverageRate],
+    ["待建设指标", `${pendingIndicatorCount} 项`]
+  ];
+
+  document.querySelector("#operator-stats").innerHTML = statItems
+    .map(
+      ([label, value]) => `
+        <article class="stat-card compact-stat">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </article>
+      `
+    )
+    .join("");
+}
+
 function buildOperatorTableGroups(query) {
   return Object.values(state.platform.report.dimensions)
     .map((dimension) => {
@@ -544,7 +571,6 @@ function renderOperatorDimensionRows(dimension) {
             ? ""
             : `
               <td class="merged-cell dimension-cell" rowspan="${dimensionRowspan}">
-                <span class="dimension-kicker">评估维度</span>
                 <strong>${dimension.name}</strong>
                 <em>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</em>
               </td>
@@ -555,8 +581,7 @@ function renderOperatorDimensionRows(dimension) {
             ? ""
             : `
               <td class="merged-cell indicator-cell" rowspan="${rows.length}">
-                <span class="indicator-code">指标 ${indicator.code}</span>
-                <strong>${indicator.name}</strong>
+                <strong>${indicator.code}. ${indicator.name}</strong>
                 <p>${indicator.definition}</p>
               </td>
             `;
