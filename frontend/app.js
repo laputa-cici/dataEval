@@ -64,10 +64,13 @@ function bindFilters() {
     renderResultList();
   });
 
-  document.querySelector("#operator-search").addEventListener("input", (event) => {
-    state.operatorQuery = event.target.value.trim();
-    renderOperatorTree();
-  });
+  const operatorSearch = document.querySelector("#operator-search");
+  if (operatorSearch) {
+    operatorSearch.addEventListener("input", (event) => {
+      state.operatorQuery = event.target.value.trim();
+      renderOperatorTree();
+    });
+  }
 }
 
 function loadPlatform() {
@@ -179,7 +182,7 @@ function buildPlatformData(report) {
 
 function renderPlatform() {
   const { platform } = state;
-  document.querySelector("#run-status").textContent = `最近评估：${formatDate(platform.report.generated_at)}`;
+  document.querySelector("#run-status").textContent = `最近更新：${formatDate(platform.report.generated_at)}`;
   renderOverview();
   renderDatasetPage();
   renderEvaluationPage();
@@ -619,8 +622,8 @@ function operatorRowsForIndicator(indicator) {
 
   rows.push({
     type: "add",
-    name: "增加算子",
-    meta: "为该指标补充新的检测算子"
+    name: "可扩展算子位",
+    meta: "后续可为该指标接入规则、模型、LLM 辅助或人工复核算子"
   });
 
   return rows;
@@ -645,7 +648,7 @@ function renderOperatorCell(row) {
 
 function renderOperatorActions(row) {
   if (row.type === "add") {
-    return `<button class="table-action add-action" type="button" disabled>增加算子</button>`;
+    return `<button class="table-action add-action" type="button" disabled>新增算子</button>`;
   }
 
   return `

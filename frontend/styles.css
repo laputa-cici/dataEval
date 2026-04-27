@@ -230,6 +230,10 @@ h3 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+#page-operators > .panel {
+  margin-top: 14px;
+}
+
 .content-grid {
   margin-top: 14px;
 }
@@ -692,11 +696,15 @@ h3 {
 }
 
 .operator-add-row td {
-  background: #f9fbfd;
+  background: #fbfcfe;
 }
 
 .operator-add-row .operator-cell strong {
-  color: #344054;
+  color: #475467;
+}
+
+.operator-add-row .operator-cell p {
+  color: #7a8698;
 }
 
 .operator-action-cell {
