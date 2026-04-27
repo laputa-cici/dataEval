@@ -1,48 +1,71 @@
 # AGENTS.md
 
-## Project
+## 项目目标
 
-dataEval is a dataset quality evaluation system. The goal is to implement a quality assessment engine and a frontend dashboard around the 17 indicators from the authoritative specification "High Quality Dataset - Quality Evaluation Specification".
+dataEval 是一个数据集质量评估系统。项目目标是围绕《高质量数据集 质量评测规范》的 3 大类、17 项指标，构建数据集评估引擎、评分体系和前端展示看板。
 
-The first target domain is Zhejiang transportation datasets, including highway operations, smart maintenance, video/perception datasets, and transportation LLM/RAG corpora.
+第一阶段面向浙江交通领域数据集，包括高速公路运营数据、智慧养护数据、视频/感知类数据和交通行业大模型/RAG 语料。
 
-## Collaboration Rules
+## 协作规则
 
-- Keep project knowledge in repository files so work can continue across computers.
-- Update docs when project scope, architecture, metric definitions, or execution commands change.
-- Commit and push meaningful changes to GitHub frequently.
-- Do not commit secrets, local credentials, raw private datasets, or large generated artifacts.
-- Use `.env.example` for required environment variables and keep real `.env` files ignored.
+- 所有重要项目信息都要写入仓库文件，保证换电脑后可以继续工作。
+- 项目范围、架构、指标定义、运行命令发生变化时，同步更新文档。
+- 有意义的阶段性变更要及时 commit 并 push 到 GitHub。
+- 不提交密钥、本地凭据、私有原始数据和大型临时产物。
+- 需要环境变量时使用 `.env.example`，真实 `.env` 必须忽略。
+- 用户希望尽可能使用中文，因此代码输出、报告字段、看板文案和文档默认使用中文。
 
-## Key Documents
+## 核心结构
 
-- `数据集质量评估工作调研.md`: original research notes and indicator background.
-- `docs/roadmap.md`: implementation phases and work breakdown.
-- `docs/architecture.md`: system modules and data flow.
-- `docs/metrics.md`: mapping from the 17 evaluation indicators to operators and scoring outputs.
+代码和报告都应遵循：
 
-## Current Direction
+```text
+三大类指标
+  17项评测指标
+    一个或多个检测算子
+      原始值、得分、证据、问题样本、建议
+```
 
-Build an MVP that can ingest datasets and metadata, run a configurable set of metric operators, produce indicator-level scores, aggregate them into dimension and overall scores, and present the result in a dashboard.
+当前算子目录：
 
-## Expected Commands
+```text
+dataeval/operators/
+  documentation/      # 说明文档指标算子
+  data_quality/       # 数据质量指标算子
+  model_application/  # 模型应用指标算子
+```
 
-Run the demo evaluation:
+规范元数据位于：
+
+```text
+dataeval/spec/quality_spec.py
+```
+
+## 关键文档
+
+- `数据集质量评估工作调研.md`：原始调研材料。
+- `docs/roadmap.md`：阶段路线图。
+- `docs/architecture.md`：系统模块和数据流。
+- `docs/metrics.md`：17 项指标与检测算子映射。
+
+## 运行命令
+
+运行样例评估：
 
 ```bash
 python3 -m dataeval examples/sample_traffic_dataset/manifest.json -o reports/latest-report.json
 ```
 
-Run tests:
+运行测试：
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
-Preview the dashboard:
+预览看板：
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/frontend/`.
+打开 `http://localhost:8000/frontend/`。

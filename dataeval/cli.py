@@ -21,5 +21,5 @@ def main() -> None:
     with output_path.open("w", encoding="utf-8") as f:
         json.dump(report_to_dict(report), f, ensure_ascii=False, indent=2)
 
-    print(f"Report written to {output_path}")
-    print(f"Final score: {report.summary['final_score']} ({report.summary['risk_level']})")
+    print(f"报告已写入：{output_path}")
+    print(f"总评分：{report.summary['总评分']}（{report.summary['风险等级']}）")

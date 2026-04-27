@@ -19,8 +19,12 @@ class DatasetManifest:
 
 @dataclass(frozen=True)
 class OperatorResult:
+    operator_id: str
+    operator_name: str
     metric_id: str
     metric_name: str
+    dimension_id: str
+    dimension_name: str
     status: str
     raw_values: dict[str, Any]
     score: float

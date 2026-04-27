@@ -7,12 +7,12 @@ def clamp_score(value: float) -> float:
 
 def risk_level(score: float) -> str:
     if score >= 90:
-        return "excellent"
+        return "优秀"
     if score >= 75:
-        return "good"
+        return "良好"
     if score >= 60:
-        return "warning"
-    return "critical"
+        return "预警"
+    return "严重"
 
 
 def rate_to_score(rate: float, *, inverse: bool = False) -> float:

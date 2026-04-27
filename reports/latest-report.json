@@ -1,178 +1,1198 @@
 {
   "dataset": {
-    "dataset_id": "traffic-events-demo",
-    "name": "Traffic Events Demo Dataset",
-    "dataset_type": "structured_event_dataset",
-    "domain": "zhejiang_transportation"
+    "数据集ID": "traffic-events-demo",
+    "名称": "交通事件样例数据集",
+    "类型": "结构化事件数据集",
+    "领域": "浙江交通"
   },
   "summary": {
-    "final_score": 98.32,
-    "risk_level": "excellent",
-    "high_quality_candidate": true,
-    "sample_count": 12,
-    "operator_count": 7
+    "总评分": 98.3,
+    "风险等级": "优秀",
+    "高质量候选": true,
+    "样本数": 12,
+    "已运行算子数": 10,
+    "指标总数": 17,
+    "已覆盖指标数": 10
   },
   "dimensions": {
     "documentation": {
-      "name": "Documentation",
+      "id": "documentation",
+      "name": "说明文档指标",
+      "description": "评估数据集说明文档是否完整描述数据、建设过程和使用方式。",
       "score": 100.0,
-      "risk_level": "excellent",
-      "indicator_count": 1
+      "risk_level": "优秀",
+      "indicator_count": 4,
+      "covered_indicator_count": 4,
+      "indicators": [
+        {
+          "id": "DOC-001",
+          "code": "1",
+          "name": "基本信息完整性",
+          "definition": "应包含数据集规模、格式规范、文件结构、访问渠道及技术支持方式。",
+          "dimension_id": "documentation",
+          "dimension_name": "说明文档指标",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "DOC-001-OP-001",
+              "operator_name": "基本信息字段清单检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "说明文档检查项已填写 6/6 项。"
+              ],
+              "raw_values": {
+                "已填写项": [
+                  "数据集规模/样本数量",
+                  "数据体量",
+                  "格式规范",
+                  "文件结构",
+                  "访问渠道",
+                  "技术支持方式"
+                ],
+                "缺失项": [],
+                "已填写数量": 6,
+                "总项数": 6
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.85
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DOC-002",
+          "code": "2",
+          "name": "内容特征完整性",
+          "definition": "应包含模态类型、数据分布情况、标签类别统计、样本示例及局限性说明等。",
+          "dimension_id": "documentation",
+          "dimension_name": "说明文档指标",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "DOC-002-OP-001",
+              "operator_name": "内容特征字段清单检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "说明文档检查项已填写 5/5 项。"
+              ],
+              "raw_values": {
+                "已填写项": [
+                  "模态类型",
+                  "数据分布情况",
+                  "标签类别统计",
+                  "样本示例",
+                  "局限性说明"
+                ],
+                "缺失项": [],
+                "已填写数量": 5,
+                "总项数": 5
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.85
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DOC-003",
+          "code": "3",
+          "name": "建设过程完整性",
+          "definition": "应包含数据来源、采集方法、加工处理流程、标注规范及版本控制等。",
+          "dimension_id": "documentation",
+          "dimension_name": "说明文档指标",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "DOC-003-OP-001",
+              "operator_name": "建设过程字段清单检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "说明文档检查项已填写 5/5 项。"
+              ],
+              "raw_values": {
+                "已填写项": [
+                  "数据来源",
+                  "采集方法",
+                  "加工处理流程",
+                  "标注规范",
+                  "版本控制"
+                ],
+                "缺失项": [],
+                "已填写数量": 5,
+                "总项数": 5
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.85
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DOC-004",
+          "code": "4",
+          "name": "应用说明完整性",
+          "definition": "应包含使用许可、目标应用场景、评估方法、基准测试结果及典型应用案例等。",
+          "dimension_id": "documentation",
+          "dimension_name": "说明文档指标",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "DOC-004-OP-001",
+              "operator_name": "应用说明字段清单检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "说明文档检查项已填写 5/5 项。"
+              ],
+              "raw_values": {
+                "已填写项": [
+                  "使用许可",
+                  "目标应用场景",
+                  "评估方法",
+                  "基准测试结果",
+                  "典型应用案例"
+                ],
+                "缺失项": [],
+                "已填写数量": 5,
+                "总项数": 5
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.85
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        }
+      ]
     },
     "data_quality": {
-      "name": "Data Quality",
+      "id": "data_quality",
+      "name": "数据质量指标",
+      "description": "评估数据本体在格式、安全、结构、真实性、一致性和干净性方面的质量。",
       "score": 99.54,
-      "risk_level": "excellent",
-      "indicator_count": 3
+      "risk_level": "优秀",
+      "indicator_count": 8,
+      "covered_indicator_count": 3,
+      "indicators": [
+        {
+          "id": "DQ-005",
+          "code": "5",
+          "name": "格式规范性",
+          "definition": "数据格式应符合预定标准，可直接用于人工智能模型开发和训练。",
+          "dimension_id": "data_quality",
+          "dimension_name": "数据质量指标",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "DQ-005-OP-001",
+              "operator_name": "文件可读性与Schema一致性检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "可读取文件 1/1 个。",
+                "Schema匹配文件 1/1 个。"
+              ],
+              "raw_values": {
+                "可读取文件数": 1,
+                "文件总数": 1,
+                "Schema匹配文件数": 1
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.95
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DQ-006",
+          "code": "6",
+          "name": "安全规范性",
+          "definition": "不包含违法违规、歧视性、商业违规或侵犯他人权益等非法内容。",
+          "dimension_id": "data_quality",
+          "dimension_name": "数据质量指标",
+          "score": 0.0,
+          "risk_level": "待实现",
+          "status": "待实现",
+          "operators": [],
+          "operator_count": 0,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DQ-007",
+          "code": "7",
+          "name": "标注规范性",
+          "definition": "数据标注应符合预定标注规范，并遵循设定的规范化流程。",
+          "dimension_id": "data_quality",
+          "dimension_name": "数据质量指标",
+          "score": 0.0,
+          "risk_level": "待实现",
+          "status": "待实现",
+          "operators": [],
+          "operator_count": 0,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DQ-008",
+          "code": "8",
+          "name": "结构完整性",
+          "definition": "数据填充完整，不包含缺失值或缺失值处于合理范围内。",
+          "dimension_id": "data_quality",
+          "dimension_name": "数据质量指标",
+          "score": 98.61,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "DQ-008-OP-001",
+              "operator_name": "必填字段缺失率检查算子",
+              "score": 98.61,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "必填字段缺失率为 1.39%。"
+              ],
+              "raw_values": {
+                "必填缺失单元格数": 1,
+                "必填单元格总数": 72,
+                "缺失率": 0.013888888888888888
+              },
+              "sample_issues": [
+                {
+                  "row": 12,
+                  "missing_required": [
+                    "road_section"
+                  ]
+                }
+              ],
+              "recommendations": [
+                "补齐必填字段，或调整清单中的必填字段规则。"
+              ],
+              "confidence": 0.95
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 1,
+          "recommendations": [
+            "补齐必填字段，或调整清单中的必填字段规则。"
+          ]
+        },
+        {
+          "id": "DQ-009",
+          "code": "9",
+          "name": "内容真实性",
+          "definition": "数据真实可追溯；生成数据需符合目标场景分布规律。",
+          "dimension_id": "data_quality",
+          "dimension_name": "数据质量指标",
+          "score": 0.0,
+          "risk_level": "待实现",
+          "status": "待实现",
+          "operators": [],
+          "operator_count": 0,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DQ-010",
+          "code": "10",
+          "name": "内容一致性",
+          "definition": "相关联数据在语义和表达上保持匹配。",
+          "dimension_id": "data_quality",
+          "dimension_name": "数据质量指标",
+          "score": 0.0,
+          "risk_level": "待实现",
+          "status": "待实现",
+          "operators": [],
+          "operator_count": 0,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DQ-011",
+          "code": "11",
+          "name": "类型一致性",
+          "definition": "符合所属数据集类型的知识内涵要求。",
+          "dimension_id": "data_quality",
+          "dimension_name": "数据质量指标",
+          "score": 0.0,
+          "risk_level": "待实现",
+          "status": "待实现",
+          "operators": [],
+          "operator_count": 0,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "DQ-012",
+          "code": "12",
+          "name": "内容干净性",
+          "definition": "数据经过严格清洗处理，不包含脏数据。",
+          "dimension_id": "data_quality",
+          "dimension_name": "数据质量指标",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "DQ-012-OP-001",
+              "operator_name": "完全重复样本率检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "完全重复样本率为 0.00%。"
+              ],
+              "raw_values": {
+                "重复样本数": 0,
+                "重复率": 0.0
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.9
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        }
+      ]
     },
     "model_application": {
-      "name": "Model Application",
-      "score": 95.41,
-      "risk_level": "excellent",
-      "indicator_count": 3
+      "id": "model_application",
+      "name": "模型应用指标",
+      "description": "评估数据集对目标模型训练、评测和应用场景的支撑程度。",
+      "score": 95.36,
+      "risk_level": "优秀",
+      "indicator_count": 5,
+      "covered_indicator_count": 3,
+      "indicators": [
+        {
+          "id": "MA-013",
+          "code": "13",
+          "name": "内容多样性",
+          "definition": "数据分布的全面程度应满足目标应用场景开发和训练需求。",
+          "dimension_id": "model_application",
+          "dimension_name": "模型应用指标",
+          "score": 99.37,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "MA-013-OP-001",
+              "operator_name": "类别覆盖率与分布熵检查算子",
+              "score": 99.37,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "已覆盖预期类别 5/5 个。",
+                "归一化类别分布熵为 98.73%。"
+              ],
+              "raw_values": {
+                "类别样本分布": {
+                  "拥堵": 3,
+                  "事故": 3,
+                  "施工": 2,
+                  "天气": 2,
+                  "设备故障": 2
+                },
+                "类别覆盖率": 1.0,
+                "归一化分布熵": 0.9873179343530822,
+                "缺失类别": []
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.85
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "MA-014",
+          "code": "14",
+          "name": "规模完整性",
+          "definition": "数据集规模需达到目标应用场景训练所需的门槛。",
+          "dimension_id": "model_application",
+          "dimension_name": "模型应用指标",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "MA-014-OP-001",
+              "operator_name": "样本规模门槛检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "数据集包含 12 条样本；配置的最低要求为 10 条。"
+              ],
+              "raw_values": {
+                "实际样本数": 12,
+                "最低样本数要求": 10
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.9
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "MA-015",
+          "code": "15",
+          "name": "内容时效性",
+          "definition": "数据采集时间和更新状态应满足目标应用场景对信息实时性的要求。",
+          "dimension_id": "model_application",
+          "dimension_name": "模型应用指标",
+          "score": 86.71,
+          "risk_level": "良好",
+          "status": "已评估",
+          "operators": [
+            {
+              "operator_id": "MA-015-OP-001",
+              "operator_name": "最新数据时间窗口检查算子",
+              "score": 86.71,
+              "risk_level": "良好",
+              "status": "已完成",
+              "evidence": [
+                "最新样本时间为 2026-01-20T00:00:00；距今 97 天。"
+              ],
+              "raw_values": {
+                "最早时间": "2026-01-10T00:00:00",
+                "最新时间": "2026-01-20T00:00:00",
+                "最大允许天数": 730
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.85
+            }
+          ],
+          "operator_count": 1,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "MA-016",
+          "code": "16",
+          "name": "标注准确性",
+          "definition": "标注信息需精准标记模型开发和训练所需的全部关键要素。",
+          "dimension_id": "model_application",
+          "dimension_name": "模型应用指标",
+          "score": 0.0,
+          "risk_level": "待实现",
+          "status": "待实现",
+          "operators": [],
+          "operator_count": 0,
+          "issue_count": 0,
+          "recommendations": []
+        },
+        {
+          "id": "MA-017",
+          "code": "17",
+          "name": "模型适配性",
+          "definition": "数据集应能有效提升目标应用场景中人工智能模型的性能表现。",
+          "dimension_id": "model_application",
+          "dimension_name": "模型应用指标",
+          "score": 0.0,
+          "risk_level": "待实现",
+          "status": "待实现",
+          "operators": [],
+          "operator_count": 0,
+          "issue_count": 0,
+          "recommendations": []
+        }
+      ]
     }
   },
   "indicators": [
     {
-      "metric_id": "DOC-001",
-      "metric_name": "Documentation completeness checklist",
+      "id": "DOC-001",
+      "code": "1",
+      "name": "基本信息完整性",
+      "definition": "应包含数据集规模、格式规范、文件结构、访问渠道及技术支持方式。",
+      "dimension_id": "documentation",
+      "dimension_name": "说明文档指标",
       "score": 100.0,
-      "risk_level": "excellent",
-      "status": "completed",
-      "evidence": [
-        "21/21 documentation checklist items are present."
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "DOC-001-OP-001",
+          "operator_name": "基本信息字段清单检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "说明文档检查项已填写 6/6 项。"
+          ],
+          "raw_values": {
+            "已填写项": [
+              "数据集规模/样本数量",
+              "数据体量",
+              "格式规范",
+              "文件结构",
+              "访问渠道",
+              "技术支持方式"
+            ],
+            "缺失项": [],
+            "已填写数量": 6,
+            "总项数": 6
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.85
+        }
       ],
+      "operator_count": 1,
       "issue_count": 0,
       "recommendations": []
     },
     {
-      "metric_id": "DQ-005",
-      "metric_name": "Format compliance",
+      "id": "DOC-002",
+      "code": "2",
+      "name": "内容特征完整性",
+      "definition": "应包含模态类型、数据分布情况、标签类别统计、样本示例及局限性说明等。",
+      "dimension_id": "documentation",
+      "dimension_name": "说明文档指标",
       "score": 100.0,
-      "risk_level": "excellent",
-      "status": "completed",
-      "evidence": [
-        "1/1 files are readable.",
-        "1/1 files match schema."
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "DOC-002-OP-001",
+          "operator_name": "内容特征字段清单检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "说明文档检查项已填写 5/5 项。"
+          ],
+          "raw_values": {
+            "已填写项": [
+              "模态类型",
+              "数据分布情况",
+              "标签类别统计",
+              "样本示例",
+              "局限性说明"
+            ],
+            "缺失项": [],
+            "已填写数量": 5,
+            "总项数": 5
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.85
+        }
       ],
+      "operator_count": 1,
       "issue_count": 0,
       "recommendations": []
     },
     {
-      "metric_id": "DQ-008",
-      "metric_name": "Structural completeness",
+      "id": "DOC-003",
+      "code": "3",
+      "name": "建设过程完整性",
+      "definition": "应包含数据来源、采集方法、加工处理流程、标注规范及版本控制等。",
+      "dimension_id": "documentation",
+      "dimension_name": "说明文档指标",
+      "score": 100.0,
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "DOC-003-OP-001",
+          "operator_name": "建设过程字段清单检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "说明文档检查项已填写 5/5 项。"
+          ],
+          "raw_values": {
+            "已填写项": [
+              "数据来源",
+              "采集方法",
+              "加工处理流程",
+              "标注规范",
+              "版本控制"
+            ],
+            "缺失项": [],
+            "已填写数量": 5,
+            "总项数": 5
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.85
+        }
+      ],
+      "operator_count": 1,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "DOC-004",
+      "code": "4",
+      "name": "应用说明完整性",
+      "definition": "应包含使用许可、目标应用场景、评估方法、基准测试结果及典型应用案例等。",
+      "dimension_id": "documentation",
+      "dimension_name": "说明文档指标",
+      "score": 100.0,
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "DOC-004-OP-001",
+          "operator_name": "应用说明字段清单检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "说明文档检查项已填写 5/5 项。"
+          ],
+          "raw_values": {
+            "已填写项": [
+              "使用许可",
+              "目标应用场景",
+              "评估方法",
+              "基准测试结果",
+              "典型应用案例"
+            ],
+            "缺失项": [],
+            "已填写数量": 5,
+            "总项数": 5
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.85
+        }
+      ],
+      "operator_count": 1,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "DQ-005",
+      "code": "5",
+      "name": "格式规范性",
+      "definition": "数据格式应符合预定标准，可直接用于人工智能模型开发和训练。",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "score": 100.0,
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "DQ-005-OP-001",
+          "operator_name": "文件可读性与Schema一致性检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "可读取文件 1/1 个。",
+            "Schema匹配文件 1/1 个。"
+          ],
+          "raw_values": {
+            "可读取文件数": 1,
+            "文件总数": 1,
+            "Schema匹配文件数": 1
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.95
+        }
+      ],
+      "operator_count": 1,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "DQ-006",
+      "code": "6",
+      "name": "安全规范性",
+      "definition": "不包含违法违规、歧视性、商业违规或侵犯他人权益等非法内容。",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "score": 0.0,
+      "risk_level": "待实现",
+      "status": "待实现",
+      "operators": [],
+      "operator_count": 0,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "DQ-007",
+      "code": "7",
+      "name": "标注规范性",
+      "definition": "数据标注应符合预定标注规范，并遵循设定的规范化流程。",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "score": 0.0,
+      "risk_level": "待实现",
+      "status": "待实现",
+      "operators": [],
+      "operator_count": 0,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "DQ-008",
+      "code": "8",
+      "name": "结构完整性",
+      "definition": "数据填充完整，不包含缺失值或缺失值处于合理范围内。",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
       "score": 98.61,
-      "risk_level": "excellent",
-      "status": "completed",
-      "evidence": [
-        "Required-field missing rate is 1.39%."
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "DQ-008-OP-001",
+          "operator_name": "必填字段缺失率检查算子",
+          "score": 98.61,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "必填字段缺失率为 1.39%。"
+          ],
+          "raw_values": {
+            "必填缺失单元格数": 1,
+            "必填单元格总数": 72,
+            "缺失率": 0.013888888888888888
+          },
+          "sample_issues": [
+            {
+              "row": 12,
+              "missing_required": [
+                "road_section"
+              ]
+            }
+          ],
+          "recommendations": [
+            "补齐必填字段，或调整清单中的必填字段规则。"
+          ],
+          "confidence": 0.95
+        }
       ],
+      "operator_count": 1,
       "issue_count": 1,
       "recommendations": [
-        "Fill required fields or adjust required-field rules."
+        "补齐必填字段，或调整清单中的必填字段规则。"
       ]
     },
     {
-      "metric_id": "DQ-012",
-      "metric_name": "Content cleanliness",
-      "score": 100.0,
-      "risk_level": "excellent",
-      "status": "completed",
-      "evidence": [
-        "Duplicate row rate is 0.00%."
-      ],
+      "id": "DQ-009",
+      "code": "9",
+      "name": "内容真实性",
+      "definition": "数据真实可追溯；生成数据需符合目标场景分布规律。",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "score": 0.0,
+      "risk_level": "待实现",
+      "status": "待实现",
+      "operators": [],
+      "operator_count": 0,
       "issue_count": 0,
       "recommendations": []
     },
     {
-      "metric_id": "MA-013",
-      "metric_name": "Content diversity",
+      "id": "DQ-010",
+      "code": "10",
+      "name": "内容一致性",
+      "definition": "相关联数据在语义和表达上保持匹配。",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "score": 0.0,
+      "risk_level": "待实现",
+      "status": "待实现",
+      "operators": [],
+      "operator_count": 0,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "DQ-011",
+      "code": "11",
+      "name": "类型一致性",
+      "definition": "符合所属数据集类型的知识内涵要求。",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "score": 0.0,
+      "risk_level": "待实现",
+      "status": "待实现",
+      "operators": [],
+      "operator_count": 0,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "DQ-012",
+      "code": "12",
+      "name": "内容干净性",
+      "definition": "数据经过严格清洗处理，不包含脏数据。",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "score": 100.0,
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "DQ-012-OP-001",
+          "operator_name": "完全重复样本率检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "完全重复样本率为 0.00%。"
+          ],
+          "raw_values": {
+            "重复样本数": 0,
+            "重复率": 0.0
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.9
+        }
+      ],
+      "operator_count": 1,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "MA-013",
+      "code": "13",
+      "name": "内容多样性",
+      "definition": "数据分布的全面程度应满足目标应用场景开发和训练需求。",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
       "score": 99.37,
-      "risk_level": "excellent",
-      "status": "completed",
-      "evidence": [
-        "Observed 5/5 expected classes.",
-        "Normalized label entropy is 98.73%."
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "MA-013-OP-001",
+          "operator_name": "类别覆盖率与分布熵检查算子",
+          "score": 99.37,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "已覆盖预期类别 5/5 个。",
+            "归一化类别分布熵为 98.73%。"
+          ],
+          "raw_values": {
+            "类别样本分布": {
+              "拥堵": 3,
+              "事故": 3,
+              "施工": 2,
+              "天气": 2,
+              "设备故障": 2
+            },
+            "类别覆盖率": 1.0,
+            "归一化分布熵": 0.9873179343530822,
+            "缺失类别": []
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.85
+        }
       ],
+      "operator_count": 1,
       "issue_count": 0,
       "recommendations": []
     },
     {
-      "metric_id": "MA-014",
-      "metric_name": "Scale completeness",
+      "id": "MA-014",
+      "code": "14",
+      "name": "规模完整性",
+      "definition": "数据集规模需达到目标应用场景训练所需的门槛。",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
       "score": 100.0,
-      "risk_level": "excellent",
-      "status": "completed",
-      "evidence": [
-        "Dataset has 12 samples; configured minimum is 10."
+      "risk_level": "优秀",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "MA-014-OP-001",
+          "operator_name": "样本规模门槛检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "数据集包含 12 条样本；配置的最低要求为 10 条。"
+          ],
+          "raw_values": {
+            "实际样本数": 12,
+            "最低样本数要求": 10
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.9
+        }
       ],
+      "operator_count": 1,
       "issue_count": 0,
       "recommendations": []
     },
     {
-      "metric_id": "MA-015",
-      "metric_name": "Content timeliness",
-      "score": 86.85,
-      "risk_level": "good",
-      "status": "completed",
-      "evidence": [
-        "Latest timestamp is 2026-01-20T00:00:00; age is 96 days."
+      "id": "MA-015",
+      "code": "15",
+      "name": "内容时效性",
+      "definition": "数据采集时间和更新状态应满足目标应用场景对信息实时性的要求。",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "score": 86.71,
+      "risk_level": "良好",
+      "status": "已评估",
+      "operators": [
+        {
+          "operator_id": "MA-015-OP-001",
+          "operator_name": "最新数据时间窗口检查算子",
+          "score": 86.71,
+          "risk_level": "良好",
+          "status": "已完成",
+          "evidence": [
+            "最新样本时间为 2026-01-20T00:00:00；距今 97 天。"
+          ],
+          "raw_values": {
+            "最早时间": "2026-01-10T00:00:00",
+            "最新时间": "2026-01-20T00:00:00",
+            "最大允许天数": 730
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.85
+        }
       ],
+      "operator_count": 1,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "MA-016",
+      "code": "16",
+      "name": "标注准确性",
+      "definition": "标注信息需精准标记模型开发和训练所需的全部关键要素。",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "score": 0.0,
+      "risk_level": "待实现",
+      "status": "待实现",
+      "operators": [],
+      "operator_count": 0,
+      "issue_count": 0,
+      "recommendations": []
+    },
+    {
+      "id": "MA-017",
+      "code": "17",
+      "name": "模型适配性",
+      "definition": "数据集应能有效提升目标应用场景中人工智能模型的性能表现。",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "score": 0.0,
+      "risk_level": "待实现",
+      "status": "待实现",
+      "operators": [],
+      "operator_count": 0,
       "issue_count": 0,
       "recommendations": []
     }
   ],
   "operator_results": [
     {
+      "operator_id": "DOC-001-OP-001",
+      "operator_name": "基本信息字段清单检查算子",
       "metric_id": "DOC-001",
-      "metric_name": "Documentation completeness checklist",
-      "status": "completed",
+      "metric_name": "基本信息完整性",
+      "dimension_id": "documentation",
+      "dimension_name": "说明文档指标",
+      "status": "已完成",
       "raw_values": {
-        "present": 21,
-        "total": 21,
-        "missing": []
+        "已填写项": [
+          "数据集规模/样本数量",
+          "数据体量",
+          "格式规范",
+          "文件结构",
+          "访问渠道",
+          "技术支持方式"
+        ],
+        "缺失项": [],
+        "已填写数量": 6,
+        "总项数": 6
       },
       "score": 100.0,
-      "risk_level": "excellent",
+      "risk_level": "优秀",
       "evidence": [
-        "21/21 documentation checklist items are present."
+        "说明文档检查项已填写 6/6 项。"
       ],
       "sample_issues": [],
       "confidence": 0.85,
       "recommendations": []
     },
     {
-      "metric_id": "DQ-005",
-      "metric_name": "Format compliance",
-      "status": "completed",
+      "operator_id": "DOC-002-OP-001",
+      "operator_name": "内容特征字段清单检查算子",
+      "metric_id": "DOC-002",
+      "metric_name": "内容特征完整性",
+      "dimension_id": "documentation",
+      "dimension_name": "说明文档指标",
+      "status": "已完成",
       "raw_values": {
-        "readable_files": 1,
-        "total_files": 1,
-        "schema_matched_files": 1
+        "已填写项": [
+          "模态类型",
+          "数据分布情况",
+          "标签类别统计",
+          "样本示例",
+          "局限性说明"
+        ],
+        "缺失项": [],
+        "已填写数量": 5,
+        "总项数": 5
       },
       "score": 100.0,
-      "risk_level": "excellent",
+      "risk_level": "优秀",
       "evidence": [
-        "1/1 files are readable.",
-        "1/1 files match schema."
+        "说明文档检查项已填写 5/5 项。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.85,
+      "recommendations": []
+    },
+    {
+      "operator_id": "DOC-003-OP-001",
+      "operator_name": "建设过程字段清单检查算子",
+      "metric_id": "DOC-003",
+      "metric_name": "建设过程完整性",
+      "dimension_id": "documentation",
+      "dimension_name": "说明文档指标",
+      "status": "已完成",
+      "raw_values": {
+        "已填写项": [
+          "数据来源",
+          "采集方法",
+          "加工处理流程",
+          "标注规范",
+          "版本控制"
+        ],
+        "缺失项": [],
+        "已填写数量": 5,
+        "总项数": 5
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "说明文档检查项已填写 5/5 项。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.85,
+      "recommendations": []
+    },
+    {
+      "operator_id": "DOC-004-OP-001",
+      "operator_name": "应用说明字段清单检查算子",
+      "metric_id": "DOC-004",
+      "metric_name": "应用说明完整性",
+      "dimension_id": "documentation",
+      "dimension_name": "说明文档指标",
+      "status": "已完成",
+      "raw_values": {
+        "已填写项": [
+          "使用许可",
+          "目标应用场景",
+          "评估方法",
+          "基准测试结果",
+          "典型应用案例"
+        ],
+        "缺失项": [],
+        "已填写数量": 5,
+        "总项数": 5
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "说明文档检查项已填写 5/5 项。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.85,
+      "recommendations": []
+    },
+    {
+      "operator_id": "DQ-005-OP-001",
+      "operator_name": "文件可读性与Schema一致性检查算子",
+      "metric_id": "DQ-005",
+      "metric_name": "格式规范性",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "status": "已完成",
+      "raw_values": {
+        "可读取文件数": 1,
+        "文件总数": 1,
+        "Schema匹配文件数": 1
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "可读取文件 1/1 个。",
+        "Schema匹配文件 1/1 个。"
       ],
       "sample_issues": [],
       "confidence": 0.95,
       "recommendations": []
     },
     {
+      "operator_id": "DQ-008-OP-001",
+      "operator_name": "必填字段缺失率检查算子",
       "metric_id": "DQ-008",
-      "metric_name": "Structural completeness",
-      "status": "completed",
+      "metric_name": "结构完整性",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "status": "已完成",
       "raw_values": {
-        "missing_required": 1,
-        "total_required_cells": 72,
-        "missing_rate": 0.013888888888888888
+        "必填缺失单元格数": 1,
+        "必填单元格总数": 72,
+        "缺失率": 0.013888888888888888
       },
       "score": 98.61,
-      "risk_level": "excellent",
+      "risk_level": "优秀",
       "evidence": [
-        "Required-field missing rate is 1.39%."
+        "必填字段缺失率为 1.39%。"
       ],
       "sample_issues": [
         {
@@ -184,87 +1204,103 @@
       ],
       "confidence": 0.95,
       "recommendations": [
-        "Fill required fields or adjust required-field rules."
+        "补齐必填字段，或调整清单中的必填字段规则。"
       ]
     },
     {
+      "operator_id": "DQ-012-OP-001",
+      "operator_name": "完全重复样本率检查算子",
       "metric_id": "DQ-012",
-      "metric_name": "Content cleanliness",
-      "status": "completed",
+      "metric_name": "内容干净性",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "status": "已完成",
       "raw_values": {
-        "duplicate_rows": 0,
-        "duplicate_rate": 0.0
+        "重复样本数": 0,
+        "重复率": 0.0
       },
       "score": 100.0,
-      "risk_level": "excellent",
+      "risk_level": "优秀",
       "evidence": [
-        "Duplicate row rate is 0.00%."
+        "完全重复样本率为 0.00%。"
       ],
       "sample_issues": [],
       "confidence": 0.9,
       "recommendations": []
     },
     {
+      "operator_id": "MA-013-OP-001",
+      "operator_name": "类别覆盖率与分布熵检查算子",
       "metric_id": "MA-013",
-      "metric_name": "Content diversity",
-      "status": "completed",
+      "metric_name": "内容多样性",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "status": "已完成",
       "raw_values": {
-        "label_counts": {
-          "congestion": 3,
-          "accident": 3,
-          "construction": 2,
-          "weather": 2,
-          "device_fault": 2
+        "类别样本分布": {
+          "拥堵": 3,
+          "事故": 3,
+          "施工": 2,
+          "天气": 2,
+          "设备故障": 2
         },
-        "coverage": 1.0,
-        "entropy": 0.9873179343530822,
-        "missing_classes": []
+        "类别覆盖率": 1.0,
+        "归一化分布熵": 0.9873179343530822,
+        "缺失类别": []
       },
       "score": 99.37,
-      "risk_level": "excellent",
+      "risk_level": "优秀",
       "evidence": [
-        "Observed 5/5 expected classes.",
-        "Normalized label entropy is 98.73%."
+        "已覆盖预期类别 5/5 个。",
+        "归一化类别分布熵为 98.73%。"
       ],
       "sample_issues": [],
       "confidence": 0.85,
       "recommendations": []
     },
     {
+      "operator_id": "MA-014-OP-001",
+      "operator_name": "样本规模门槛检查算子",
       "metric_id": "MA-014",
-      "metric_name": "Scale completeness",
-      "status": "completed",
+      "metric_name": "规模完整性",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "status": "已完成",
       "raw_values": {
-        "sample_count": 12,
-        "minimum_samples": 10
+        "实际样本数": 12,
+        "最低样本数要求": 10
       },
       "score": 100.0,
-      "risk_level": "excellent",
+      "risk_level": "优秀",
       "evidence": [
-        "Dataset has 12 samples; configured minimum is 10."
+        "数据集包含 12 条样本；配置的最低要求为 10 条。"
       ],
       "sample_issues": [],
       "confidence": 0.9,
       "recommendations": []
     },
     {
+      "operator_id": "MA-015-OP-001",
+      "operator_name": "最新数据时间窗口检查算子",
       "metric_id": "MA-015",
-      "metric_name": "Content timeliness",
-      "status": "completed",
+      "metric_name": "内容时效性",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "status": "已完成",
       "raw_values": {
-        "timestamp_min": "2026-01-10T00:00:00",
-        "timestamp_max": "2026-01-20T00:00:00",
-        "max_age_days": 730
+        "最早时间": "2026-01-10T00:00:00",
+        "最新时间": "2026-01-20T00:00:00",
+        "最大允许天数": 730
       },
-      "score": 86.85,
-      "risk_level": "good",
+      "score": 86.71,
+      "risk_level": "良好",
       "evidence": [
-        "Latest timestamp is 2026-01-20T00:00:00; age is 96 days."
+        "最新样本时间为 2026-01-20T00:00:00；距今 97 天。"
       ],
       "sample_issues": [],
       "confidence": 0.85,
       "recommendations": []
     }
   ],
-  "generated_at": "2026-04-26T15:09:42.638673+00:00"
+  "generated_at": "2026-04-27T01:40:37.098035+00:00"
 }

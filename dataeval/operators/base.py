@@ -7,6 +7,8 @@ from dataeval.core.models import DatasetManifest, OperatorResult
 
 
 class QualityOperator(ABC):
+    operator_id: str
+    operator_name: str
     metric_id: str
     metric_name: str
     dimension: str

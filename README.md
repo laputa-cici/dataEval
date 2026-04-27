@@ -1,59 +1,62 @@
 # dataEval
 
-Dataset quality evaluation system based on specification-driven indicators and executable quality operators.
+dataEval 是一个数据集质量评估系统，目标是围绕《高质量数据集 质量评测规范》的 3 大类、17 项指标，构建可执行的检测算子、评分引擎和前端展示看板。
 
-The project goal is to build:
+当前项目重点：
 
-- a dataset evaluation engine;
-- a scoring system aligned with the 17 indicators from "High Quality Dataset - Quality Evaluation Specification";
-- a frontend dashboard for dataset quality reports;
-- transportation-domain enhanced indicators for Zhejiang traffic datasets.
+- 数据集评估引擎：读取数据集清单，执行数据画像和检测算子。
+- 规范化评分体系：按照“3 大类 -> 17 项指标 -> 检测算子”的层级计算分数。
+- 前端展示看板：展示总分、三大类得分、17 项指标得分、算子明细、证据、原始值和问题样本。
+- 交通领域扩展：后续面向浙江交通数据集补充场景化增强指标。
 
-See:
+## 快速开始
 
-- `数据集质量评估工作调研.md`
-- `docs/roadmap.md`
-- `docs/architecture.md`
-- `docs/metrics.md`
-
-## Quick Start
-
-Run the demo evaluation:
+运行样例数据集评估：
 
 ```bash
 python3 -m dataeval examples/sample_traffic_dataset/manifest.json -o reports/latest-report.json
 ```
 
-Or:
+或执行脚本：
 
 ```bash
 ./scripts/run_demo.sh
 ```
 
-Run tests:
+运行测试：
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
-Preview the dashboard:
+预览看板：
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open:
+然后打开：
 
 ```text
 http://localhost:8000/frontend/
 ```
 
-## Current MVP
+## 当前 MVP
 
-The first executable version includes:
+当前版本已经具备：
 
-- manifest-based dataset registration;
-- CSV profiling;
-- 7 initial operators covering documentation completeness, format compliance, structural completeness, duplicate cleanliness, diversity, scale completeness, and timeliness;
-- JSON report generation;
-- a static dashboard that reads `reports/latest-report.json`.
+- 基于 manifest 的数据集登记方式；
+- CSV 数据画像；
+- 3 大类、17 项指标的报告层级；
+- 10 个初始检测算子，覆盖 10 个指标；
+- 未覆盖指标在报告和看板中显示为“待实现”；
+- JSON 评估报告生成；
+- 读取 `reports/latest-report.json` 的静态看板。
+
+## 关键文档
+
+- `数据集质量评估工作调研.md`：项目调研资料。
+- `docs/roadmap.md`：项目路线图。
+- `docs/architecture.md`：系统架构。
+- `docs/metrics.md`：指标与算子映射。
+- `AGENTS.md`：Codex 协作约定。

@@ -1,121 +1,149 @@
-# Project Roadmap
+# 项目路线图
 
-## Goal
+## 总目标
 
-Build a complete dataset quality evaluation system with:
+构建完整的数据集质量评估系统，包含：
 
-- an evaluation engine for dataset profiling, metric operators, scoring, and report generation;
-- a frontend dashboard for score presentation, issue diagnosis, trend tracking, and drill-down analysis;
-- a specification-driven metric framework based on the 17 indicators in "High Quality Dataset - Quality Evaluation Specification";
-- domain extensions for Zhejiang transportation datasets.
+- 数据集评估引擎：数据接入、数据画像、检测算子、评分聚合、报告生成；
+- 前端展示看板：总分、大类分、指标分、算子明细、问题诊断、趋势分析；
+- 规范驱动指标体系：以《高质量数据集 质量评测规范》的 3 大类、17 项指标为主线；
+- 浙江交通领域增强指标：面向高速运营、智慧养护、视频感知、交通大模型/RAG 语料扩展。
 
-## Phase 0: Project Foundation
+## 阶段 0：项目基础
 
-- Define repository structure, collaboration rules, and project memory files.
-- Choose the initial tech stack for backend, evaluation engine, storage, and frontend.
-- Define supported dataset types for the MVP.
-- Define sample dataset manifests and metadata schema.
-- Create versioned metric configuration files.
+- 建立仓库结构、协作规则和项目记忆文件。
+- 明确“3 大类 -> 17 项指标 -> 检测算子”的代码和报告层级。
+- 定义样例数据集 manifest。
+- 建立规范元数据文件 `dataeval/spec/quality_spec.py`。
+- 建立前端看板和 JSON 报告的统一数据结构。
 
-## Phase 1: Metric System Design
+## 阶段 1：指标体系设计
 
-- Convert the 17 specification indicators into measurable operator definitions.
-- Define input requirements for every indicator.
-- Define operator output format: raw value, normalized score, evidence, issue list, and confidence.
-- Define scoring rules for dimension scores and final dataset quality score.
-- Separate general indicators from transportation-domain enhanced indicators.
-- Mark each metric as automatic, semi-automatic, LLM-assisted, or manual-review.
+- 将 17 项规范指标转为可执行的算子定义。
+- 明确每个指标需要的输入数据和元数据。
+- 定义每个算子的输出格式：原始值、归一化得分、证据、问题样本、置信度、建议。
+- 定义指标得分、大类得分和总评分的聚合规则。
+- 区分通用指标和交通领域增强指标。
+- 标记每个指标的评估方式：自动、半自动、LLM 辅助、人工复核。
 
-## Phase 2: Evaluation Engine MVP
+## 阶段 2：评估引擎 MVP
 
-- Implement dataset ingestion for local files and manifest-based datasets.
-- Implement basic dataset profiling: file count, size, schema, sample count, field stats, label distribution, time distribution.
-- Implement core automatic operators first:
-  - format compliance;
-  - structural completeness;
-  - duplication rate;
-  - basic cleanliness checks;
-  - scale completeness;
-  - label/category coverage;
-  - timeliness from metadata or timestamp fields.
-- Generate machine-readable evaluation reports.
-- Generate a human-readable summary report.
+- 支持本地文件和 manifest 数据集接入。
+- 实现基础数据画像：
+  - 文件数量；
+  - 样本数量；
+  - Schema；
+  - 字段统计；
+  - 标签分布；
+  - 时间分布；
+  - 缺失率；
+  - 重复率。
+- 优先实现确定性自动算子：
+  - 说明文档完整性；
+  - 格式规范性；
+  - 结构完整性；
+  - 内容干净性；
+  - 内容多样性；
+  - 规模完整性；
+  - 内容时效性。
+- 生成机器可读 JSON 评估报告。
+- 生成前端可直接读取的层级数据。
 
-## Phase 3: Advanced Operators
+## 阶段 3：高级算子
 
-- Add text quality operators:
-  - perplexity or language-model quality proxy;
-  - semantic diversity through embeddings;
-  - Self-BLEU or similarity-based redundancy;
-  - terminology consistency for traffic-domain corpora.
-- Add safety operators:
-  - rule-based sensitive content checks;
-  - toxicity or policy risk model integration;
-  - LLM-assisted safety review.
-- Add label quality operators:
-  - annotation coverage;
-  - annotation consistency;
-  - golden-set based accuracy/F1/EM where reference labels exist.
-- Add model-application operators:
-  - benchmark evaluation hooks;
-  - downstream performance comparison;
-  - RAG factuality and traceability checks.
+- 文本质量算子：
+  - 困惑度或语言模型质量代理指标；
+  - Embedding 语义多样性；
+  - Self-BLEU 或相似度冗余；
+  - 交通领域术语一致性。
+- 安全算子：
+  - 敏感词和规则库；
+  - 毒性/违规内容模型；
+  - LLM 安全审查。
+- 标注质量算子：
+  - 标注覆盖率；
+  - 标注一致性；
+  - 黄金集 Accuracy/F1/EM。
+- 模型应用算子：
+  - Benchmark 评估接口；
+  - 下游任务性能对比；
+  - RAG 事实性和可追溯性检查。
 
-## Phase 4: Frontend Dashboard
+## 阶段 4：前端看板
 
-- Build dataset list and evaluation task list.
-- Build dataset overview page with total score, dimension scores, risk level, and latest run status.
-- Build indicator detail pages with:
-  - score explanation;
-  - operator evidence;
-  - failed samples;
-  - issue distribution;
-  - improvement suggestions.
-- Build visualizations:
-  - score radar or grouped bar chart for 17 indicators;
-  - dataset profile cards;
-  - missingness and duplication charts;
-  - label/category distribution charts;
-  - time distribution charts;
-  - embedding/cluster visualization when available.
-- Add report export.
+- 数据集列表和评估任务列表。
+- 数据集总览页：
+  - 总评分；
+  - 三大类分数；
+  - 风险等级；
+  - 最近一次评估状态。
+- 指标详情页：
+  - 指标定义；
+  - 所属大类；
+  - 算子列表；
+  - 算子得分；
+  - 原始检测值；
+  - 证据；
+  - 问题样本；
+  - 改进建议。
+- 可视化：
+  - 17 项指标分组柱状图或雷达图；
+  - 缺失率和重复率；
+  - 类别分布；
+  - 时间分布；
+  - 语义聚类分布。
+- 报告导出。
 
-## Phase 5: Transportation Domain Extension
+## 阶段 5：交通领域增强指标
 
-- Add highway operation indicators:
-  - road section coverage;
-  - toll station coverage;
-  - event type coverage;
-  - peak/off-peak coverage;
-  - weather and holiday coverage;
-  - incident handling chain completeness.
-- Add smart maintenance indicators:
-  - disease category coverage;
-  - disease severity balance;
-  - multi-season and multi-angle coverage;
-  - asset code match rate;
-  - maintenance closure linkage.
-- Add video/perception indicators:
-  - video clarity pass rate;
-  - valid frame ratio;
-  - occlusion rate;
-  - night/rain/fog usability;
-  - camera-point stability;
-  - device-vendor coverage.
-- Add transportation LLM/RAG corpus indicators:
-  - document structure quality;
-  - chunking accuracy;
-  - citation traceability;
-  - version timeliness;
-  - QA alignment;
-  - hallucination-risk sample ratio;
-  - terminology standardization.
+### 高速公路运营数据集
 
-## Phase 6: Productization
+- 路段覆盖率；
+- 收费站覆盖率；
+- 事件类型覆盖率；
+- 峰谷时段覆盖率；
+- 异常天气覆盖率；
+- 节假日样本覆盖率；
+- 重大事故样本覆盖率；
+- 事件处置链条完整率。
 
-- Add user/project management if needed.
-- Add scheduled evaluation and historical trend comparison.
-- Add evaluation template management for different dataset types.
-- Add manual review workflow for semi-automatic indicators.
-- Add API documentation.
-- Add deployment scripts and environment templates.
+### 智慧养护数据集
+
+- 病害类别覆盖率；
+- 病害等级分布均衡性；
+- 多季节样本覆盖率；
+- 多拍摄角度覆盖率；
+- 标注边界精度；
+- 资产编码匹配率；
+- 养护处置闭环关联率。
+
+### 视频/感知类数据集
+
+- 视频清晰度达标率；
+- 有效帧占比；
+- 遮挡率；
+- 夜间可识别率；
+- 雨雾天气可用率；
+- 摄像头点位稳定率；
+- 设备厂商差异覆盖率。
+
+### 交通行业大模型/RAG 语料
+
+- 文档结构化程度；
+- 知识颗粒度合理性；
+- 章节切分准确率；
+- 引用来源可追溯率；
+- 时效版本一致率；
+- 问答对齐率；
+- 幻觉风险样本占比；
+- 术语标准化率。
+
+## 阶段 6：产品化
+
+- 数据集和项目管理；
+- 定时评估；
+- 历史趋势对比；
+- 评估模板管理；
+- 人工复核流程；
+- API 文档；
+- 部署脚本和环境模板。

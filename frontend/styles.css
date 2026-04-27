@@ -157,9 +157,9 @@ article p {
 
 .indicator {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) 72px;
+  grid-template-columns: minmax(0, 1fr) 92px;
   gap: 12px;
-  align-items: center;
+  align-items: start;
 }
 
 .metric-id {
@@ -179,10 +179,66 @@ article p {
   font-size: 13px;
 }
 
+.dimension-name {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
 .indicator-score {
   text-align: right;
   font-size: 20px;
   font-weight: 750;
+}
+
+.operator-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.operator {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  background: #f9fbfd;
+}
+
+.operator-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.operator details {
+  margin-top: 8px;
+}
+
+.operator summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+pre {
+  overflow: auto;
+  max-height: 260px;
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: 6px;
+  background: #111827;
+  color: #f9fafb;
+  font-size: 12px;
+}
+
+.muted-card {
+  background: #fbfcfe;
+}
+
+.pending,
+.pending-box {
+  color: var(--muted);
 }
 
 .issue strong {

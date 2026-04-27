@@ -1,8 +1,8 @@
 {
   "dataset_id": "traffic-events-demo",
-  "name": "Traffic Events Demo Dataset",
-  "dataset_type": "structured_event_dataset",
-  "domain": "zhejiang_transportation",
+  "name": "交通事件样例数据集",
+  "dataset_type": "结构化事件数据集",
+  "domain": "浙江交通",
   "files": [
     {
       "path": "events.csv",
@@ -25,7 +25,7 @@
   },
   "labels": {
     "field": "event_type",
-    "classes": ["congestion", "accident", "construction", "weather", "device_fault"]
+    "classes": ["拥堵", "事故", "施工", "天气", "设备故障"]
   },
   "expectations": {
     "minimum_samples": 10,
@@ -34,33 +34,33 @@
   },
   "documentation": {
     "basic_info": {
-      "sample_count": "12 demo traffic event samples",
-      "dataset_size": "Small demo CSV",
+      "sample_count": "12 条交通事件样例",
+      "dataset_size": "小型 CSV 样例数据",
       "format": "CSV",
       "file_structure": "One events.csv file",
-      "access_channel": "Repository example directory",
-      "support_contact": "project maintainer"
+      "access_channel": "仓库 examples 目录",
+      "support_contact": "项目维护者"
     },
     "content_features": {
-      "modality": "structured tabular data",
-      "distribution": "traffic events across event types and weather conditions",
-      "label_statistics": "event_type distribution is computed by evaluator",
-      "examples": "events.csv contains sample rows",
-      "limitations": "demo data only, not production data"
+      "modality": "结构化表格数据",
+      "distribution": "覆盖多类交通事件和天气条件",
+      "label_statistics": "由评估器统计 event_type 字段分布",
+      "examples": "events.csv 包含样例行",
+      "limitations": "仅为演示数据，不代表生产数据"
     },
     "construction_process": {
-      "source": "synthetic demo records",
-      "collection_method": "manual construction",
-      "processing_flow": "CSV normalization",
-      "annotation_rules": "event_type uses configured taxonomy",
+      "source": "合成演示记录",
+      "collection_method": "人工构造",
+      "processing_flow": "CSV 标准化",
+      "annotation_rules": "event_type 使用清单配置的类别体系",
       "version_control": "Git"
     },
     "application_instruction": {
-      "license": "internal demo",
-      "target_scenario": "traffic event quality evaluation workflow",
-      "evaluation_method": "dataEval MVP operators",
-      "benchmark_result": "not applicable for demo",
-      "application_case": "dashboard smoke test"
+      "license": "内部演示",
+      "target_scenario": "交通事件数据集质量评估流程",
+      "evaluation_method": "dataEval MVP 检测算子",
+      "benchmark_result": "演示数据暂不适用",
+      "application_case": "看板联调验证"
     }
   }
 }

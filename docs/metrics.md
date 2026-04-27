@@ -1,72 +1,83 @@
-# Metrics And Operators
+# 指标与算子映射
 
-This document maps the 17 quality evaluation indicators to implementable operators. The mapping is an initial design and should evolve with real datasets.
+本文档记录《高质量数据集 质量评测规范》17 项指标与当前检测算子的对应关系。
 
-## Output Contract
+## 输出结构
 
-Every operator should return:
+每次评估输出都应遵循：
 
-- `metric_id`
-- `metric_name`
-- `status`
-- `raw_values`
-- `score`
-- `risk_level`
-- `evidence`
-- `sample_issues`
-- `confidence`
-- `recommendations`
+```text
+大类得分
+  指标得分
+    算子得分
+      原始值
+      证据
+      问题样本
+      改进建议
+```
 
-## Documentation Indicators
+每个算子返回字段：
 
-| ID | Indicator | Initial Operator Idea |
-| --- | --- | --- |
-| 1 | Basic information completeness | Check dataset size, sample count, format, file structure, access channel, and support contact in metadata/docs. |
-| 2 | Content feature completeness | Check modality, distribution description, label statistics, sample examples, and limitation notes. |
-| 3 | Construction process completeness | Check source, collection method, processing flow, annotation rules, and version control. |
-| 4 | Application instruction completeness | Check license, target scenario, evaluation method, benchmark result, and application case. |
+- `operator_id`：算子 ID；
+- `operator_name`：算子名称；
+- `metric_id`：指标 ID；
+- `metric_name`：指标名称；
+- `dimension_id`：大类 ID；
+- `dimension_name`：大类名称；
+- `status`：运行状态；
+- `raw_values`：原始检测值；
+- `score`：0-100 分；
+- `risk_level`：风险等级；
+- `evidence`：评分证据；
+- `sample_issues`：问题样本；
+- `confidence`：置信度；
+- `recommendations`：改进建议。
 
-Documentation indicators can start as checklist-based scoring, then add LLM-assisted review and manual confirmation.
+## 说明文档指标
 
-## Data Quality Indicators
+| 序号 | 指标 | 当前算子 | 状态 |
+| --- | --- | --- | --- |
+| 1 | 基本信息完整性 | 基本信息字段清单检查算子 | 已实现 |
+| 2 | 内容特征完整性 | 内容特征字段清单检查算子 | 已实现 |
+| 3 | 建设过程完整性 | 建设过程字段清单检查算子 | 已实现 |
+| 4 | 应用说明完整性 | 应用说明字段清单检查算子 | 已实现 |
 
-| ID | Indicator | Candidate Operators |
-| --- | --- | --- |
-| 5 | Format compliance | Schema validation, file readability, JSON/CSV/parquet compliance, field type checks. |
-| 6 | Safety compliance | Rule blacklist, sensitive content classifier, toxicity model, LLM-assisted review. |
-| 7 | Annotation compliance | Required label fields, label taxonomy match, annotation format check, annotator/process metadata check. |
-| 8 | Structural completeness | Missing rate, empty field ratio, required field coverage, constant-value ratio. |
-| 9 | Content authenticity | Source traceability ratio, citation/source URL coverage, factuality checks for text corpora. |
-| 10 | Content consistency | Text-label consistency, cross-field consistency, semantic similarity, cross-modal alignment later. |
-| 11 | Type consistency | Domain relevance score, label/type distribution drift, embedding distribution comparison. |
-| 12 | Content cleanliness | Exact/near duplicate rate, noise characters, invalid encoding, abnormal length, outlier detection. |
+说明文档类指标先采用清单式评分，后续增加 LLM 辅助审查和人工确认。
 
-## Model Application Indicators
+## 数据质量指标
 
-| ID | Indicator | Candidate Operators |
-| --- | --- | --- |
-| 13 | Content diversity | Category coverage, entropy, embedding cluster coverage, Self-BLEU, semantic distance. |
-| 14 | Scale completeness | Sample count, token count, class sample thresholds, long-tail analysis. |
-| 15 | Content timeliness | Timestamp coverage, update recency, version freshness, time-window distribution. |
-| 16 | Annotation accuracy | Golden-set accuracy/F1/EM, manual audit pass rate, LLM-assisted spot checks. |
-| 17 | Model adaptability | PPL, downstream benchmark score, RAG retrieval/factuality score, performance delta. |
+| 序号 | 指标 | 当前算子 | 状态 |
+| --- | --- | --- | --- |
+| 5 | 格式规范性 | 文件可读性与 Schema 一致性检查算子 | 已实现 |
+| 6 | 安全规范性 | 敏感内容规则、毒性检测、LLM 安全审查 | 待实现 |
+| 7 | 标注规范性 | 标签字段、标签体系、标注流程元数据检查 | 待实现 |
+| 8 | 结构完整性 | 必填字段缺失率检查算子 | 已实现 |
+| 9 | 内容真实性 | 来源可追溯率、引用覆盖率、事实核查 | 待实现 |
+| 10 | 内容一致性 | 字段一致性、文本标签一致性、语义相似度 | 待实现 |
+| 11 | 类型一致性 | 领域相关性、分布漂移、类型偏移分析 | 待实现 |
+| 12 | 内容干净性 | 完全重复样本率检查算子 | 已实现 |
 
-## Score Layers
+## 模型应用指标
 
-- Operator raw value: direct measurement, such as missing rate or duplicate rate.
-- Operator score: normalized to 0-100 through configurable thresholds.
-- Indicator score: weighted aggregation of one or more operators.
-- Dimension score: weighted aggregation of indicators in the dimension.
-- Final score: weighted aggregation of dimensions plus optional domain extension score.
+| 序号 | 指标 | 当前算子 | 状态 |
+| --- | --- | --- | --- |
+| 13 | 内容多样性 | 类别覆盖率与分布熵检查算子 | 已实现 |
+| 14 | 规模完整性 | 样本规模门槛检查算子 | 已实现 |
+| 15 | 内容时效性 | 最新数据时间窗口检查算子 | 已实现 |
+| 16 | 标注准确性 | 黄金集 Accuracy/F1/EM、人工抽检、LLM 抽检 | 待实现 |
+| 17 | 模型适配性 | PPL、下游 Benchmark、RAG 事实性、性能增益 | 待实现 |
 
-## MVP Operator Priority
+## 评分层级
 
-1. Format compliance.
-2. Structural completeness.
-3. Content cleanliness through duplicate and invalid-value checks.
-4. Scale completeness.
-5. Content timeliness.
-6. Documentation checklist scoring.
-7. Content diversity through distribution and entropy.
+- 算子原始值：直接检测值，例如缺失率、重复率、类别覆盖率。
+- 算子得分：按阈值或公式归一化为 0-100 分。
+- 指标得分：一个或多个算子的加权平均。
+- 大类得分：该大类下已评估指标的加权平均。
+- 总评分：三大类得分的加权平均。
 
-These operators are deterministic, cheap, and useful before introducing LLM or model-heavy evaluation.
+## 当前优先级
+
+1. 保持“3 大类 -> 17 项指标 -> 算子”的报告和看板层级稳定。
+2. 补齐安全规范性、标注规范性、真实性、一致性、类型一致性、标注准确性、模型适配性。
+3. 为交通领域增强指标建立独立扩展模块。
+4. 将评分阈值从代码迁移到配置文件。
