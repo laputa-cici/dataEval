@@ -495,96 +495,138 @@ function renderResultDetail() {
 function renderOperatorTree() {
   const root = document.querySelector("#operator-tree");
   const query = state.operatorQuery.toLowerCase();
-  const rows = buildOperatorRows(query);
+  const dimensions = buildOperatorTableGroups(query);
 
-  if (rows.length === 0) {
+  if (dimensions.length === 0) {
     root.innerHTML = renderEmptyBlock("暂无匹配项", "没有找到符合查询条件的大类、指标或算子。");
     return;
   }
 
   root.innerHTML = `
-    <div class="operator-table-head">
-      <span>评估维度</span>
-      <span>指标</span>
-      <span>算子</span>
-      <span>操作</span>
-    </div>
-    ${rows.map(renderOperatorTableRow).join("")}
+    <table class="operator-management-table">
+      <thead>
+        <tr>
+          <th>评估维度</th>
+          <th>指标</th>
+          <th>算子</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${dimensions.map(renderOperatorDimensionRows).join("")}
+      </tbody>
+    </table>
   `;
 }
 
-function buildOperatorRows(query) {
-  const rows = [];
-  Object.values(state.platform.report.dimensions).forEach((dimension) => {
-    dimension.indicators.forEach((indicator) => {
-      if (query && !dimension.name.toLowerCase().includes(query) && !matchesOperatorQuery(indicator, query)) {
-        return;
-      }
+function buildOperatorTableGroups(query) {
+  return Object.values(state.platform.report.dimensions)
+    .map((dimension) => {
+      const dimensionMatched = query && dimension.name.toLowerCase().includes(query);
+      const indicators = dimension.indicators.filter((indicator) => !query || dimensionMatched || matchesOperatorQuery(indicator, query));
+      return { ...dimension, indicators };
+    })
+    .filter((dimension) => dimension.indicators.length > 0);
+}
 
-      if (indicator.operators.length === 0) {
-        rows.push({
+function renderOperatorDimensionRows(dimension) {
+  const dimensionRowspan = dimension.indicators.reduce((total, indicator) => total + operatorRowCount(indicator), 0);
+  let dimensionCellRendered = false;
+
+  return dimension.indicators
+    .map((indicator) => {
+      let indicatorCellRendered = false;
+      const rows = operatorRowsForIndicator(indicator);
+
+      return rows
+        .map((row, index) => {
+          const dimensionCell = dimensionCellRendered
+            ? ""
+            : `
+              <td class="merged-cell dimension-cell" rowspan="${dimensionRowspan}">
+                <span class="dimension-kicker">评估维度</span>
+                <strong>${dimension.name}</strong>
+                <em>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</em>
+              </td>
+            `;
+          dimensionCellRendered = true;
+
+          const indicatorCell = indicatorCellRendered
+            ? ""
+            : `
+              <td class="merged-cell indicator-cell" rowspan="${rows.length}">
+                <span class="indicator-code">指标 ${indicator.code}</span>
+                <strong>${indicator.name}</strong>
+                <p>${indicator.definition}</p>
+              </td>
+            `;
+          indicatorCellRendered = true;
+
+          return `
+            <tr class="${row.type === "add" ? "operator-add-row" : ""} ${index === 0 ? "indicator-start-row" : ""}">
+              ${dimensionCell}
+              ${indicatorCell}
+              ${renderOperatorCell(row)}
+              <td class="operator-action-cell">${renderOperatorActions(row)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    })
+    .join("");
+}
+
+function operatorRowsForIndicator(indicator) {
+  const rows = indicator.operators.length
+    ? indicator.operators.map((operator) => ({
+        type: "operator",
+        name: operator.operator_name,
+        meta: `${operator.operator_id} · ${operator.status} · 置信度 ${Math.round(operator.confidence * 100)}%`,
+        score: operator.score
+      }))
+    : [
+        {
           type: "empty",
-          dimensionName: dimension.name,
-          indicatorLabel: `${indicator.code}. ${indicator.name}`,
-          indicatorDefinition: indicator.definition,
-          operatorName: "暂无算子",
-          operatorMeta: "该指标尚未接入检测算子",
-          status: "待实现"
-        });
-      } else {
-        indicator.operators.forEach((operator) => {
-          rows.push({
-            type: "operator",
-            dimensionName: dimension.name,
-            indicatorLabel: `${indicator.code}. ${indicator.name}`,
-            indicatorDefinition: indicator.definition,
-            operatorName: operator.operator_name,
-            operatorMeta: `${operator.operator_id} · ${operator.status} · 置信度 ${Math.round(operator.confidence * 100)}%`,
-            status: operator.status,
-            score: operator.score
-          });
-        });
-      }
+          name: "暂无算子",
+          meta: "该指标尚未接入检测算子"
+        }
+      ];
 
-      rows.push({
-        type: "add",
-        dimensionName: dimension.name,
-        indicatorLabel: `${indicator.code}. ${indicator.name}`,
-        indicatorDefinition: indicator.definition,
-        operatorName: "增加算子",
-        operatorMeta: "为该指标补充新的检测算子",
-        status: "待接入"
-      });
-    });
+  rows.push({
+    type: "add",
+    name: "增加算子",
+    meta: "为该指标补充新的检测算子"
   });
+
   return rows;
 }
 
-function renderOperatorTableRow(row) {
-  const rowClass = row.type === "add" ? "operator-table-row add-row" : "operator-table-row";
-  const operatorClass = row.type === "empty" ? "muted-text" : "";
-  const actions =
-    row.type === "add"
-      ? `<button class="table-action add-action" type="button" disabled>增加算子</button>`
-      : `
-        <button class="icon-action" type="button" title="查看算子" disabled>查看</button>
-        <button class="icon-action" type="button" title="编辑算子" disabled>编辑</button>
-        <button class="icon-action danger" type="button" title="删除算子" disabled>删除</button>
-      `;
+function operatorRowCount(indicator) {
+  return operatorRowsForIndicator(indicator).length;
+}
+
+function renderOperatorCell(row) {
+  const score = row.score === undefined ? "" : `<span class="operator-score">${row.score.toFixed(1)} 分</span>`;
+  return `
+    <td class="operator-cell ${row.type === "empty" ? "empty-operator-cell" : ""}">
+      <div>
+        <strong>${row.name}</strong>
+        <p>${row.meta}</p>
+      </div>
+      ${score}
+    </td>
+  `;
+}
+
+function renderOperatorActions(row) {
+  if (row.type === "add") {
+    return `<button class="table-action add-action" type="button" disabled>增加算子</button>`;
+  }
 
   return `
-    <div class="${rowClass}">
-      <div class="dimension-cell">${row.dimensionName}</div>
-      <div>
-        <strong>${row.indicatorLabel}</strong>
-        <p>${row.indicatorDefinition}</p>
-      </div>
-      <div class="${operatorClass}">
-        <strong>${row.operatorName}</strong>
-        <p>${row.operatorMeta}${row.score === undefined ? "" : ` · ${row.score.toFixed(1)} 分`}</p>
-      </div>
-      <div class="operator-actions">${actions}</div>
-    </div>
+    <button class="icon-action" type="button" title="查看算子" disabled>查看</button>
+    <button class="icon-action" type="button" title="编辑算子" disabled>编辑</button>
+    <button class="icon-action danger" type="button" title="删除算子" disabled>删除</button>
   `;
 }
 

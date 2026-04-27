@@ -622,6 +622,166 @@ h3 {
   cursor: not-allowed;
 }
 
+.operator-table {
+  display: block;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.operator-management-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.operator-management-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  background: #eef3f8;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.operator-management-table th:last-child,
+.operator-management-table td:last-child {
+  border-right: 0;
+}
+
+.operator-management-table td {
+  padding: 12px 14px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.operator-management-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.operator-management-table .merged-cell {
+  position: relative;
+}
+
+.operator-management-table .dimension-cell {
+  width: 168px;
+  background: linear-gradient(180deg, #eef6ff 0%, #f8fbff 100%);
+  border-left: 4px solid var(--accent);
+}
+
+.dimension-kicker,
+.indicator-code {
+  display: inline-flex;
+  min-height: 22px;
+  align-items: center;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.operator-management-table .dimension-cell strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+.operator-management-table .dimension-cell em {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.operator-management-table .indicator-cell {
+  width: 310px;
+  background: #fbfcff;
+}
+
+.operator-management-table .indicator-cell strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.operator-management-table .indicator-cell p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.operator-management-table .indicator-start-row td {
+  border-top: 2px solid #cdd8e5;
+}
+
+.operator-management-table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.operator-cell {
+  min-width: 300px;
+  background: #ffffff;
+}
+
+.operator-cell > div {
+  display: inline-block;
+  max-width: calc(100% - 76px);
+}
+
+.operator-cell strong {
+  display: block;
+  font-size: 14px;
+}
+
+.operator-cell p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.operator-score {
+  float: right;
+  min-width: 56px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #ecfdf3;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.empty-operator-cell strong,
+.empty-operator-cell p {
+  color: var(--muted);
+}
+
+.operator-add-row td {
+  background: #f8fbff;
+}
+
+.operator-add-row .operator-cell strong {
+  color: var(--blue);
+}
+
+.operator-action-cell {
+  width: 190px;
+}
+
 .excellent {
   color: var(--green);
 }
