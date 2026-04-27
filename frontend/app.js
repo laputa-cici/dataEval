@@ -495,62 +495,97 @@ function renderResultDetail() {
 function renderOperatorTree() {
   const root = document.querySelector("#operator-tree");
   const query = state.operatorQuery.toLowerCase();
-  const dimensions = Object.values(state.platform.report.dimensions).filter((dimension) => {
-    if (!query) {
-      return true;
-    }
-    return dimension.name.toLowerCase().includes(query) || dimension.indicators.some((indicator) => matchesOperatorQuery(indicator, query));
-  });
+  const rows = buildOperatorRows(query);
 
-  if (dimensions.length === 0) {
+  if (rows.length === 0) {
     root.innerHTML = renderEmptyBlock("暂无匹配项", "没有找到符合查询条件的大类、指标或算子。");
     return;
   }
 
-  root.innerHTML = dimensions
-    .map((dimension) => {
-      const indicatorMarkup = dimension.indicators
-        .filter((indicator) => !query || matchesOperatorQuery(indicator, query))
-        .map((indicator) => {
-          const operatorItems = indicator.operators.length
-            ? indicator.operators
-                .map(
-                  (operator) => `
-                    <div class="tree-operator">
-                      <div>
-                        <strong>${operator.operator_name}</strong>
-                        <p>${operator.operator_id}</p>
-                      </div>
-                      <span>${operator.status}</span>
-                    </div>
-                  `
-                )
-                .join("")
-            : `<div class="empty-inline">当前指标下暂无已接入算子</div>`;
+  root.innerHTML = `
+    <div class="operator-table-head">
+      <span>评估维度</span>
+      <span>指标</span>
+      <span>算子</span>
+      <span>操作</span>
+    </div>
+    ${rows.map(renderOperatorTableRow).join("")}
+  `;
+}
 
-          return `
-            <details class="tree-indicator" ${indicator.operators.length ? "open" : ""}>
-              <summary>
-                <span>${indicator.code}. ${indicator.name}</span>
-                <strong>${indicator.operator_count} 个算子</strong>
-              </summary>
-              <div class="tree-operator-list">${operatorItems}</div>
-            </details>
-          `;
-        })
-        .join("");
+function buildOperatorRows(query) {
+  const rows = [];
+  Object.values(state.platform.report.dimensions).forEach((dimension) => {
+    dimension.indicators.forEach((indicator) => {
+      if (query && !dimension.name.toLowerCase().includes(query) && !matchesOperatorQuery(indicator, query)) {
+        return;
+      }
 
-      return `
-        <section class="tree-dimension">
-          <div class="tree-dimension-head">
-            <h3>${dimension.name}</h3>
-            <span>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</span>
-          </div>
-          <div class="tree-indicator-list">${indicatorMarkup}</div>
-        </section>
+      if (indicator.operators.length === 0) {
+        rows.push({
+          type: "empty",
+          dimensionName: dimension.name,
+          indicatorLabel: `${indicator.code}. ${indicator.name}`,
+          indicatorDefinition: indicator.definition,
+          operatorName: "暂无算子",
+          operatorMeta: "该指标尚未接入检测算子",
+          status: "待实现"
+        });
+      } else {
+        indicator.operators.forEach((operator) => {
+          rows.push({
+            type: "operator",
+            dimensionName: dimension.name,
+            indicatorLabel: `${indicator.code}. ${indicator.name}`,
+            indicatorDefinition: indicator.definition,
+            operatorName: operator.operator_name,
+            operatorMeta: `${operator.operator_id} · ${operator.status} · 置信度 ${Math.round(operator.confidence * 100)}%`,
+            status: operator.status,
+            score: operator.score
+          });
+        });
+      }
+
+      rows.push({
+        type: "add",
+        dimensionName: dimension.name,
+        indicatorLabel: `${indicator.code}. ${indicator.name}`,
+        indicatorDefinition: indicator.definition,
+        operatorName: "增加算子",
+        operatorMeta: "为该指标补充新的检测算子",
+        status: "待接入"
+      });
+    });
+  });
+  return rows;
+}
+
+function renderOperatorTableRow(row) {
+  const rowClass = row.type === "add" ? "operator-table-row add-row" : "operator-table-row";
+  const operatorClass = row.type === "empty" ? "muted-text" : "";
+  const actions =
+    row.type === "add"
+      ? `<button class="table-action add-action" type="button" disabled>增加算子</button>`
+      : `
+        <button class="icon-action" type="button" title="查看算子" disabled>查看</button>
+        <button class="icon-action" type="button" title="编辑算子" disabled>编辑</button>
+        <button class="icon-action danger" type="button" title="删除算子" disabled>删除</button>
       `;
-    })
-    .join("");
+
+  return `
+    <div class="${rowClass}">
+      <div class="dimension-cell">${row.dimensionName}</div>
+      <div>
+        <strong>${row.indicatorLabel}</strong>
+        <p>${row.indicatorDefinition}</p>
+      </div>
+      <div class="${operatorClass}">
+        <strong>${row.operatorName}</strong>
+        <p>${row.operatorMeta}${row.score === undefined ? "" : ` · ${row.score.toFixed(1)} 分`}</p>
+      </div>
+      <div class="operator-actions">${actions}</div>
+    </div>
+  `;
 }
 
 function matchesDataset(dataset, query) {
