@@ -15,7 +15,7 @@ dataEval 的核心结构必须与评测规范保持一致：
       改进建议
 ```
 
-这样前端看板、JSON 报告和代码组织都能从规范出发，而不是只展示一串平铺的技术指标。
+这样网页端平台、JSON 报告和代码组织都能从规范出发，而不是只展示一串平铺的技术指标。
 
 ## 当前代码分层
 
@@ -98,15 +98,17 @@ reports/latest-report.json
 
 后续可扩展 Markdown、PDF 和接口化报告。
 
-### 前端看板
+### 网页端平台
 
-当前为静态 HTML/CSS/JavaScript，看板读取 `reports/latest-report.json` 并展示：
+当前为静态 HTML/CSS/JavaScript，网页端读取 `reports/latest-report.json`，采用横屏系统布局，包含：
 
-- 总评分；
-- 三大类得分；
-- 17 项指标；
-- 每个指标的算子明细；
-- 算子原始值、证据、问题样本和建议。
+- 左侧模块导航；
+- 数据集管理；
+- 自动化评估任务状态；
+- 评估结果展示；
+- 按“3 大类 -> 17 项指标 -> 检测算子”展开的指标明细；
+- 算子管理与覆盖情况；
+- 问题诊断和改进建议。
 
 ## 后续技术演进
 
@@ -120,4 +122,4 @@ reports/latest-report.json
 - Great Expectations：增强结构化数据规则检查；
 - Sentence-Transformers/向量库：实现语义多样性和一致性；
 - LLM-as-Judge：实现说明文档、安全、真实性和标注质量辅助评估；
-- React/Next.js：升级前端看板。
+- React/Next.js：升级为可交互的平台系统。

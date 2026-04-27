@@ -3,64 +3,154 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>dataEval Dashboard</title>
+    <title>dataEval 数据集质量评估平台</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="shell">
-      <section class="topbar">
-        <div>
-          <p class="eyebrow">dataEval</p>
-          <h1>数据集质量评估看板</h1>
-        </div>
-        <div class="status" id="run-status">正在加载报告</div>
-      </section>
-
-      <section class="summary-grid">
-        <article class="score-panel">
-          <span class="label">总评分</span>
-          <strong id="final-score">--</strong>
-          <span id="risk-level" class="pill">--</span>
-        </article>
-        <article>
-          <span class="label">数据集</span>
-          <strong id="dataset-name">--</strong>
-          <p id="dataset-meta">--</p>
-        </article>
-        <article>
-          <span class="label">样本量</span>
-          <strong id="sample-count">--</strong>
-          <p>当前评估样本数</p>
-        </article>
-        <article>
-          <span class="label">高质量候选</span>
-          <strong id="quality-candidate">--</strong>
-          <p>三大类均需达到 90 分</p>
-        </article>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <h2>三大类指标</h2>
-        </div>
-        <div class="dimension-grid" id="dimensions"></div>
-      </section>
-
-      <section class="section layout">
-        <div>
-          <div class="section-head">
-            <h2>17项指标评分</h2>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">D</span>
+          <div>
+            <strong>dataEval</strong>
+            <p>数据集质量评估平台</p>
           </div>
-          <div class="indicator-list" id="indicators"></div>
         </div>
-        <aside>
-          <div class="section-head">
-            <h2>问题与建议</h2>
+        <nav class="nav-list" aria-label="平台模块">
+          <button class="nav-item active" type="button" data-section="overview">总览</button>
+          <button class="nav-item" type="button" data-section="datasets">数据集管理</button>
+          <button class="nav-item" type="button" data-section="evaluation">自动化评估</button>
+          <button class="nav-item" type="button" data-section="results">评估结果</button>
+          <button class="nav-item" type="button" data-section="operators">算子管理</button>
+        </nav>
+        <div class="sidebar-note">
+          <span>规范主线</span>
+          <strong>3 大类 · 17 项指标 · 检测算子</strong>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">质量评估工作台</p>
+            <h1>数据集质量评估平台</h1>
           </div>
-          <div class="issue-list" id="issues"></div>
-        </aside>
-      </section>
-    </main>
+          <div class="top-actions">
+            <span class="status" id="run-status">正在加载报告</span>
+            <button class="primary-action" type="button">新建评估任务</button>
+          </div>
+        </header>
+
+        <section class="module-grid" id="overview">
+          <article class="module-card active">
+            <span>数据集管理</span>
+            <strong id="dataset-count">1</strong>
+            <p>登记、版本、类型、领域和数据清单</p>
+          </article>
+          <article class="module-card">
+            <span>自动化评估</span>
+            <strong id="operator-count">--</strong>
+            <p>已运行算子与待补充算子</p>
+          </article>
+          <article class="module-card">
+            <span>评估结果</span>
+            <strong id="final-score">--</strong>
+            <p id="quality-candidate">--</p>
+          </article>
+          <article class="module-card">
+            <span>算子管理</span>
+            <strong id="coverage-count">--</strong>
+            <p>指标覆盖情况</p>
+          </article>
+        </section>
+
+        <section class="workbench">
+          <div class="left-pane">
+            <section class="panel" id="datasets">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">数据集管理</p>
+                  <h2>数据集清单</h2>
+                </div>
+                <span class="pill" id="risk-level">--</span>
+              </div>
+              <div class="dataset-table">
+                <div class="table-head">
+                  <span>数据集</span>
+                  <span>领域</span>
+                  <span>类型</span>
+                  <span>样本量</span>
+                  <span>状态</span>
+                </div>
+                <div class="table-row">
+                  <span id="dataset-name">--</span>
+                  <span id="dataset-domain">--</span>
+                  <span id="dataset-type">--</span>
+                  <span id="sample-count">--</span>
+                  <span>最近已评估</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" id="results">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">评估结果展示</p>
+                  <h2>3 大类与 17 项指标</h2>
+                </div>
+                <span class="panel-hint">点击指标行查看算子明细</span>
+              </div>
+              <div class="dimension-stack" id="dimensions"></div>
+            </section>
+          </div>
+
+          <aside class="right-pane">
+            <section class="panel" id="evaluation">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">自动化评估</p>
+                  <h2>任务状态</h2>
+                </div>
+              </div>
+              <div class="task-list">
+                <div>
+                  <span>数据画像</span>
+                  <strong>已完成</strong>
+                </div>
+                <div>
+                  <span>规范指标评估</span>
+                  <strong id="indicator-progress">--</strong>
+                </div>
+                <div>
+                  <span>报告生成</span>
+                  <strong>已完成</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" id="operators">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">算子管理</p>
+                  <h2>算子覆盖</h2>
+                </div>
+              </div>
+              <div class="operator-summary" id="operator-summary"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">问题诊断</p>
+                  <h2>待处理事项</h2>
+                </div>
+              </div>
+              <div class="issue-list" id="issues"></div>
+            </section>
+          </aside>
+        </section>
+      </main>
+    </div>
     <script src="app.js"></script>
   </body>
 </html>
