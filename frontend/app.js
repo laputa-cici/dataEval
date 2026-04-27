@@ -8,168 +8,598 @@ const riskClass = {
   待实现: "pending"
 };
 
-document.querySelectorAll(".nav-item").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    document.querySelector(`#${button.dataset.section}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-});
+const pageMeta = {
+  overview: {
+    title: "总览",
+    subtitle: "展示系统概况、统计信息和当前可用数据状态。"
+  },
+  datasets: {
+    title: "数据集管理",
+    subtitle: "管理已接入的数据集，并查看每个数据集当前可见的详细信息。"
+  },
+  evaluation: {
+    title: "自动化评估",
+    subtitle: "选择数据集与算子组合，查看当前网页端可用的评估配置能力。"
+  },
+  results: {
+    title: "评估结果",
+    subtitle: "查看所有已完成数据集评估的统计信息和结果列表。"
+  },
+  operators: {
+    title: "算子管理",
+    subtitle: "按 3 大类、17 项指标和对应算子结构化展示当前算子体系。"
+  }
+};
 
-fetch(reportPath)
-  .then((response) => {
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+const state = {
+  platform: null,
+  currentPage: "overview",
+  selectedDatasetId: null,
+  selectedResultId: null,
+  datasetQuery: "",
+  resultQuery: "",
+  operatorQuery: ""
+};
+
+bindNavigation();
+bindFilters();
+loadPlatform();
+
+function bindNavigation() {
+  document.querySelectorAll(".nav-item").forEach((button) => {
+    button.addEventListener("click", () => {
+      switchPage(button.dataset.page);
+    });
+  });
+}
+
+function bindFilters() {
+  document.querySelector("#dataset-search").addEventListener("input", (event) => {
+    state.datasetQuery = event.target.value.trim();
+    renderDatasetList();
+  });
+
+  document.querySelector("#result-search").addEventListener("input", (event) => {
+    state.resultQuery = event.target.value.trim();
+    renderResultList();
+  });
+
+  document.querySelector("#operator-search").addEventListener("input", (event) => {
+    state.operatorQuery = event.target.value.trim();
+    renderOperatorTree();
+  });
+}
+
+function loadPlatform() {
+  fetch(reportPath)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((report) => {
+      state.platform = buildPlatformData(report);
+      state.selectedDatasetId = state.platform.datasets[0]?.id ?? null;
+      state.selectedResultId = state.platform.results[0]?.id ?? null;
+      renderPlatform();
+    })
+    .catch((error) => {
+      document.querySelector("#run-status").textContent = `报告加载失败：${error.message}`;
+    });
+}
+
+function buildPlatformData(report) {
+  const dataset = {
+    id: report.dataset["数据集ID"],
+    name: report.dataset["名称"],
+    domain: report.dataset["领域"],
+    type: report.dataset["类型"],
+    sampleCount: report.summary["样本数"],
+    finalScore: report.summary["总评分"],
+    riskLevel: report.summary["风险等级"],
+    highQualityCandidate: report.summary["高质量候选"],
+    evaluatedAt: report.generated_at,
+    detail: {
+      "数据集ID": report.dataset["数据集ID"],
+      "名称": report.dataset["名称"],
+      "领域": report.dataset["领域"],
+      "类型": report.dataset["类型"],
+      "样本数": report.summary["样本数"],
+      "总评分": report.summary["总评分"].toFixed(1),
+      "风险等级": report.summary["风险等级"],
+      "高质量候选": report.summary["高质量候选"] ? "是" : "否",
+      "最近评估时间": formatDate(report.generated_at)
+    },
+    dimensions: Object.values(report.dimensions).map((dimension) => ({
+      name: dimension.name,
+      score: dimension.score,
+      covered: `${dimension.covered_indicator_count}/${dimension.indicator_count}`
+    }))
+  };
+
+  const operators = [];
+  Object.values(report.dimensions).forEach((dimension) => {
+    dimension.indicators.forEach((indicator) => {
+      if (indicator.operators.length === 0) {
+        operators.push({
+          id: `${indicator.id}-EMPTY`,
+          dimensionName: dimension.name,
+          indicatorCode: indicator.code,
+          indicatorName: indicator.name,
+          operatorName: "",
+          status: "待实现",
+          source: "report"
+        });
+        return;
+      }
+      indicator.operators.forEach((operator) => {
+        operators.push({
+          id: operator.operator_id,
+          dimensionName: dimension.name,
+          indicatorCode: indicator.code,
+          indicatorName: indicator.name,
+          operatorName: operator.operator_name,
+          status: operator.status,
+          source: "report"
+        });
+      });
+    });
+  });
+
+  const results = [
+    {
+      id: `${dataset.id}#${report.generated_at}`,
+      datasetId: dataset.id,
+      datasetName: dataset.name,
+      domain: dataset.domain,
+      finalScore: report.summary["总评分"],
+      riskLevel: report.summary["风险等级"],
+      highQualityCandidate: report.summary["高质量候选"],
+      evaluatedAt: report.generated_at,
+      dimensions: report.dimensions
     }
-    return response.json();
-  })
-  .then(render)
-  .catch((error) => {
-    document.querySelector("#run-status").textContent = `报告加载失败：${error.message}`;
+  ];
+
+  return {
+    report,
+    datasets: [dataset],
+    results,
+    operators,
+    stats: {
+      datasetCount: 1,
+      resultCount: results.length,
+      implementedOperatorCount: operators.filter((item) => item.operatorName).length,
+      totalIndicatorCount: report.summary["指标总数"],
+      coveredIndicatorCount: report.summary["已覆盖指标数"],
+      dimensionCount: Object.keys(report.dimensions).length
+    }
+  };
+}
+
+function renderPlatform() {
+  const { platform } = state;
+  document.querySelector("#run-status").textContent = `最近评估：${formatDate(platform.report.generated_at)}`;
+  renderOverview();
+  renderDatasetPage();
+  renderEvaluationPage();
+  renderResultsPage();
+  renderOperatorTree();
+  switchPage(state.currentPage);
+}
+
+function switchPage(page) {
+  state.currentPage = page;
+  document.querySelectorAll(".nav-item").forEach((button) => {
+    button.classList.toggle("active", button.dataset.page === page);
   });
-
-function render(report) {
-  const summary = report.summary;
-  document.querySelector("#run-status").textContent = `最近评估：${new Date(report.generated_at).toLocaleString()}`;
-  document.querySelector("#dataset-name").textContent = report.dataset["名称"];
-  document.querySelector("#dataset-domain").textContent = report.dataset["领域"];
-  document.querySelector("#dataset-type").textContent = report.dataset["类型"];
-  document.querySelector("#sample-count").textContent = summary["样本数"];
-  document.querySelector("#final-score").textContent = summary["总评分"].toFixed(1);
-  document.querySelector("#quality-candidate").textContent = summary["高质量候选"] ? "高质量候选" : "暂未达标";
-  document.querySelector("#operator-count").textContent = summary["已运行算子数"];
-  document.querySelector("#coverage-count").textContent = `${summary["已覆盖指标数"]}/${summary["指标总数"]}`;
-  document.querySelector("#indicator-progress").textContent = `${summary["已覆盖指标数"]}/${summary["指标总数"]} 项已覆盖`;
-  setRisk("#risk-level", summary["风险等级"]);
-
-  renderDimensions(report.dimensions);
-  renderOperatorSummary(report.dimensions);
-  renderIssues(report.indicators);
+  document.querySelectorAll(".page").forEach((section) => {
+    section.classList.toggle("active", section.id === `page-${page}`);
+  });
+  document.querySelector("#page-title").textContent = pageMeta[page].title;
+  document.querySelector("#page-subtitle").textContent = pageMeta[page].subtitle;
 }
 
-function renderDimensions(dimensions) {
-  const root = document.querySelector("#dimensions");
-  root.innerHTML = "";
-  Object.values(dimensions).forEach((dimension) => {
-    const section = document.createElement("section");
-    section.className = "dimension-section";
-    section.innerHTML = `
-      <div class="dimension-head">
-        <div>
-          <h3>${dimension.name}</h3>
-          <p>${dimension.description}</p>
+function renderOverview() {
+  const { stats, datasets, report } = state.platform;
+  const statItems = [
+    ["数据集数量", String(stats.datasetCount)],
+    ["评估结果数量", String(stats.resultCount)],
+    ["已实现算子数量", String(stats.implementedOperatorCount)],
+    ["指标覆盖情况", `${stats.coveredIndicatorCount}/${stats.totalIndicatorCount}`]
+  ];
+
+  document.querySelector("#overview-stats").innerHTML = statItems
+    .map(
+      ([label, value]) => `
+        <article class="stat-card">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </article>
+      `
+    )
+    .join("");
+
+  const summaryItems = [
+    ["最近评估数据集", datasets[0]?.name ?? ""],
+    ["最近评估时间", formatDate(report.generated_at)],
+    ["当前总评分", report.summary["总评分"].toFixed(1)],
+    ["当前风险等级", report.summary["风险等级"]],
+    ["三大类数量", String(stats.dimensionCount)],
+    ["已覆盖指标", `${stats.coveredIndicatorCount} 项`]
+  ];
+
+  document.querySelector("#overview-summary").innerHTML = summaryItems
+    .map(
+      ([label, value]) => `
+        <div class="summary-row">
+          <span>${label}</span>
+          <strong>${value || "空"}</strong>
         </div>
-        <div class="dimension-score">
-          <strong class="${riskClass[dimension.risk_level] || ""}">${dimension.score.toFixed(1)}</strong>
-          <span>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</span>
-        </div>
-      </div>
-      <div class="metric-table">
-        <div class="metric-table-head">
-          <span>指标</span>
-          <span>状态</span>
-          <span>算子</span>
-          <span>得分</span>
-        </div>
-        ${dimension.indicators.map(renderIndicatorRow).join("")}
-      </div>
-    `;
-    root.appendChild(section);
+      `
+    )
+    .join("");
+}
+
+function renderDatasetPage() {
+  renderDatasetList();
+  renderDatasetDetail();
+}
+
+function renderDatasetList() {
+  const root = document.querySelector("#dataset-list");
+  const items = state.platform.datasets.filter((dataset) => matchesDataset(dataset, state.datasetQuery));
+  if (items.length === 0) {
+    root.innerHTML = renderEmptyRow("当前没有匹配的数据集。");
+    return;
+  }
+
+  root.innerHTML = items
+    .map((dataset) => {
+      const selected = dataset.id === state.selectedDatasetId ? "selected" : "";
+      return `
+        <button class="list-row dataset-columns ${selected}" type="button" data-dataset-id="${dataset.id}">
+          <span>${dataset.name}</span>
+          <span>${dataset.domain}</span>
+          <span>${dataset.type}</span>
+          <span>${dataset.sampleCount}</span>
+          <span>${dataset.highQualityCandidate ? "高质量候选" : "已评估"}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  root.querySelectorAll("[data-dataset-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.selectedDatasetId = button.dataset.datasetId;
+      renderDatasetList();
+      renderDatasetDetail();
+    });
   });
 }
 
-function renderIndicatorRow(indicator) {
-  const scoreText = indicator.status === "待实现" ? "待实现" : indicator.score.toFixed(1);
-  const operatorDetails = indicator.operators.length
-    ? indicator.operators.map(renderOperatorDetail).join("")
-    : `<div class="operator-detail pending-line">该指标暂未接入检测算子，后续可配置规则算子、模型算子、LLM 辅助算子或人工复核流程。</div>`;
+function renderDatasetDetail() {
+  const root = document.querySelector("#dataset-detail");
+  const dataset = state.platform.datasets.find((item) => item.id === state.selectedDatasetId);
+  if (!dataset) {
+    root.innerHTML = renderEmptyBlock("暂无数据集详情", "当前没有可展示的数据集详情。");
+    return;
+  }
 
-  return `
-    <details class="metric-row" ${indicator.status !== "待实现" ? "open" : ""}>
-      <summary>
-        <span>
-          <strong>${indicator.code}. ${indicator.name}</strong>
-          <em>${indicator.definition}</em>
-        </span>
-        <span>${indicator.status}</span>
-        <span>${indicator.operator_count} 个</span>
-        <span class="${riskClass[indicator.risk_level] || ""}">${scoreText}</span>
-      </summary>
-      <div class="operator-detail-list">${operatorDetails}</div>
-    </details>
-  `;
-}
-
-function renderOperatorDetail(operator) {
-  return `
-    <div class="operator-detail">
-      <div class="operator-detail-head">
-        <strong>${operator.operator_name}</strong>
-        <span class="${riskClass[operator.risk_level] || ""}">${operator.score.toFixed(1)} 分</span>
+  root.innerHTML = `
+    <div class="detail-grid">
+      ${Object.entries(dataset.detail)
+        .map(
+          ([label, value]) => `
+            <div class="detail-item">
+              <span>${label}</span>
+              <strong>${value}</strong>
+            </div>
+          `
+        )
+        .join("")}
+    </div>
+    <div class="subpanel">
+      <div class="subpanel-head">
+        <h3>大类得分概览</h3>
       </div>
-      <dl class="operator-meta">
-        <div><dt>算子ID</dt><dd>${operator.operator_id}</dd></div>
-        <div><dt>置信度</dt><dd>${Math.round(operator.confidence * 100)}%</dd></div>
-        <div><dt>状态</dt><dd>${operator.status}</dd></div>
-      </dl>
-      <p class="evidence">证据：${operator.evidence.join(" ")}</p>
-      <details class="raw-detail">
-        <summary>原始值与问题样本</summary>
-        <pre>${escapeHtml(JSON.stringify({ 原始值: operator.raw_values, 问题样本: operator.sample_issues }, null, 2))}</pre>
-      </details>
+      <div class="summary-list">
+        ${dataset.dimensions
+          .map(
+            (dimension) => `
+              <div class="summary-row">
+                <span>${dimension.name}</span>
+                <strong>${dimension.score.toFixed(1)} 分 · ${dimension.covered}</strong>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
     </div>
   `;
 }
 
-function renderOperatorSummary(dimensions) {
-  const root = document.querySelector("#operator-summary");
-  root.innerHTML = "";
-  Object.values(dimensions).forEach((dimension) => {
-    const implemented = dimension.indicators.reduce((total, item) => total + item.operator_count, 0);
-    const row = document.createElement("div");
-    row.className = "operator-summary-row";
-    row.innerHTML = `
-      <span>${dimension.name}</span>
-      <strong>${implemented} 个算子</strong>
-      <em>${dimension.covered_indicator_count}/${dimension.indicator_count} 项指标</em>
-    `;
-    root.appendChild(row);
-  });
+function renderEvaluationPage() {
+  const select = document.querySelector("#evaluation-dataset");
+  select.innerHTML = state.platform.datasets
+    .map((dataset) => `<option value="${dataset.id}">${dataset.name}</option>`)
+    .join("");
+  select.value = state.selectedDatasetId ?? state.platform.datasets[0]?.id ?? "";
+
+  document.querySelector("#evaluation-operator-picker").innerHTML = Object.values(state.platform.report.dimensions)
+    .map((dimension) => renderEvaluationDimension(dimension))
+    .join("");
+
+  const evaluationSummary = [
+    ["可选数据集数量", String(state.platform.datasets.length)],
+    ["已实现算子数量", String(state.platform.stats.implementedOperatorCount)],
+    ["待实现指标数量", String(state.platform.stats.totalIndicatorCount - state.platform.stats.coveredIndicatorCount)],
+    ["最近评估时间", formatDate(state.platform.report.generated_at)]
+  ];
+
+  document.querySelector("#evaluation-status").innerHTML = evaluationSummary
+    .map(
+      ([label, value]) => `
+        <div class="summary-row">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </div>
+      `
+    )
+    .join("");
 }
 
-function renderIssues(indicators) {
-  const root = document.querySelector("#issues");
-  root.innerHTML = "";
-  const issueItems = indicators.filter(
-    (item) => item.issue_count > 0 || item.recommendations.length > 0 || item.status === "待实现"
-  );
-  if (issueItems.length === 0) {
-    root.innerHTML = `<div class="issue-item"><strong>暂无明显问题</strong><p>当前报告没有返回待处理建议。</p></div>`;
+function renderEvaluationDimension(dimension) {
+  const indicatorItems = dimension.indicators
+    .map((indicator) => {
+      const operators = indicator.operators.length
+        ? indicator.operators
+            .map(
+              (operator) => `
+                <label class="checkbox-row">
+                  <input type="checkbox" checked disabled />
+                  <span>${operator.operator_name}</span>
+                </label>
+              `
+            )
+            .join("")
+        : `<div class="empty-inline">当前指标尚无可选算子</div>`;
+
+      return `
+        <details class="picker-group">
+          <summary>${indicator.code}. ${indicator.name}</summary>
+          <div class="picker-content">${operators}</div>
+        </details>
+      `;
+    })
+    .join("");
+
+  return `
+    <section class="picker-section">
+      <div class="picker-head">
+        <strong>${dimension.name}</strong>
+        <span>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</span>
+      </div>
+      ${indicatorItems}
+    </section>
+  `;
+}
+
+function renderResultsPage() {
+  const stats = [
+    ["已完成评估数据集", String(state.platform.stats.resultCount)],
+    ["当前平均总评分", averageScore(state.platform.results).toFixed(1)],
+    ["高质量候选数量", String(state.platform.results.filter((item) => item.highQualityCandidate).length)],
+    ["已覆盖指标数", `${state.platform.stats.coveredIndicatorCount}/${state.platform.stats.totalIndicatorCount}`]
+  ];
+
+  document.querySelector("#result-stats").innerHTML = stats
+    .map(
+      ([label, value]) => `
+        <article class="stat-card">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </article>
+      `
+    )
+    .join("");
+
+  renderResultList();
+  renderResultDetail();
+}
+
+function renderResultList() {
+  const root = document.querySelector("#result-list");
+  const items = state.platform.results.filter((result) => matchesResult(result, state.resultQuery));
+  if (items.length === 0) {
+    root.innerHTML = renderEmptyRow("当前没有匹配的评估结果。");
     return;
   }
-  issueItems.slice(0, 10).forEach((item) => {
-    const node = document.createElement("div");
-    node.className = "issue-item";
-    node.innerHTML = `
-      <strong>${item.code}. ${item.name}</strong>
-      <p>${item.dimension_name} · ${item.status} · 问题数 ${item.issue_count}</p>
-      <p>${item.recommendations.join(" ") || (item.status === "待实现" ? "需要补充检测算子或人工复核流程。" : "请查看指标明细。")}</p>
-    `;
-    root.appendChild(node);
+
+  root.innerHTML = items
+    .map((result) => {
+      const selected = result.id === state.selectedResultId ? "selected" : "";
+      return `
+        <button class="list-row result-columns ${selected}" type="button" data-result-id="${result.id}">
+          <span>${result.datasetName}</span>
+          <span>${result.finalScore.toFixed(1)}</span>
+          <span>${result.riskLevel}</span>
+          <span>${result.highQualityCandidate ? "是" : "否"}</span>
+          <span>${formatDate(result.evaluatedAt)}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  root.querySelectorAll("[data-result-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.selectedResultId = button.dataset.resultId;
+      renderResultList();
+      renderResultDetail();
+    });
   });
 }
 
-function escapeHtml(text) {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
+function renderResultDetail() {
+  const root = document.querySelector("#result-detail");
+  const result = state.platform.results.find((item) => item.id === state.selectedResultId);
+  if (!result) {
+    root.innerHTML = renderEmptyBlock("暂无结果详情", "当前没有可展示的评估结果详情。");
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-item"><span>数据集</span><strong>${result.datasetName}</strong></div>
+      <div class="detail-item"><span>总评分</span><strong>${result.finalScore.toFixed(1)}</strong></div>
+      <div class="detail-item"><span>风险等级</span><strong>${result.riskLevel}</strong></div>
+      <div class="detail-item"><span>高质量候选</span><strong>${result.highQualityCandidate ? "是" : "否"}</strong></div>
+      <div class="detail-item"><span>最近评估时间</span><strong>${formatDate(result.evaluatedAt)}</strong></div>
+      <div class="detail-item"><span>领域</span><strong>${result.domain}</strong></div>
+    </div>
+    <div class="subpanel">
+      <div class="subpanel-head">
+        <h3>三大类评估结果</h3>
+      </div>
+      <div class="result-dimension-list">
+        ${Object.values(result.dimensions)
+          .map(
+            (dimension) => `
+              <details class="result-dimension">
+                <summary>
+                  <span>${dimension.name}</span>
+                  <strong>${dimension.score.toFixed(1)} 分</strong>
+                </summary>
+                <div class="result-indicator-list">
+                  ${dimension.indicators
+                    .map(
+                      (indicator) => `
+                        <div class="result-indicator-row">
+                          <span>${indicator.code}. ${indicator.name}</span>
+                          <span>${indicator.operator_count} 个算子</span>
+                          <strong>${indicator.status === "待实现" ? "待实现" : `${indicator.score.toFixed(1)} 分`}</strong>
+                        </div>
+                      `
+                    )
+                    .join("")}
+                </div>
+              </details>
+            `
+          )
+          .join("")}
+      </div>
+    </div>
+  `;
 }
 
-function setRisk(selector, risk) {
-  const node = document.querySelector(selector);
-  node.textContent = risk;
-  node.className = `pill ${riskClass[risk] || ""}`;
+function renderOperatorTree() {
+  const root = document.querySelector("#operator-tree");
+  const query = state.operatorQuery.toLowerCase();
+  const dimensions = Object.values(state.platform.report.dimensions).filter((dimension) => {
+    if (!query) {
+      return true;
+    }
+    return dimension.name.toLowerCase().includes(query) || dimension.indicators.some((indicator) => matchesOperatorQuery(indicator, query));
+  });
+
+  if (dimensions.length === 0) {
+    root.innerHTML = renderEmptyBlock("暂无匹配项", "没有找到符合查询条件的大类、指标或算子。");
+    return;
+  }
+
+  root.innerHTML = dimensions
+    .map((dimension) => {
+      const indicatorMarkup = dimension.indicators
+        .filter((indicator) => !query || matchesOperatorQuery(indicator, query))
+        .map((indicator) => {
+          const operatorItems = indicator.operators.length
+            ? indicator.operators
+                .map(
+                  (operator) => `
+                    <div class="tree-operator">
+                      <div>
+                        <strong>${operator.operator_name}</strong>
+                        <p>${operator.operator_id}</p>
+                      </div>
+                      <span>${operator.status}</span>
+                    </div>
+                  `
+                )
+                .join("")
+            : `<div class="empty-inline">当前指标下暂无已接入算子</div>`;
+
+          return `
+            <details class="tree-indicator" ${indicator.operators.length ? "open" : ""}>
+              <summary>
+                <span>${indicator.code}. ${indicator.name}</span>
+                <strong>${indicator.operator_count} 个算子</strong>
+              </summary>
+              <div class="tree-operator-list">${operatorItems}</div>
+            </details>
+          `;
+        })
+        .join("");
+
+      return `
+        <section class="tree-dimension">
+          <div class="tree-dimension-head">
+            <h3>${dimension.name}</h3>
+            <span>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</span>
+          </div>
+          <div class="tree-indicator-list">${indicatorMarkup}</div>
+        </section>
+      `;
+    })
+    .join("");
+}
+
+function matchesDataset(dataset, query) {
+  if (!query) {
+    return true;
+  }
+  const normalized = query.toLowerCase();
+  return [dataset.name, dataset.domain, dataset.type].some((value) => value.toLowerCase().includes(normalized));
+}
+
+function matchesResult(result, query) {
+  if (!query) {
+    return true;
+  }
+  const normalized = query.toLowerCase();
+  return [result.datasetName, result.domain].some((value) => value.toLowerCase().includes(normalized));
+}
+
+function matchesOperatorQuery(indicator, query) {
+  return (
+    indicator.name.toLowerCase().includes(query) ||
+    indicator.id.toLowerCase().includes(query) ||
+    indicator.operators.some(
+      (operator) =>
+        operator.operator_name.toLowerCase().includes(query) || operator.operator_id.toLowerCase().includes(query)
+    )
+  );
+}
+
+function averageScore(results) {
+  if (!results.length) {
+    return 0;
+  }
+  return results.reduce((sum, item) => sum + item.finalScore, 0) / results.length;
+}
+
+function renderEmptyBlock(title, text) {
+  return `
+    <div class="empty-block">
+      <strong>${title}</strong>
+      <p>${text}</p>
+    </div>
+  `;
+}
+
+function renderEmptyRow(text) {
+  return `<div class="empty-row">${text}</div>`;
+}
+
+function formatDate(value) {
+  return new Date(value).toLocaleString();
 }
