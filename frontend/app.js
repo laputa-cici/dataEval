@@ -507,19 +507,9 @@ function renderOperatorTree() {
   }
 
   root.innerHTML = `
-    <table class="operator-management-table">
-      <thead>
-        <tr>
-          <th>评估维度</th>
-          <th>指标</th>
-          <th>算子</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${dimensions.map(renderOperatorDimensionRows).join("")}
-      </tbody>
-    </table>
+    <div class="operator-dimension-board">
+      ${dimensions.map(renderOperatorDimensionSection).join("")}
+    </div>
   `;
 }
 
@@ -559,10 +549,42 @@ function buildOperatorTableGroups(query) {
     .filter((dimension) => dimension.indicators.length > 0);
 }
 
-function renderOperatorDimensionRows(dimension) {
-  const dimensionRowspan = dimension.indicators.reduce((total, indicator) => total + operatorRowCount(indicator), 0);
-  let dimensionCellRendered = false;
+function renderOperatorDimensionSection(dimension) {
+  const coverage = dimension.indicator_count
+    ? Math.round((dimension.covered_indicator_count / dimension.indicator_count) * 100)
+    : 0;
 
+  return `
+    <section class="operator-dimension-section" data-dimension="${dimension.id}">
+      <div class="operator-dimension-header">
+        <div>
+          <span class="dimension-index">${dimension.id}</span>
+          <h3>${dimension.name}</h3>
+          <p>${dimension.description}</p>
+        </div>
+        <div class="dimension-build-status">
+          <strong>${dimension.covered_indicator_count}/${dimension.indicator_count}</strong>
+          <span>指标已覆盖</span>
+          <div class="dimension-progress">
+            <span style="width: ${coverage}%"></span>
+          </div>
+        </div>
+      </div>
+      <table class="operator-management-table">
+        <thead>
+          <tr>
+            <th>指标</th>
+            <th>算子</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>${renderOperatorIndicatorRows(dimension)}</tbody>
+      </table>
+    </section>
+  `;
+}
+
+function renderOperatorIndicatorRows(dimension) {
   return dimension.indicators
     .map((indicator) => {
       let indicatorCellRendered = false;
@@ -570,16 +592,6 @@ function renderOperatorDimensionRows(dimension) {
 
       return rows
         .map((row, index) => {
-          const dimensionCell = dimensionCellRendered
-            ? ""
-            : `
-              <td class="merged-cell dimension-cell" rowspan="${dimensionRowspan}">
-                <strong>${dimension.name}</strong>
-                <em>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</em>
-              </td>
-            `;
-          dimensionCellRendered = true;
-
           const indicatorCell = indicatorCellRendered
             ? ""
             : `
@@ -592,7 +604,6 @@ function renderOperatorDimensionRows(dimension) {
 
           return `
             <tr class="${row.type === "add" ? "operator-add-row" : ""} ${index === 0 ? "indicator-start-row" : ""}">
-              ${dimensionCell}
               ${indicatorCell}
               ${renderOperatorCell(row)}
               <td class="operator-action-cell">${renderOperatorActions(row)}</td>
