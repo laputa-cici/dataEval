@@ -680,12 +680,15 @@ function renderOperatorDimensionSection(dimension) {
           <h3>${dimension.name}</h3>
           <p>${dimension.description}</p>
         </div>
-        <div class="dimension-build-status">
-          <strong>${dimension.covered_indicator_count}/${dimension.indicator_count}</strong>
-          <span>指标已覆盖</span>
-          <div class="dimension-progress">
-            <span style="width: ${coverage}%"></span>
+        <div class="dimension-header-actions">
+          <div class="dimension-build-status">
+            <strong>${dimension.covered_indicator_count}/${dimension.indicator_count}</strong>
+            <span>指标已覆盖</span>
+            <div class="dimension-progress">
+              <span style="width: ${coverage}%"></span>
+            </div>
           </div>
+          <button class="dimension-add-action" type="button" disabled>新增算子</button>
         </div>
       </div>
       <table class="operator-management-table">
@@ -721,7 +724,7 @@ function renderOperatorIndicatorRows(dimension) {
           indicatorCellRendered = true;
 
           return `
-            <tr class="${row.type === "add" ? "operator-add-row" : ""} ${index === 0 ? "indicator-start-row" : ""}">
+            <tr class="${index === 0 ? "indicator-start-row" : ""}">
               ${indicatorCell}
               ${renderOperatorCell(row)}
               <td class="operator-action-cell">${renderOperatorActions(row)}</td>
@@ -734,7 +737,7 @@ function renderOperatorIndicatorRows(dimension) {
 }
 
 function operatorRowsForIndicator(indicator) {
-  const rows = indicator.operators.length
+  return indicator.operators.length
     ? indicator.operators.map((operator) => ({
         type: "operator",
         name: operator.operator_name,
@@ -748,18 +751,6 @@ function operatorRowsForIndicator(indicator) {
           meta: "该指标尚未接入检测算子"
         }
       ];
-
-  rows.push({
-    type: "add",
-    name: "可扩展算子位",
-    meta: "后续可为该指标接入规则、模型、LLM 辅助或人工复核算子"
-  });
-
-  return rows;
-}
-
-function operatorRowCount(indicator) {
-  return operatorRowsForIndicator(indicator).length;
 }
 
 function renderOperatorCell(row) {
@@ -776,10 +767,6 @@ function renderOperatorCell(row) {
 }
 
 function renderOperatorActions(row) {
-  if (row.type === "add") {
-    return `<button class="table-action add-action" type="button" disabled>新增算子</button>`;
-  }
-
   return `
     <button class="icon-action" type="button" title="查看算子" disabled>查看</button>
     <button class="icon-action" type="button" title="编辑算子" disabled>编辑</button>
