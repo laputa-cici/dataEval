@@ -32,6 +32,129 @@ const pageMeta = {
   }
 };
 
+const operatorIntroductions = {
+  "DOC-001-OP-001": {
+    goal: "检查数据集基本信息说明是否完整。",
+    logic: "按规范要求核对数据集规模、体量、格式、文件结构、访问渠道和技术支持方式等字段是否填写。",
+    inputs: "manifest.documentation.basic_info",
+    output: "已填写项、缺失项、已填写数量、总项数"
+  },
+  "DOC-002-OP-001": {
+    goal: "检查数据集内容特征说明是否完整。",
+    logic: "核对模态类型、数据分布、标签统计、样本示例和局限性说明等字段是否齐备。",
+    inputs: "manifest.documentation.content_features",
+    output: "已填写项、缺失项、已填写数量、总项数"
+  },
+  "DOC-003-OP-001": {
+    goal: "检查数据集建设过程说明是否完整。",
+    logic: "核对数据来源、采集方法、加工处理流程、标注规范和版本控制等建设过程字段。",
+    inputs: "manifest.documentation.construction_process",
+    output: "已填写项、缺失项、已填写数量、总项数"
+  },
+  "DOC-004-OP-001": {
+    goal: "检查数据集应用说明是否完整。",
+    logic: "核对使用许可、目标应用场景、评估方法、基准测试结果和典型应用案例等字段。",
+    inputs: "manifest.documentation.application_instruction",
+    output: "已填写项、缺失项、已填写数量、总项数"
+  },
+  "DQ-005-OP-001": {
+    goal: "确认数据文件可读取，并检查文件字段是否覆盖 manifest.schema 中声明的字段。",
+    logic: "遍历数据集文件，统计可读取文件数和 Schema 字段匹配文件数，将两项通过率平均后归一化为算子得分。",
+    inputs: "manifest.files、manifest.schema.fields、CSV 表头",
+    output: "可读取文件数、文件总数、Schema 匹配文件数、问题文件清单"
+  },
+  "DQ-005-OP-002": {
+    goal: "检查非空字段值是否符合 Schema 声明的数据类型。",
+    logic: "根据 string、date、integer、number、boolean 等基础类型规则扫描样本，统计类型违规单元格占比。",
+    inputs: "manifest.schema.fields、CSV 样本值",
+    output: "类型违规单元格数、检查单元格总数、类型违规率"
+  },
+  "DQ-006-OP-001": {
+    goal: "识别敏感内容、违法违规风险词和常见隐私泄露模式。",
+    logic: "对样本文本进行规则扫描，匹配风险词、手机号、身份证号等模式，按风险样本占比反向评分。",
+    inputs: "样本文本、manifest.expectations.risk_terms",
+    output: "命中风险样本数、抽检样本数、风险样本占比"
+  },
+  "DQ-007-OP-001": {
+    goal: "检查标注字段是否覆盖样本，以及标签值是否符合预设标签体系。",
+    logic: "统计标签非空样本数和非法标签数，用标注覆盖率与标签规范率共同计算得分。",
+    inputs: "manifest.labels.field、manifest.labels.classes、标签字段值",
+    output: "已标注样本数、标注覆盖率、非法标签数、标签规范率"
+  },
+  "DQ-008-OP-001": {
+    goal: "检查必填字段是否存在缺失。",
+    logic: "按 manifest.schema.fields 中 required=true 的字段统计缺失单元格，缺失率越低得分越高。",
+    inputs: "必填字段列表、CSV 样本值",
+    output: "必填缺失单元格数、必填单元格总数、缺失率"
+  },
+  "DQ-008-OP-002": {
+    goal: "检查全部 Schema 字段的整体填充完整性。",
+    logic: "对 Schema 中所有字段统计缺失单元格，计算全字段缺失率并反向评分。",
+    inputs: "manifest.schema.fields、CSV 样本值",
+    output: "缺失单元格数、检查单元格总数、全字段缺失率"
+  },
+  "DQ-009-OP-001": {
+    goal: "检查数据来源说明和样本标识是否支持追溯。",
+    logic: "检查 construction_process 中的数据来源和采集方法，同时推断或读取样本 ID 字段并统计完整率、唯一率。",
+    inputs: "manifest.documentation.construction_process、样本 ID 字段",
+    output: "数据来源说明、采集方法说明、样本标识字段、标识完整率、标识唯一率"
+  },
+  "DQ-010-OP-001": {
+    goal: "检查标签与文本描述是否基本一致。",
+    logic: "根据标签关键词表扫描描述文本，统计标签对应关键词命中的样本比例。",
+    inputs: "manifest.labels.field、description/text 字段、label_keywords",
+    output: "检查样本数、一致样本数、一致率、文本字段"
+  },
+  "DQ-011-OP-001": {
+    goal: "检查样本内容是否符合数据集领域和类型定位。",
+    logic: "根据领域关键词扫描样本内容，结合数据集类型描述计算类型一致性代理得分。",
+    inputs: "manifest.domain、manifest.dataset_type、domain_keywords、样本文本",
+    output: "数据集类型、领域、领域关键词、样本领域命中率"
+  },
+  "DQ-012-OP-001": {
+    goal: "检测完全重复样本。",
+    logic: "对每行样本按字段值生成哈希指纹，统计重复行数和重复率，重复率越低得分越高。",
+    inputs: "CSV 全量样本行",
+    output: "重复样本数、重复率"
+  },
+  "DQ-012-OP-002": {
+    goal: "识别空白文本和异常短文本等脏数据。",
+    logic: "自动推断文本字段或读取配置字段，统计低于最小长度阈值的文本占比。",
+    inputs: "description/text/content/title 字段、min_text_length",
+    output: "文本字段、检查文本数、异常短文本数、异常短文本率"
+  },
+  "MA-013-OP-001": {
+    goal: "评估类别覆盖程度和类别分布均衡性。",
+    logic: "统计已出现标签类别数量、缺失类别和归一化分布熵，将覆盖率与分布熵合成得分。",
+    inputs: "manifest.labels.classes、标签字段分布",
+    output: "类别样本分布、类别覆盖率、归一化分布熵、缺失类别"
+  },
+  "MA-014-OP-001": {
+    goal: "检查样本量是否达到目标场景最低规模门槛。",
+    logic: "将实际样本数与 manifest.expectations.minimum_samples 比较，按达标比例评分。",
+    inputs: "样本总数、minimum_samples",
+    output: "实际样本数、最低样本数要求"
+  },
+  "MA-015-OP-001": {
+    goal: "检查数据采集时间是否满足时效性要求。",
+    logic: "读取时间字段最大值，计算距今天数，并按 max_age_days 时间窗口归一化评分。",
+    inputs: "timestamp_field、max_age_days、时间字段值",
+    output: "最早时间、最新时间、最大允许天数"
+  },
+  "MA-016-OP-001": {
+    goal: "用自动化代理指标评估标注准确性基础条件。",
+    logic: "检查关键标注字段完整率和标签合法性，作为黄金集 Accuracy/F1 接入前的代理评估。",
+    inputs: "annotation_key_fields、required 字段、标签字段",
+    output: "关键标注字段、关键字段完整率、非法标签数、标注准确性代理得分"
+  },
+  "MA-017-OP-001": {
+    goal: "评估数据是否具备基本训练可用性和任务适配条件。",
+    logic: "综合文件可读率、必填字段完整率、样本规模达标率和标签可用性得到代理得分。",
+    inputs: "文件画像、必填字段、minimum_samples、标签分布",
+    output: "文件可读率、必填字段完整率、样本规模达标率、标签可用性、平均文本长度"
+  }
+};
+
 const state = {
   platform: null,
   currentPage: "overview",
@@ -44,6 +167,7 @@ const state = {
 
 bindNavigation();
 bindFilters();
+bindOperatorModal();
 loadPlatform();
 
 function bindNavigation() {
@@ -72,6 +196,26 @@ function bindFilters() {
       renderOperatorTree();
     });
   }
+}
+
+function bindOperatorModal() {
+  document.querySelector("#operator-tree").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-operator-id]");
+    if (!button) {
+      return;
+    }
+    showOperatorDetail(button.dataset.operatorId);
+  });
+
+  document.querySelectorAll("[data-close-operator-modal]").forEach((item) => {
+    item.addEventListener("click", closeOperatorDetail);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeOperatorDetail();
+    }
+  });
 }
 
 function loadPlatform() {
@@ -740,6 +884,7 @@ function operatorRowsForIndicator(indicator) {
   return indicator.operators.length
     ? indicator.operators.map((operator) => ({
         type: "operator",
+        operatorId: operator.operator_id,
         name: operator.operator_name,
         meta: `${operator.operator_id} · ${operator.status} · 置信度 ${Math.round(operator.confidence * 100)}%`,
         score: operator.score
@@ -767,11 +912,134 @@ function renderOperatorCell(row) {
 }
 
 function renderOperatorActions(row) {
+  if (row.type === "empty") {
+    return `
+      <button class="icon-action" type="button" title="暂无算子" disabled>查看</button>
+      <button class="icon-action" type="button" title="编辑算子" disabled>编辑</button>
+      <button class="icon-action danger" type="button" title="删除算子" disabled>删除</button>
+    `;
+  }
+
   return `
-    <button class="icon-action" type="button" title="查看算子" disabled>查看</button>
+    <button class="icon-action" type="button" title="查看算子" data-operator-id="${row.operatorId}">查看</button>
     <button class="icon-action" type="button" title="编辑算子" disabled>编辑</button>
     <button class="icon-action danger" type="button" title="删除算子" disabled>删除</button>
   `;
+}
+
+function showOperatorDetail(operatorId) {
+  const detail = findOperatorDetail(operatorId);
+  if (!detail) {
+    return;
+  }
+  document.querySelector("#operator-modal-title").textContent = detail.operator.operator_name;
+  document.querySelector("#operator-modal-body").innerHTML = renderOperatorDetail(detail);
+  document.querySelector("#operator-modal").classList.add("active");
+  document.querySelector("#operator-modal").setAttribute("aria-hidden", "false");
+}
+
+function closeOperatorDetail() {
+  const modal = document.querySelector("#operator-modal");
+  modal.classList.remove("active");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+function findOperatorDetail(operatorId) {
+  const report = state.platform?.report;
+  if (!report) {
+    return null;
+  }
+  for (const dimension of Object.values(report.dimensions)) {
+    for (const indicator of dimension.indicators) {
+      const operator = indicator.operators.find((item) => item.operator_id === operatorId);
+      if (operator) {
+        return { dimension, indicator, operator };
+      }
+    }
+  }
+  return null;
+}
+
+function renderOperatorDetail({ dimension, indicator, operator }) {
+  const introduction = operatorIntroductions[operator.operator_id] ?? genericOperatorIntroduction(indicator);
+  const overview = [
+    ["算子 ID", operator.operator_id],
+    ["所属评估维度", dimension.name],
+    ["所属指标", `${indicator.code}. ${indicator.name}`],
+    ["运行状态", operator.status],
+    ["本次得分", `${operator.score.toFixed(1)} 分`],
+    ["风险等级", operator.risk_level],
+    ["置信度", `${Math.round(operator.confidence * 100)}%`]
+  ];
+
+  return `
+    <div class="operator-detail-grid">
+      ${overview
+        .map(
+          ([label, value]) => `
+            <div class="detail-item">
+              <span>${label}</span>
+              <strong>${value}</strong>
+            </div>
+          `
+        )
+        .join("")}
+    </div>
+    <section class="operator-doc-section">
+      <h3>实现说明</h3>
+      <div class="operator-doc-list">
+        <div><span>算子目标</span><p>${introduction.goal}</p></div>
+        <div><span>检测逻辑</span><p>${introduction.logic}</p></div>
+        <div><span>输入数据</span><p>${introduction.inputs}</p></div>
+        <div><span>输出结果</span><p>${introduction.output}</p></div>
+      </div>
+    </section>
+    <section class="operator-doc-section">
+      <h3>当前运行结果</h3>
+      <div class="operator-runtime-grid">
+        <div>
+          <h4>评分证据</h4>
+          ${renderTextList(operator.evidence, "暂无评分证据。")}
+        </div>
+        <div>
+          <h4>改进建议</h4>
+          ${renderTextList(operator.recommendations, "当前未生成改进建议。")}
+        </div>
+      </div>
+    </section>
+    <section class="operator-doc-section">
+      <h3>原始检测值</h3>
+      ${renderJsonBlock(operator.raw_values)}
+    </section>
+    <section class="operator-doc-section">
+      <h3>问题样本</h3>
+      ${operator.sample_issues.length ? renderJsonBlock(operator.sample_issues) : renderEmptyBlock("暂无问题样本", "本次评估未发现该算子的样本级问题。")}
+    </section>
+  `;
+}
+
+function genericOperatorIntroduction(indicator) {
+  return {
+    goal: `围绕“${indicator.name}”指标执行自动化质量检查。`,
+    logic: "读取数据画像和 manifest 元数据，计算可量化检测值，并归一化为 0-100 分。",
+    inputs: "数据集 manifest、数据画像结果、样本统计信息",
+    output: "算子得分、风险等级、原始检测值、证据、问题样本和改进建议"
+  };
+}
+
+function renderTextList(items, emptyText) {
+  if (!items.length) {
+    return `<p class="empty-inline">${emptyText}</p>`;
+  }
+  return `
+    <ul class="operator-text-list">
+      ${items.map((item) => `<li>${item}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function renderJsonBlock(value) {
+  return `<pre class="json-block">${JSON.stringify(value, null, 2)}</pre>`;
 }
 
 function matchesDataset(dataset, query) {
