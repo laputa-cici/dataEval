@@ -842,7 +842,6 @@ function renderOperatorDimensionSection(dimension) {
           <tr>
             <th>指标</th>
             <th>算子</th>
-            <th>置信度</th>
             <th>操作</th>
           </tr>
         </thead>
@@ -874,7 +873,6 @@ function renderOperatorIndicatorRows(dimension) {
             <tr class="${index === 0 ? "indicator-start-row" : ""}">
               ${indicatorCell}
               ${renderOperatorCell(row)}
-              <td class="operator-confidence-cell">${renderOperatorConfidence(row)}</td>
               <td class="operator-action-cell">${renderOperatorActions(row)}</td>
             </tr>
           `;
@@ -906,7 +904,15 @@ function renderOperatorCell(row) {
     <td class="operator-cell ${row.type === "empty" ? "empty-operator-cell" : ""}">
       ${
         row.type === "operator"
-          ? `<div class="operator-name-line"><span>${row.operatorId}</span><strong>${row.name}</strong></div>`
+          ? `
+            <div class="operator-summary-line">
+              <div class="operator-title-group">
+                <span class="operator-id-badge">${row.operatorId}</span>
+                <strong>${row.name}</strong>
+              </div>
+              ${renderOperatorConfidence(row)}
+            </div>
+          `
           : `<div><strong>${row.name}</strong><p>${row.meta}</p></div>`
       }
     </td>
@@ -915,9 +921,9 @@ function renderOperatorCell(row) {
 
 function renderOperatorConfidence(row) {
   if (row.confidence === undefined) {
-    return `<span class="operator-score muted-score">暂无</span>`;
+    return `<span class="operator-confidence-pill muted-score">置信度 暂无</span>`;
   }
-  return `<span class="operator-score">${Math.round(row.confidence * 100)}%</span>`;
+  return `<span class="operator-confidence-pill">置信度 ${Math.round(row.confidence * 100)}%</span>`;
 }
 
 function renderOperatorActions(row) {
