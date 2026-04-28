@@ -839,6 +839,7 @@ h3 {
 
 .operator-name-line span {
   color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
   font-size: 12px;
 }
 
@@ -872,7 +873,7 @@ h3 {
   color: var(--muted);
 }
 
-.operator-score-cell {
+.operator-confidence-cell {
   width: 130px;
   text-align: right;
 }

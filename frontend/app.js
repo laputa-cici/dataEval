@@ -842,7 +842,7 @@ function renderOperatorDimensionSection(dimension) {
           <tr>
             <th>指标</th>
             <th>算子</th>
-            <th>得分</th>
+            <th>置信度</th>
             <th>操作</th>
           </tr>
         </thead>
@@ -874,7 +874,7 @@ function renderOperatorIndicatorRows(dimension) {
             <tr class="${index === 0 ? "indicator-start-row" : ""}">
               ${indicatorCell}
               ${renderOperatorCell(row)}
-              <td class="operator-score-cell">${renderOperatorScore(row)}</td>
+              <td class="operator-confidence-cell">${renderOperatorConfidence(row)}</td>
               <td class="operator-action-cell">${renderOperatorActions(row)}</td>
             </tr>
           `;
@@ -890,8 +890,7 @@ function operatorRowsForIndicator(indicator) {
         type: "operator",
         operatorId: operator.operator_id,
         name: operator.operator_name,
-        meta: `${operator.operator_id} · ${operator.status} · 置信度 ${Math.round(operator.confidence * 100)}%`,
-        score: operator.score
+        confidence: operator.confidence
       }))
     : [
         {
@@ -905,20 +904,20 @@ function operatorRowsForIndicator(indicator) {
 function renderOperatorCell(row) {
   return `
     <td class="operator-cell ${row.type === "empty" ? "empty-operator-cell" : ""}">
-      <div class="operator-name-line">
-        <strong>${row.name}</strong>
-        ${row.type === "operator" ? `<span>${row.meta}</span>` : ""}
-      </div>
-      ${row.type === "empty" ? `<p>${row.meta}</p>` : ""}
+      ${
+        row.type === "operator"
+          ? `<div class="operator-name-line"><span>${row.operatorId}</span><strong>${row.name}</strong></div>`
+          : `<div><strong>${row.name}</strong><p>${row.meta}</p></div>`
+      }
     </td>
   `;
 }
 
-function renderOperatorScore(row) {
-  if (row.score === undefined) {
+function renderOperatorConfidence(row) {
+  if (row.confidence === undefined) {
     return `<span class="operator-score muted-score">暂无</span>`;
   }
-  return `<span class="operator-score">${row.score.toFixed(1)} 分</span>`;
+  return `<span class="operator-score">${Math.round(row.confidence * 100)}%</span>`;
 }
 
 function renderOperatorActions(row) {
