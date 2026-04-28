@@ -936,12 +936,14 @@ function showOperatorDetail(operatorId) {
   document.querySelector("#operator-modal-body").innerHTML = renderOperatorDetail(detail);
   document.querySelector("#operator-modal").classList.add("active");
   document.querySelector("#operator-modal").setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
 }
 
 function closeOperatorDetail() {
   const modal = document.querySelector("#operator-modal");
   modal.classList.remove("active");
   modal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
 }
 
 function findOperatorDetail(operatorId) {
