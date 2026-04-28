@@ -43,3 +43,32 @@ class FormatComplianceOperator(QualityOperator):
             confidence=0.95,
             recommendations=["修复不可读取文件，或让数据字段与清单Schema保持一致。"] if issues else [],
         )
+
+
+class SchemaTypeComplianceOperator(QualityOperator):
+    operator_id = "DQ-005-OP-002"
+    operator_name = "Schema字段类型一致率检查算子"
+    metric_id = "DQ-005"
+    metric_name = "格式规范性"
+    dimension = "data_quality"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        sample_count = profile["sample_count"]
+        expected_fields = profile["expected_fields"]
+        total_cells = sample_count * len(expected_fields)
+        violations = profile.get("type_violations", [])
+        violation_count = len(violations)
+        score = rate_to_score(violation_count / total_cells if total_cells else 0, inverse=True)
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"类型违规单元格数": violation_count, "检查单元格总数": total_cells, "类型违规率": violation_count / total_cells if total_cells else 0},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"Schema 字段类型违规率为 {violation_count / total_cells:.2%}。" if total_cells else "未配置可检查的 Schema 字段。"],
+            sample_issues=violations[:20],
+            confidence=0.9 if expected_fields else 0.5,
+            recommendations=["修正字段类型，或更新 manifest.schema 中的字段类型定义。"] if violations else [],
+        )

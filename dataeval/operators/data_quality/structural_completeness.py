@@ -35,3 +35,37 @@ class StructuralCompletenessOperator(QualityOperator):
             confidence=0.95,
             recommendations=["补齐必填字段，或调整清单中的必填字段规则。"] if missing_required else [],
         )
+
+
+class FieldCompletenessOperator(QualityOperator):
+    operator_id = "DQ-008-OP-002"
+    operator_name = "全字段完整率检查算子"
+    metric_id = "DQ-008"
+    metric_name = "结构完整性"
+    dimension = "data_quality"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        sample_count = profile["sample_count"]
+        expected_fields = profile["expected_fields"]
+        total_cells = sample_count * len(expected_fields)
+        missing_cells = sum(profile["missing_by_field"].get(field, 0) for field in expected_fields)
+        missing_rate = missing_cells / total_cells if total_cells else 0
+        issues = [
+            {"字段": field, "缺失数量": count}
+            for field, count in sorted(profile["missing_by_field"].items())
+            if count > 0
+        ]
+        score = rate_to_score(missing_rate, inverse=True)
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"缺失单元格数": missing_cells, "检查单元格总数": total_cells, "全字段缺失率": missing_rate},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"全字段缺失率为 {missing_rate:.2%}。"],
+            sample_issues=issues[:20],
+            confidence=0.9 if expected_fields else 0.5,
+            recommendations=["补齐高缺失字段，或将非必要字段从 Schema 中降级为可选说明。"] if issues else [],
+        )

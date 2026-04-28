@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import re
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -62,9 +63,14 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
 
     missing_by_field: dict[str, int] = defaultdict(int)
     label_counts: Counter[str] = Counter()
+    invalid_labels: list[dict[str, Any]] = []
     timestamp_values: list[str] = []
     duplicate_counter: Counter[str] = Counter()
     invalid_rows: list[dict[str, Any]] = []
+    type_violations: list[dict[str, Any]] = []
+    text_lengths: list[int] = []
+    non_empty_by_field: dict[str, int] = defaultdict(int)
+    unique_by_field: dict[str, set[str]] = defaultdict(set)
 
     for idx, row in enumerate(rows, start=1):
         row_fingerprint = hashlib.sha256(
@@ -76,9 +82,24 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
             value = row.get(field, "")
             if value is None or str(value).strip() == "":
                 missing_by_field[field] += 1
+            else:
+                normalized_value = str(value).strip()
+                non_empty_by_field[field] += 1
+                unique_by_field[field].add(normalized_value)
+
+            expected_type = manifest.schema.get("fields", {}).get(field, {}).get("type")
+            if expected_type and str(value).strip() and not _matches_type(str(value).strip(), expected_type):
+                type_violations.append({"row": idx, "field": field, "value": value, "expected_type": expected_type})
+
+            if expected_type in {"string", "text"} and str(value).strip():
+                text_lengths.append(len(str(value).strip()))
 
         if label_field and row.get(label_field):
-            label_counts[str(row[label_field]).strip()] += 1
+            label_value = str(row[label_field]).strip()
+            label_counts[label_value] += 1
+            expected_labels = set(manifest.labels.get("classes", []))
+            if expected_labels and label_value not in expected_labels:
+                invalid_labels.append({"row": idx, "field": label_field, "value": label_value})
 
         if timestamp_field and row.get(timestamp_field):
             timestamp_values.append(str(row[timestamp_field]).strip())
@@ -100,16 +121,22 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
         "expected_fields": expected_fields,
         "required_fields": required_fields,
         "missing_by_field": dict(missing_by_field),
+        "non_empty_by_field": dict(non_empty_by_field),
+        "unique_by_field": {field: len(values) for field, values in unique_by_field.items()},
         "invalid_rows": invalid_rows[:50],
+        "type_violations": type_violations[:50],
         "duplicate_rows": duplicate_rows,
         "duplicate_rate": duplicate_rows / len(rows) if rows else 0,
         "label_field": label_field,
         "label_counts": dict(label_counts),
+        "invalid_labels": invalid_labels[:50],
         "timestamp_field": timestamp_field,
         "timestamp_count": len(timestamp_values),
         "timestamp_min": min(parsed_timestamps).isoformat() if parsed_timestamps else None,
         "timestamp_max": max(parsed_timestamps).isoformat() if parsed_timestamps else None,
         "rows_preview": rows[:20],
+        "rows_for_analysis": rows[:1000],
+        "average_text_length": sum(text_lengths) / len(text_lengths) if text_lengths else 0,
     }
 
 
@@ -120,3 +147,22 @@ def _parse_date(value: str) -> datetime | None:
         except ValueError:
             continue
     return None
+
+
+def _matches_type(value: str, expected_type: str) -> bool:
+    normalized = expected_type.lower()
+    if normalized in {"string", "text", "category"}:
+        return True
+    if normalized in {"date", "datetime", "timestamp"}:
+        return _parse_date(value) is not None
+    if normalized in {"integer", "int"}:
+        return bool(re.fullmatch(r"[-+]?\d+", value))
+    if normalized in {"number", "float", "double"}:
+        try:
+            float(value)
+        except ValueError:
+            return False
+        return True
+    if normalized in {"boolean", "bool"}:
+        return value.lower() in {"true", "false", "1", "0", "是", "否"}
+    return True

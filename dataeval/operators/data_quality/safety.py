@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from dataeval.core.models import DatasetManifest, OperatorResult
+from dataeval.core.scoring import rate_to_score, risk_level
+from dataeval.operators.base import QualityOperator
+from dataeval.operators.helpers import build_result
+
+
+DEFAULT_RISK_TERMS = ["违法", "歧视", "色情", "赌博", "毒品", "恐怖", "暴力", "仇恨"]
+PII_PATTERNS = [
+    ("疑似手机号", re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")),
+    ("疑似身份证号", re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)")),
+]
+
+
+class SafetyComplianceOperator(QualityOperator):
+    operator_id = "DQ-006-OP-001"
+    operator_name = "敏感内容与隐私泄露规则检查算子"
+    metric_id = "DQ-006"
+    metric_name = "安全规范性"
+    dimension = "data_quality"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        terms = manifest.expectations.get("risk_terms", DEFAULT_RISK_TERMS)
+        issues = []
+        rows = profile.get("rows_for_analysis", [])
+        for row_index, row in enumerate(rows, start=1):
+            text = " ".join(str(value) for value in row.values() if value is not None)
+            matched_terms = [term for term in terms if term and term in text]
+            matched_patterns = [name for name, pattern in PII_PATTERNS if pattern.search(text)]
+            if matched_terms or matched_patterns:
+                issues.append(
+                    {
+                        "row": row_index,
+                        "命中风险词": matched_terms,
+                        "命中隐私模式": matched_patterns,
+                    }
+                )
+
+        sample_count = max(profile.get("sample_count", 0), 1)
+        risk_rate = len(issues) / sample_count
+        score = rate_to_score(risk_rate, inverse=True)
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"命中风险样本数": len(issues), "抽检样本数": len(rows), "风险样本占比": risk_rate},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"在 {len(rows)} 条可分析样本中命中 {len(issues)} 条安全风险样本。"],
+            sample_issues=issues[:20],
+            confidence=0.75,
+            recommendations=["清理敏感、违法违规或隐私泄露内容，并补充人工复核。"] if issues else [],
+        )

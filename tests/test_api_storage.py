@@ -23,7 +23,7 @@ class ApiStorageTest(unittest.TestCase):
                 self.assertEqual(len(platform["datasets"]), 1)
                 self.assertEqual(len(platform["reports"]), 1)
                 self.assertEqual(len(platform["tasks"]), 1)
-                self.assertEqual(len(platform["operators"]), 10)
+                self.assertEqual(len(platform["operators"]), 20)
                 self.assertEqual(platform["latest_report"]["summary"]["指标总数"], 17)
 
     def test_latest_report_returns_404_before_evaluation(self):
