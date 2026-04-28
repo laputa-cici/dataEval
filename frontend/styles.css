@@ -749,7 +749,7 @@ h3 {
 
 .operator-management-table {
   width: 100%;
-  min-width: 900px;
+  min-width: 980px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 13px;
@@ -825,14 +825,21 @@ h3 {
   background: #ffffff;
 }
 
-.operator-cell > div {
-  display: inline-block;
-  max-width: calc(100% - 76px);
+.operator-cell strong {
+  display: inline;
+  font-size: 14px;
 }
 
-.operator-cell strong {
-  display: block;
-  font-size: 14px;
+.operator-name-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.operator-name-line span {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .operator-cell p {
@@ -843,7 +850,6 @@ h3 {
 }
 
 .operator-score {
-  float: right;
   min-width: 56px;
   padding: 4px 7px;
   border: 1px solid rgba(26, 127, 55, 0.18);
@@ -855,9 +861,20 @@ h3 {
   text-align: center;
 }
 
+.muted-score {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+
 .empty-operator-cell strong,
 .empty-operator-cell p {
   color: var(--muted);
+}
+
+.operator-score-cell {
+  width: 130px;
+  text-align: right;
 }
 
 .operator-action-cell {

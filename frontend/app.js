@@ -842,6 +842,7 @@ function renderOperatorDimensionSection(dimension) {
           <tr>
             <th>指标</th>
             <th>算子</th>
+            <th>得分</th>
             <th>操作</th>
           </tr>
         </thead>
@@ -873,6 +874,7 @@ function renderOperatorIndicatorRows(dimension) {
             <tr class="${index === 0 ? "indicator-start-row" : ""}">
               ${indicatorCell}
               ${renderOperatorCell(row)}
+              <td class="operator-score-cell">${renderOperatorScore(row)}</td>
               <td class="operator-action-cell">${renderOperatorActions(row)}</td>
             </tr>
           `;
@@ -901,16 +903,22 @@ function operatorRowsForIndicator(indicator) {
 }
 
 function renderOperatorCell(row) {
-  const score = row.score === undefined ? "" : `<span class="operator-score">${row.score.toFixed(1)} 分</span>`;
   return `
     <td class="operator-cell ${row.type === "empty" ? "empty-operator-cell" : ""}">
-      <div>
+      <div class="operator-name-line">
         <strong>${row.name}</strong>
-        <p>${row.meta}</p>
+        ${row.type === "operator" ? `<span>${row.meta}</span>` : ""}
       </div>
-      ${score}
+      ${row.type === "empty" ? `<p>${row.meta}</p>` : ""}
     </td>
   `;
+}
+
+function renderOperatorScore(row) {
+  if (row.score === undefined) {
+    return `<span class="operator-score muted-score">暂无</span>`;
+  }
+  return `<span class="operator-score">${row.score.toFixed(1)} 分</span>`;
 }
 
 function renderOperatorActions(row) {
