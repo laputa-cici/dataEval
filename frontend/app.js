@@ -820,8 +820,10 @@ function renderOperatorDimensionSection(dimension) {
     <section class="operator-dimension-section" data-dimension="${dimension.id}">
       <div class="operator-dimension-header">
         <div>
-          <span class="dimension-index">${dimension.id}</span>
-          <h3>${dimension.name}</h3>
+          <div class="dimension-title-row">
+            <h3>${dimension.name}</h3>
+            <span class="dimension-index">${dimension.id}</span>
+          </div>
           <p>${dimension.description}</p>
         </div>
         <div class="dimension-header-actions">
