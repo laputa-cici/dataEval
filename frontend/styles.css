@@ -1050,6 +1050,10 @@ h3 {
   padding: 12px;
 }
 
+.operator-calculation-block {
+  padding: 12px;
+}
+
 .operator-runtime-grid > div + div {
   border-left: 1px solid var(--line);
 }
