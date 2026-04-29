@@ -825,9 +825,9 @@ h3 {
 }
 
 .operator-management-table td {
-  padding: 14px 16px;
+  padding: 15px 16px;
   border-right: 1px solid rgba(29, 111, 233, 0.1);
-  border-bottom: 1px solid rgba(29, 111, 233, 0.12);
+  border-bottom: 0;
   vertical-align: top;
 }
 
@@ -845,49 +845,27 @@ h3 {
 
 .operator-management-table .indicator-cell {
   width: 360px;
-  border-left: 4px solid rgba(29, 111, 233, 0.42);
+  border-left: 3px solid rgba(29, 111, 233, 0.48);
   background:
-    linear-gradient(90deg, rgba(29, 111, 233, 0.08) 0%, rgba(255, 255, 255, 0) 86%),
+    linear-gradient(90deg, rgba(29, 111, 233, 0.07) 0%, rgba(255, 255, 255, 0) 82%),
     #fbfdff;
 }
 
-.indicator-cell-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.indicator-code-badge,
-.indicator-count-badge {
-  display: inline-flex;
-  min-height: 22px;
-  align-items: center;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.indicator-code-badge {
-  border: 1px solid rgba(29, 111, 233, 0.2);
-  background: #eef5ff;
-  color: var(--accent-deep);
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
-}
-
-.indicator-count-badge {
-  border: 1px solid rgba(29, 111, 233, 0.14);
-  background: #ffffff;
-  color: var(--muted);
-}
-
 .operator-management-table .indicator-cell strong {
-  display: block;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
   color: #0f2744;
   font-size: 16px;
   line-height: 1.45;
+}
+
+.indicator-number {
+  flex: 0 0 auto;
+  color: var(--accent-deep);
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
+  font-size: 13px;
+  font-weight: 850;
 }
 
 .operator-management-table .indicator-cell p {
@@ -898,7 +876,7 @@ h3 {
 }
 
 .operator-management-table .indicator-start-row td {
-  border-top: 2px solid rgba(29, 111, 233, 0.24);
+  border-top: 2px solid rgba(29, 111, 233, 0.34);
 }
 
 .operator-management-table tbody tr:first-child td {
@@ -907,6 +885,16 @@ h3 {
 
 .operator-cell {
   min-width: 300px;
+  background: #ffffff;
+}
+
+.operator-sub-row .operator-cell,
+.operator-sub-row .operator-action-cell {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.operator-sub-row .operator-cell {
   background: #ffffff;
 }
 

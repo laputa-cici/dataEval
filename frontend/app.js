@@ -1092,18 +1092,14 @@ function renderOperatorIndicatorRows(dimension) {
             ? ""
             : `
               <td class="merged-cell indicator-cell" rowspan="${rows.length}">
-                <div class="indicator-cell-head">
-                  <span class="indicator-code-badge">${indicator.code}</span>
-                  <span class="indicator-count-badge">${indicator.operators.length} 个算子</span>
-                </div>
-                <strong>${indicator.name}</strong>
+                <strong><span class="indicator-number">${indicator.code}.</span>${indicator.name}</strong>
                 <p>${indicator.definition}</p>
               </td>
             `;
           indicatorCellRendered = true;
 
           return `
-            <tr class="${index === 0 ? "indicator-start-row" : ""}">
+            <tr class="${index === 0 ? "indicator-start-row" : "operator-sub-row"}">
               ${indicatorCell}
               ${renderOperatorCell(row)}
               <td class="operator-action-cell">${renderOperatorActions(row)}</td>
