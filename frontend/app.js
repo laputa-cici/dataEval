@@ -259,9 +259,11 @@ const operatorCalculations = {
   ]
 };
 
+const pageStorageKey = "dataeval.currentPage";
+
 const state = {
   platform: null,
-  currentPage: "overview",
+  currentPage: readStoredPage(),
   selectedDatasetId: null,
   selectedResultId: null,
   datasetQuery: "",
@@ -547,7 +549,11 @@ function renderPlatform() {
 }
 
 function switchPage(page) {
+  if (!pageMeta[page]) {
+    page = "overview";
+  }
   state.currentPage = page;
+  writeStoredPage(page);
   document.querySelectorAll(".nav-item").forEach((button) => {
     button.classList.toggle("active", button.dataset.page === page);
   });
@@ -556,6 +562,15 @@ function switchPage(page) {
   });
   document.querySelector("#page-title").textContent = pageMeta[page].title;
   document.querySelector("#page-subtitle").textContent = pageMeta[page].subtitle;
+}
+
+function readStoredPage() {
+  const stored = window.localStorage.getItem(pageStorageKey);
+  return pageMeta[stored] ? stored : "overview";
+}
+
+function writeStoredPage(page) {
+  window.localStorage.setItem(pageStorageKey, page);
 }
 
 function renderOverview() {
