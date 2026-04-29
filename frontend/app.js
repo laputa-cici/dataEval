@@ -1044,7 +1044,6 @@ function renderOperatorDimensionSection(dimension) {
   const coverage = dimension.indicator_count
     ? Math.round((dimension.covered_indicator_count / dimension.indicator_count) * 100)
     : 0;
-  const operatorCount = dimension.indicators.reduce((sum, indicator) => sum + indicator.operators.length, 0);
 
   return `
     <section class="operator-dimension-section" data-dimension="${dimension.id}">
@@ -1067,11 +1066,16 @@ function renderOperatorDimensionSection(dimension) {
           <button class="dimension-add-action" type="button" disabled>新增算子</button>
         </div>
       </div>
-      <div class="operator-dimension-meta">
-        <span>当前维度共 ${dimension.indicators.length} 项指标</span>
-        <span>${operatorCount} 个已接入算子</span>
-      </div>
-      <div class="operator-indicator-groups">${renderOperatorIndicatorRows(dimension)}</div>
+      <table class="operator-management-table">
+        <thead>
+          <tr>
+            <th>指标</th>
+            <th>算子</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>${renderOperatorIndicatorRows(dimension)}</tbody>
+      </table>
     </section>
   `;
 }
@@ -1079,27 +1083,34 @@ function renderOperatorDimensionSection(dimension) {
 function renderOperatorIndicatorRows(dimension) {
   return dimension.indicators
     .map((indicator) => {
+      let indicatorCellRendered = false;
       const rows = operatorRowsForIndicator(indicator);
-      const implementedCount = indicator.operators.length;
 
-      return `
-        <article class="operator-indicator-card">
-          <header class="operator-indicator-head">
-            <div>
-              <span class="indicator-code-badge">${indicator.code}</span>
-              <h4>${indicator.name}</h4>
-              <p>${indicator.definition}</p>
-            </div>
-            <div class="indicator-operator-count">
-              <strong>${implementedCount}</strong>
-              <span>个算子</span>
-            </div>
-          </header>
-          <div class="operator-list-for-indicator">
-            ${rows.map(renderOperatorRow).join("")}
-          </div>
-        </article>
-      `;
+      return rows
+        .map((row, index) => {
+          const indicatorCell = indicatorCellRendered
+            ? ""
+            : `
+              <td class="merged-cell indicator-cell" rowspan="${rows.length}">
+                <div class="indicator-cell-head">
+                  <span class="indicator-code-badge">${indicator.code}</span>
+                  <span class="indicator-count-badge">${indicator.operators.length} 个算子</span>
+                </div>
+                <strong>${indicator.name}</strong>
+                <p>${indicator.definition}</p>
+              </td>
+            `;
+          indicatorCellRendered = true;
+
+          return `
+            <tr class="${index === 0 ? "indicator-start-row" : ""}">
+              ${indicatorCell}
+              ${renderOperatorCell(row)}
+              <td class="operator-action-cell">${renderOperatorActions(row)}</td>
+            </tr>
+          `;
+        })
+        .join("");
     })
     .join("");
 }
@@ -1121,9 +1132,9 @@ function operatorRowsForIndicator(indicator) {
       ];
 }
 
-function renderOperatorRow(row) {
+function renderOperatorCell(row) {
   return `
-    <div class="operator-row-card ${row.type === "empty" ? "empty-operator-cell" : ""}">
+    <td class="operator-cell ${row.type === "empty" ? "empty-operator-cell" : ""}">
       ${
         row.type === "operator"
           ? `
@@ -1137,8 +1148,7 @@ function renderOperatorRow(row) {
           `
           : `<div><strong>${row.name}</strong><p>${row.meta}</p></div>`
       }
-      <div class="operator-action-cell">${renderOperatorActions(row)}</div>
-    </div>
+    </td>
   `;
 }
 
