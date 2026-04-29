@@ -621,22 +621,24 @@ h3 {
 
 .icon-action {
   min-height: 28px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid #d5deea;
+  border-radius: 6px;
   background: #ffffff;
-  color: var(--accent-deep);
+  color: #315b8f;
   padding: 0 8px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .icon-action.danger {
-  color: var(--red);
+  border-color: #f0c8cb;
+  color: #b4232c;
 }
 
 .icon-action:hover:not(:disabled) {
-  background: var(--accent-soft);
-  border-color: rgba(29, 111, 233, 0.28);
+  background: #f6faff;
+  border-color: #9dbdea;
+  color: var(--accent-deep);
 }
 
 .icon-action:disabled {
@@ -654,15 +656,15 @@ h3 {
 
 .operator-dimension-board {
   display: grid;
-  gap: 18px;
+  gap: 16px;
 }
 
 .operator-dimension-section {
   overflow: hidden;
-  border: 1px solid rgba(29, 111, 233, 0.16);
-  border-radius: 14px;
+  border: 1px solid #d7e2ef;
+  border-radius: 10px;
   background: #ffffff;
-  box-shadow: var(--shadow);
+  box-shadow: 0 8px 20px rgba(16, 32, 51, 0.05);
 }
 
 .operator-dimension-header {
@@ -670,10 +672,9 @@ h3 {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 20px;
   align-items: center;
-  padding: 16px 18px;
-  border-bottom: 1px solid rgba(29, 111, 233, 0.14);
-  background:
-    linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+  padding: 15px 18px;
+  border-bottom: 1px solid #dce6f2;
+  background: #f8fbff;
 }
 
 .dimension-title-row {
@@ -687,12 +688,13 @@ h3 {
   min-height: 20px;
   align-items: center;
   padding: 0 7px;
-  border: 1px solid rgba(29, 111, 233, 0.24);
-  border-radius: 999px;
+  border: 1px solid #c9d9ee;
+  border-radius: 6px;
   background: #ffffff;
-  color: var(--accent);
+  color: #315b8f;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 760;
 }
 
 .operator-dimension-section[data-dimension="data_quality"] .dimension-index {
@@ -707,9 +709,9 @@ h3 {
 
 .operator-dimension-header h3 {
   margin-top: 0;
-  color: #0f2744;
-  font-size: 19px;
-  font-weight: 720;
+  color: #14253a;
+  font-size: 18px;
+  font-weight: 760;
 }
 
 .operator-dimension-header p {
@@ -731,8 +733,8 @@ h3 {
 }
 
 .dimension-build-status strong {
-  color: #0f2744;
-  font-size: 24px;
+  color: #14253a;
+  font-size: 22px;
   line-height: 1;
 }
 
@@ -744,18 +746,18 @@ h3 {
 
 .dimension-add-action {
   min-height: 32px;
-  border: 1px solid rgba(29, 111, 233, 0.2);
-  border-radius: 9px;
+  border: 1px solid #d5deea;
+  border-radius: 7px;
   background: var(--paper);
-  color: var(--accent-deep);
+  color: #315b8f;
   padding: 0 12px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 720;
   white-space: nowrap;
 }
 
 .dimension-add-action:hover {
-  background: var(--accent-soft);
+  background: #f6faff;
 }
 
 .dimension-add-action:disabled {
@@ -765,11 +767,11 @@ h3 {
 
 .dimension-progress {
   width: 132px;
-  height: 6px;
+  height: 5px;
   overflow: hidden;
   margin-top: 4px;
   border-radius: 999px;
-  background: #d9e7f8;
+  background: #dfe8f3;
 }
 
 .dimension-progress span {
@@ -800,14 +802,14 @@ h3 {
   position: sticky;
   top: 0;
   z-index: 2;
-  height: 38px;
+  height: 40px;
   padding: 0 16px;
-  border-bottom: 1px solid rgba(29, 111, 233, 0.13);
-  border-right: 1px solid rgba(29, 111, 233, 0.1);
-  background: #f7faff;
-  color: var(--muted);
+  border-bottom: 1px solid #d7e2ef;
+  border-right: 1px solid #e5edf6;
+  background: #f5f8fc;
+  color: #52657d;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 760;
   text-align: left;
 }
 
@@ -826,13 +828,13 @@ h3 {
 
 .operator-management-table td {
   padding: 15px 16px;
-  border-right: 1px solid rgba(29, 111, 233, 0.1);
+  border-right: 1px solid #e5edf6;
   border-bottom: 0;
   vertical-align: top;
 }
 
 .operator-management-table tbody tr:hover td {
-  background: #f9fcff;
+  background: #f8fbff;
 }
 
 .operator-management-table tr:last-child td {
@@ -845,38 +847,39 @@ h3 {
 
 .operator-management-table .indicator-cell {
   width: 360px;
-  border-left: 3px solid rgba(29, 111, 233, 0.48);
+  border-left: 3px solid #7ea9e6;
   background:
-    linear-gradient(90deg, rgba(29, 111, 233, 0.07) 0%, rgba(255, 255, 255, 0) 82%),
-    #fbfdff;
+    linear-gradient(90deg, rgba(29, 111, 233, 0.045) 0%, rgba(255, 255, 255, 0) 78%),
+    #f9fbfe;
 }
 
 .operator-management-table .indicator-cell strong {
   display: flex;
   gap: 6px;
   align-items: baseline;
-  color: #0f2744;
-  font-size: 16px;
+  color: #14253a;
+  font-size: 15px;
+  font-weight: 760;
   line-height: 1.45;
 }
 
 .indicator-number {
   flex: 0 0 auto;
-  color: var(--accent-deep);
+  color: #315b8f;
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 850;
 }
 
 .operator-management-table .indicator-cell p {
-  margin-top: 8px;
-  color: var(--muted);
+  margin-top: 7px;
+  color: #5f6f84;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .operator-management-table .indicator-start-row td {
-  border-top: 2px solid rgba(29, 111, 233, 0.34);
+  border-top: 2px solid #c8d8eb;
 }
 
 .operator-management-table tbody tr:first-child td {
@@ -890,8 +893,8 @@ h3 {
 
 .operator-sub-row .operator-cell,
 .operator-sub-row .operator-action-cell {
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding-top: 7px;
+  padding-bottom: 7px;
 }
 
 .operator-sub-row .operator-cell {
@@ -901,21 +904,22 @@ h3 {
 .operator-cell strong {
   display: inline;
   font-size: 14px;
-  color: #12263f;
+  color: #182b42;
+  font-weight: 720;
 }
 
 .operator-summary-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
 }
 
 .operator-title-group {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .operator-title-group strong {
@@ -927,14 +931,14 @@ h3 {
 
 .operator-id-badge {
   flex: 0 0 auto;
-  padding: 3px 8px;
-  border: 1px solid rgba(29, 111, 233, 0.18);
-  border-radius: 999px;
-  background: #eef5ff;
-  color: var(--accent-deep);
+  padding: 2px 7px;
+  border: 1px solid #c9d9ee;
+  border-radius: 6px;
+  background: #f4f8fe;
+  color: #315b8f;
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 760;
 }
 
 .operator-cell p {
@@ -946,14 +950,14 @@ h3 {
 
 .operator-confidence-pill {
   flex: 0 0 auto;
-  min-width: 88px;
-  padding: 4px 7px;
-  border: 1px solid rgba(29, 111, 233, 0.18);
-  border-radius: 999px;
-  background: #eaf3ff;
-  color: var(--accent-deep);
+  min-width: 86px;
+  padding: 3px 7px;
+  border: 1px solid #cfe0f4;
+  border-radius: 6px;
+  background: #f6faff;
+  color: #315b8f;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 720;
   text-align: center;
 }
 
