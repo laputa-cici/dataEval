@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from dataeval.core.models import DatasetManifest, OperatorResult
@@ -71,6 +72,74 @@ class TextNoiseOperator(QualityOperator):
         )
 
 
+class NearDuplicateTextOperator(QualityOperator):
+    operator_id = "DQ-012-OP-003"
+    operator_name = "近似重复文本检查算子"
+    metric_id = "DQ-012"
+    metric_name = "内容干净性"
+    dimension = "data_quality"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        text_fields = manifest.expectations.get("text_fields") or _infer_text_fields(profile.get("expected_fields", []))
+        threshold = manifest.expectations.get("near_duplicate_threshold", 0.85)
+        rows = profile.get("rows_for_analysis", [])
+        signatures = []
+        issues = []
+        for row_index, row in enumerate(rows, start=1):
+            tokens = set(_tokenize(" ".join(str(row.get(field, "")) for field in text_fields)))
+            if not tokens:
+                continue
+            for prev_index, prev_tokens in signatures:
+                similarity = _jaccard(tokens, prev_tokens)
+                if similarity >= threshold:
+                    issues.append({"row": row_index, "相似行": prev_index, "Jaccard相似度": round(similarity, 4)})
+                    break
+            signatures.append((row_index, tokens))
+        near_duplicate_rate = len(issues) / len(signatures) if signatures else 0
+        score = rate_to_score(near_duplicate_rate, inverse=True)
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"文本字段": text_fields, "检查文本数": len(signatures), "近似重复数": len(issues), "近似重复率": near_duplicate_rate},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"近似重复文本率为 {near_duplicate_rate:.2%}。"],
+            sample_issues=issues[:20],
+            confidence=0.68 if text_fields else 0.4,
+            recommendations=["对高相似文本进行去重或聚类抽样。"] if issues else [],
+        )
+
+
+class TextInformationEntropyOperator(QualityOperator):
+    operator_id = "DQ-012-OP-004"
+    operator_name = "文本信息熵检查算子"
+    metric_id = "DQ-012"
+    metric_name = "内容干净性"
+    dimension = "data_quality"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        token_count = profile.get("text_token_count", 0)
+        unique_count = profile.get("unique_text_token_count", 0)
+        diversity = unique_count / token_count if token_count else 0
+        score = rate_to_score(min(diversity / 0.35, 1.0) if token_count else 0)
+        issue = [] if diversity >= 0.1 or not token_count else [{"问题": "词项多样性偏低", "词项多样性": diversity}]
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"文本Token总数": token_count, "唯一Token数": unique_count, "词项多样性": diversity},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"文本词项多样性为 {diversity:.2%}。"],
+            sample_issues=issue,
+            confidence=0.62 if token_count else 0.35,
+            recommendations=["补充更丰富的文本内容，降低模板化或低信息量样本比例。"] if issue else [],
+        )
+
+
 def _infer_text_fields(fields: list[str]) -> list[str]:
     candidates = []
     for field in fields:
@@ -80,3 +149,13 @@ def _infer_text_fields(fields: list[str]) -> list[str]:
         ):
             candidates.append(field)
     return candidates
+
+
+def _tokenize(value: str) -> list[str]:
+    return re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]", value.lower())
+
+
+def _jaccard(left: set[str], right: set[str]) -> float:
+    if not left or not right:
+        return 0.0
+    return len(left & right) / len(left | right)

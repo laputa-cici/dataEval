@@ -63,3 +63,42 @@ class ModelAdaptationProxyOperator(QualityOperator):
             confidence=0.65,
             recommendations=["接入下游 Benchmark、PPL、BLEU/ROUGE 或训练验证后，可升级为真实模型适配性评估。"] if issues else [],
         )
+
+
+class TextLengthSuitabilityOperator(QualityOperator):
+    operator_id = "MA-017-OP-002"
+    operator_name = "文本长度适配性检查算子"
+    metric_id = "MA-017"
+    metric_name = "模型适配性"
+    dimension = "model_application"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        average_tokens = profile.get("average_text_token_count", 0)
+        min_tokens = manifest.expectations.get("min_average_text_tokens", 2)
+        max_tokens = manifest.expectations.get("max_average_text_tokens", 256)
+        if average_tokens <= 0:
+            score = 50.0
+            issues = [{"问题": "未检测到可用于长度评估的文本Token"}]
+        elif average_tokens < min_tokens:
+            score = rate_to_score(average_tokens / min_tokens if min_tokens else 1.0)
+            issues = [{"问题": "平均文本长度低于任务适配下限", "平均Token数": average_tokens, "下限": min_tokens}]
+        elif average_tokens > max_tokens:
+            score = rate_to_score(max_tokens / average_tokens if average_tokens else 0.0)
+            issues = [{"问题": "平均文本长度高于任务适配上限", "平均Token数": average_tokens, "上限": max_tokens}]
+        else:
+            score = 100.0
+            issues = []
+
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"平均文本Token数": average_tokens, "适配下限": min_tokens, "适配上限": max_tokens},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"平均文本Token数为 {average_tokens:.2f}，适配区间为 [{min_tokens}, {max_tokens}]。"],
+            sample_issues=issues,
+            confidence=0.68 if average_tokens else 0.4,
+            recommendations=["根据模型上下文窗口、任务输入格式和训练目标调整样本长度。"] if issues else [],
+        )

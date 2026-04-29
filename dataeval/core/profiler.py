@@ -69,6 +69,8 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
     invalid_rows: list[dict[str, Any]] = []
     type_violations: list[dict[str, Any]] = []
     text_lengths: list[int] = []
+    text_token_counts: list[int] = []
+    text_tokens: Counter[str] = Counter()
     non_empty_by_field: dict[str, int] = defaultdict(int)
     unique_by_field: dict[str, set[str]] = defaultdict(set)
 
@@ -92,7 +94,11 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
                 type_violations.append({"row": idx, "field": field, "value": value, "expected_type": expected_type})
 
             if expected_type in {"string", "text"} and str(value).strip():
-                text_lengths.append(len(str(value).strip()))
+                text_value = str(value).strip()
+                text_lengths.append(len(text_value))
+                tokens = _tokenize_text(text_value)
+                text_token_counts.append(len(tokens))
+                text_tokens.update(tokens)
 
         if label_field and row.get(label_field):
             label_value = str(row[label_field]).strip()
@@ -137,6 +143,9 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
         "rows_preview": rows[:20],
         "rows_for_analysis": rows[:1000],
         "average_text_length": sum(text_lengths) / len(text_lengths) if text_lengths else 0,
+        "text_token_count": sum(text_token_counts),
+        "unique_text_token_count": len(text_tokens),
+        "average_text_token_count": sum(text_token_counts) / len(text_token_counts) if text_token_counts else 0,
     }
 
 
@@ -166,3 +175,8 @@ def _matches_type(value: str, expected_type: str) -> bool:
     if normalized in {"boolean", "bool"}:
         return value.lower() in {"true", "false", "1", "0", "是", "否"}
     return True
+
+
+def _tokenize_text(value: str) -> list[str]:
+    tokens = re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]", value.lower())
+    return [token for token in tokens if token.strip()]

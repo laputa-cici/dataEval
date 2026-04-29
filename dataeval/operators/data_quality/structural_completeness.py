@@ -69,3 +69,36 @@ class FieldCompletenessOperator(QualityOperator):
             confidence=0.9 if expected_fields else 0.5,
             recommendations=["补齐高缺失字段，或将非必要字段从 Schema 中降级为可选说明。"] if issues else [],
         )
+
+
+class ConstantFieldRatioOperator(QualityOperator):
+    operator_id = "DQ-008-OP-003"
+    operator_name = "常值字段比例检查算子"
+    metric_id = "DQ-008"
+    metric_name = "结构完整性"
+    dimension = "data_quality"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        sample_count = profile["sample_count"]
+        expected_fields = profile["expected_fields"]
+        constant_fields = []
+        for field in expected_fields:
+            non_empty = profile.get("non_empty_by_field", {}).get(field, 0)
+            unique_count = profile.get("unique_by_field", {}).get(field, 0)
+            if sample_count > 1 and non_empty == sample_count and unique_count <= 1:
+                constant_fields.append({"字段": field, "非空数量": non_empty, "唯一值数量": unique_count})
+        constant_rate = len(constant_fields) / len(expected_fields) if expected_fields else 0
+        score = rate_to_score(constant_rate, inverse=True)
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"常值字段数": len(constant_fields), "字段总数": len(expected_fields), "常值字段比例": constant_rate},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"常值字段比例为 {constant_rate:.2%}。"],
+            sample_issues=constant_fields[:20],
+            confidence=0.82,
+            recommendations=["核查常值字段是否为无效字段或采集异常。"] if constant_fields else [],
+        )

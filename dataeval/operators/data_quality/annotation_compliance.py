@@ -46,3 +46,40 @@ class AnnotationComplianceOperator(QualityOperator):
             if coverage < 0.98 or invalid_labels
             else [],
         )
+
+
+class AnnotationGuidelineCompletenessOperator(QualityOperator):
+    operator_id = "DQ-007-OP-002"
+    operator_name = "标注规范说明完整性检查算子"
+    metric_id = "DQ-007"
+    metric_name = "标注规范性"
+    dimension = "data_quality"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        construction = manifest.documentation.get("construction_process", {})
+        required = {
+            "annotation_rules": "标注规范",
+            "processing_flow": "加工处理流程",
+        }
+        present = [label for key, label in required.items() if construction.get(key)]
+        missing = [label for key, label in required.items() if not construction.get(key)]
+        label_classes = manifest.labels.get("classes", [])
+        class_ready = 1.0 if label_classes else 0.0
+        doc_ready = len(present) / len(required)
+        score = rate_to_score((doc_ready + class_ready) / 2)
+        issues = [{"缺失项": item} for item in missing]
+        if not label_classes:
+            issues.append({"缺失项": "标签类别清单"})
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"已填写标注规范项": present, "缺失标注规范项": missing, "标签类别数": len(label_classes)},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"标注规范说明完整度为 {doc_ready:.2%}；标签类别清单配置状态为 {class_ready:.0%}。"],
+            sample_issues=issues,
+            confidence=0.72,
+            recommendations=["补充标注规范、加工流程和标签类别清单。"] if issues else [],
+        )

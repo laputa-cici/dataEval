@@ -6,11 +6,11 @@
     "领域": "浙江交通"
   },
   "summary": {
-    "总评分": 98.6,
+    "总评分": 99.0,
     "风险等级": "优秀",
     "高质量候选": true,
     "样本数": 12,
-    "已运行算子数": 20,
+    "已运行算子数": 30,
     "指标总数": 17,
     "已覆盖指标数": 17
   },
@@ -195,7 +195,7 @@
       "id": "data_quality",
       "name": "数据质量指标",
       "description": "评估数据本体在格式、安全、结构、真实性、一致性和干净性方面的质量。",
-      "score": 98.81,
+      "score": 98.6,
       "risk_level": "优秀",
       "indicator_count": 8,
       "covered_indicator_count": 8,
@@ -281,9 +281,26 @@
               "sample_issues": [],
               "recommendations": [],
               "confidence": 0.75
+            },
+            {
+              "operator_id": "DQ-006-OP-002",
+              "operator_name": "敏感属性字段暴露检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "识别到 0 个潜在敏感属性字段。"
+              ],
+              "raw_values": {
+                "敏感属性字段": [],
+                "敏感字段比例": 0.0
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.7
             }
           ],
-          "operator_count": 1,
+          "operator_count": 2,
           "issue_count": 0,
           "recommendations": []
         },
@@ -318,9 +335,30 @@
               "sample_issues": [],
               "recommendations": [],
               "confidence": 0.85
+            },
+            {
+              "operator_id": "DQ-007-OP-002",
+              "operator_name": "标注规范说明完整性检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "标注规范说明完整度为 100.00%；标签类别清单配置状态为 100%。"
+              ],
+              "raw_values": {
+                "已填写标注规范项": [
+                  "标注规范",
+                  "加工处理流程"
+                ],
+                "缺失标注规范项": [],
+                "标签类别数": 5
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.72
             }
           ],
-          "operator_count": 1,
+          "operator_count": 2,
           "issue_count": 0,
           "recommendations": []
         },
@@ -331,7 +369,7 @@
           "definition": "数据填充完整，不包含缺失值或缺失值处于合理范围内。",
           "dimension_id": "data_quality",
           "dimension_name": "数据质量指标",
-          "score": 98.84,
+          "score": 99.23,
           "risk_level": "优秀",
           "status": "已评估",
           "operators": [
@@ -386,9 +424,27 @@
                 "补齐高缺失字段，或将非必要字段从 Schema 中降级为可选说明。"
               ],
               "confidence": 0.9
+            },
+            {
+              "operator_id": "DQ-008-OP-003",
+              "operator_name": "常值字段比例检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "常值字段比例为 0.00%。"
+              ],
+              "raw_values": {
+                "常值字段数": 0,
+                "字段总数": 9,
+                "常值字段比例": 0.0
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.82
             }
           ],
-          "operator_count": 2,
+          "operator_count": 3,
           "issue_count": 2,
           "recommendations": [
             "补齐必填字段，或调整清单中的必填字段规则。",
@@ -534,7 +590,7 @@
           "definition": "数据经过严格清洗处理，不包含脏数据。",
           "dimension_id": "data_quality",
           "dimension_name": "数据质量指标",
-          "score": 100.0,
+          "score": 97.92,
           "risk_level": "优秀",
           "status": "已评估",
           "operators": [
@@ -575,11 +631,60 @@
               "sample_issues": [],
               "recommendations": [],
               "confidence": 0.75
+            },
+            {
+              "operator_id": "DQ-012-OP-003",
+              "operator_name": "近似重复文本检查算子",
+              "score": 91.67,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "近似重复文本率为 8.33%。"
+              ],
+              "raw_values": {
+                "文本字段": [
+                  "description"
+                ],
+                "检查文本数": 12,
+                "近似重复数": 1,
+                "近似重复率": 0.08333333333333333
+              },
+              "sample_issues": [
+                {
+                  "row": 11,
+                  "相似行": 6,
+                  "Jaccard相似度": 1.0
+                }
+              ],
+              "recommendations": [
+                "对高相似文本进行去重或聚类抽样。"
+              ],
+              "confidence": 0.68
+            },
+            {
+              "operator_id": "DQ-012-OP-004",
+              "operator_name": "文本信息熵检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "文本词项多样性为 45.69%。"
+              ],
+              "raw_values": {
+                "文本Token总数": 348,
+                "唯一Token数": 159,
+                "词项多样性": 0.45689655172413796
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.62
             }
           ],
-          "operator_count": 2,
-          "issue_count": 0,
-          "recommendations": []
+          "operator_count": 4,
+          "issue_count": 1,
+          "recommendations": [
+            "对高相似文本进行去重或聚类抽样。"
+          ]
         }
       ]
     },
@@ -587,7 +692,7 @@
       "id": "model_application",
       "name": "模型应用指标",
       "description": "评估数据集对目标模型训练、评测和应用场景的支撑程度。",
-      "score": 96.98,
+      "score": 98.41,
       "risk_level": "优秀",
       "indicator_count": 5,
       "covered_indicator_count": 5,
@@ -599,7 +704,7 @@
           "definition": "数据分布的全面程度应满足目标应用场景开发和训练需求。",
           "dimension_id": "model_application",
           "dimension_name": "模型应用指标",
-          "score": 99.37,
+          "score": 99.69,
           "risk_level": "优秀",
           "status": "已评估",
           "operators": [
@@ -628,9 +733,28 @@
               "sample_issues": [],
               "recommendations": [],
               "confidence": 0.85
+            },
+            {
+              "operator_id": "MA-013-OP-002",
+              "operator_name": "文本词汇多样性检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "文本词汇多样性为 45.69%，目标阈值为 35.00%。"
+              ],
+              "raw_values": {
+                "文本Token总数": 348,
+                "唯一Token数": 159,
+                "词汇多样性": 0.45689655172413796,
+                "目标阈值": 0.35
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.7
             }
           ],
-          "operator_count": 1,
+          "operator_count": 2,
           "issue_count": 0,
           "recommendations": []
         },
@@ -661,9 +785,49 @@
               "sample_issues": [],
               "recommendations": [],
               "confidence": 0.9
+            },
+            {
+              "operator_id": "MA-014-OP-002",
+              "operator_name": "Token规模门槛检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "当前文本Token总数为 348；配置的最低要求为 未配置。"
+              ],
+              "raw_values": {
+                "文本Token总数": 348,
+                "最低Token数要求": null
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.5
+            },
+            {
+              "operator_id": "MA-014-OP-003",
+              "operator_name": "类别长尾分布检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "最小类别与最大类别样本量比例为 66.67%。"
+              ],
+              "raw_values": {
+                "类别样本分布": {
+                  "拥堵": 3,
+                  "事故": 3,
+                  "施工": 2,
+                  "天气": 2,
+                  "设备故障": 2
+                },
+                "最小/最大类别样本比": 0.6666666666666666
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.78
             }
           ],
-          "operator_count": 1,
+          "operator_count": 3,
           "issue_count": 0,
           "recommendations": []
         },
@@ -674,18 +838,18 @@
           "definition": "数据采集时间和更新状态应满足目标应用场景对信息实时性的要求。",
           "dimension_id": "model_application",
           "dimension_name": "模型应用指标",
-          "score": 86.58,
-          "risk_level": "良好",
+          "score": 93.22,
+          "risk_level": "优秀",
           "status": "已评估",
           "operators": [
             {
               "operator_id": "MA-015-OP-001",
               "operator_name": "最新数据时间窗口检查算子",
-              "score": 86.58,
+              "score": 86.44,
               "risk_level": "良好",
               "status": "已完成",
               "evidence": [
-                "最新样本时间为 2026-01-20T00:00:00；距今 98 天。"
+                "最新样本时间为 2026-01-20T00:00:00；距今 99 天。"
               ],
               "raw_values": {
                 "最早时间": "2026-01-10T00:00:00",
@@ -695,9 +859,28 @@
               "sample_issues": [],
               "recommendations": [],
               "confidence": 0.85
+            },
+            {
+              "operator_id": "MA-015-OP-002",
+              "operator_name": "时间覆盖跨度检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "数据时间范围覆盖 10 天；配置的最低覆盖要求为 未配置。"
+              ],
+              "raw_values": {
+                "最早时间": "2026-01-10T00:00:00",
+                "最新时间": "2026-01-20T00:00:00",
+                "时间覆盖天数": 10,
+                "最低覆盖天数要求": null
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.55
             }
           ],
-          "operator_count": 1,
+          "operator_count": 2,
           "issue_count": 0,
           "recommendations": []
         },
@@ -766,7 +949,7 @@
           "definition": "数据集应能有效提升目标应用场景中人工智能模型的性能表现。",
           "dimension_id": "model_application",
           "dimension_name": "模型应用指标",
-          "score": 99.65,
+          "score": 99.83,
           "risk_level": "优秀",
           "status": "已评估",
           "operators": [
@@ -796,9 +979,27 @@
                 "接入下游 Benchmark、PPL、BLEU/ROUGE 或训练验证后，可升级为真实模型适配性评估。"
               ],
               "confidence": 0.65
+            },
+            {
+              "operator_id": "MA-017-OP-002",
+              "operator_name": "文本长度适配性检查算子",
+              "score": 100.0,
+              "risk_level": "优秀",
+              "status": "已完成",
+              "evidence": [
+                "平均文本Token数为 3.66，适配区间为 [2, 256]。"
+              ],
+              "raw_values": {
+                "平均文本Token数": 3.663157894736842,
+                "适配下限": 2,
+                "适配上限": 256
+              },
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.68
             }
           ],
-          "operator_count": 1,
+          "operator_count": 2,
           "issue_count": 1,
           "recommendations": [
             "接入下游 Benchmark、PPL、BLEU/ROUGE 或训练验证后，可升级为真实模型适配性评估。"
@@ -1054,9 +1255,26 @@
           "sample_issues": [],
           "recommendations": [],
           "confidence": 0.75
+        },
+        {
+          "operator_id": "DQ-006-OP-002",
+          "operator_name": "敏感属性字段暴露检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "识别到 0 个潜在敏感属性字段。"
+          ],
+          "raw_values": {
+            "敏感属性字段": [],
+            "敏感字段比例": 0.0
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.7
         }
       ],
-      "operator_count": 1,
+      "operator_count": 2,
       "issue_count": 0,
       "recommendations": []
     },
@@ -1091,9 +1309,30 @@
           "sample_issues": [],
           "recommendations": [],
           "confidence": 0.85
+        },
+        {
+          "operator_id": "DQ-007-OP-002",
+          "operator_name": "标注规范说明完整性检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "标注规范说明完整度为 100.00%；标签类别清单配置状态为 100%。"
+          ],
+          "raw_values": {
+            "已填写标注规范项": [
+              "标注规范",
+              "加工处理流程"
+            ],
+            "缺失标注规范项": [],
+            "标签类别数": 5
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.72
         }
       ],
-      "operator_count": 1,
+      "operator_count": 2,
       "issue_count": 0,
       "recommendations": []
     },
@@ -1104,7 +1343,7 @@
       "definition": "数据填充完整，不包含缺失值或缺失值处于合理范围内。",
       "dimension_id": "data_quality",
       "dimension_name": "数据质量指标",
-      "score": 98.84,
+      "score": 99.23,
       "risk_level": "优秀",
       "status": "已评估",
       "operators": [
@@ -1159,9 +1398,27 @@
             "补齐高缺失字段，或将非必要字段从 Schema 中降级为可选说明。"
           ],
           "confidence": 0.9
+        },
+        {
+          "operator_id": "DQ-008-OP-003",
+          "operator_name": "常值字段比例检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "常值字段比例为 0.00%。"
+          ],
+          "raw_values": {
+            "常值字段数": 0,
+            "字段总数": 9,
+            "常值字段比例": 0.0
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.82
         }
       ],
-      "operator_count": 2,
+      "operator_count": 3,
       "issue_count": 2,
       "recommendations": [
         "补齐必填字段，或调整清单中的必填字段规则。",
@@ -1307,7 +1564,7 @@
       "definition": "数据经过严格清洗处理，不包含脏数据。",
       "dimension_id": "data_quality",
       "dimension_name": "数据质量指标",
-      "score": 100.0,
+      "score": 97.92,
       "risk_level": "优秀",
       "status": "已评估",
       "operators": [
@@ -1348,11 +1605,60 @@
           "sample_issues": [],
           "recommendations": [],
           "confidence": 0.75
+        },
+        {
+          "operator_id": "DQ-012-OP-003",
+          "operator_name": "近似重复文本检查算子",
+          "score": 91.67,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "近似重复文本率为 8.33%。"
+          ],
+          "raw_values": {
+            "文本字段": [
+              "description"
+            ],
+            "检查文本数": 12,
+            "近似重复数": 1,
+            "近似重复率": 0.08333333333333333
+          },
+          "sample_issues": [
+            {
+              "row": 11,
+              "相似行": 6,
+              "Jaccard相似度": 1.0
+            }
+          ],
+          "recommendations": [
+            "对高相似文本进行去重或聚类抽样。"
+          ],
+          "confidence": 0.68
+        },
+        {
+          "operator_id": "DQ-012-OP-004",
+          "operator_name": "文本信息熵检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "文本词项多样性为 45.69%。"
+          ],
+          "raw_values": {
+            "文本Token总数": 348,
+            "唯一Token数": 159,
+            "词项多样性": 0.45689655172413796
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.62
         }
       ],
-      "operator_count": 2,
-      "issue_count": 0,
-      "recommendations": []
+      "operator_count": 4,
+      "issue_count": 1,
+      "recommendations": [
+        "对高相似文本进行去重或聚类抽样。"
+      ]
     },
     {
       "id": "MA-013",
@@ -1361,7 +1667,7 @@
       "definition": "数据分布的全面程度应满足目标应用场景开发和训练需求。",
       "dimension_id": "model_application",
       "dimension_name": "模型应用指标",
-      "score": 99.37,
+      "score": 99.69,
       "risk_level": "优秀",
       "status": "已评估",
       "operators": [
@@ -1390,9 +1696,28 @@
           "sample_issues": [],
           "recommendations": [],
           "confidence": 0.85
+        },
+        {
+          "operator_id": "MA-013-OP-002",
+          "operator_name": "文本词汇多样性检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "文本词汇多样性为 45.69%，目标阈值为 35.00%。"
+          ],
+          "raw_values": {
+            "文本Token总数": 348,
+            "唯一Token数": 159,
+            "词汇多样性": 0.45689655172413796,
+            "目标阈值": 0.35
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.7
         }
       ],
-      "operator_count": 1,
+      "operator_count": 2,
       "issue_count": 0,
       "recommendations": []
     },
@@ -1423,9 +1748,49 @@
           "sample_issues": [],
           "recommendations": [],
           "confidence": 0.9
+        },
+        {
+          "operator_id": "MA-014-OP-002",
+          "operator_name": "Token规模门槛检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "当前文本Token总数为 348；配置的最低要求为 未配置。"
+          ],
+          "raw_values": {
+            "文本Token总数": 348,
+            "最低Token数要求": null
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.5
+        },
+        {
+          "operator_id": "MA-014-OP-003",
+          "operator_name": "类别长尾分布检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "最小类别与最大类别样本量比例为 66.67%。"
+          ],
+          "raw_values": {
+            "类别样本分布": {
+              "拥堵": 3,
+              "事故": 3,
+              "施工": 2,
+              "天气": 2,
+              "设备故障": 2
+            },
+            "最小/最大类别样本比": 0.6666666666666666
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.78
         }
       ],
-      "operator_count": 1,
+      "operator_count": 3,
       "issue_count": 0,
       "recommendations": []
     },
@@ -1436,18 +1801,18 @@
       "definition": "数据采集时间和更新状态应满足目标应用场景对信息实时性的要求。",
       "dimension_id": "model_application",
       "dimension_name": "模型应用指标",
-      "score": 86.58,
-      "risk_level": "良好",
+      "score": 93.22,
+      "risk_level": "优秀",
       "status": "已评估",
       "operators": [
         {
           "operator_id": "MA-015-OP-001",
           "operator_name": "最新数据时间窗口检查算子",
-          "score": 86.58,
+          "score": 86.44,
           "risk_level": "良好",
           "status": "已完成",
           "evidence": [
-            "最新样本时间为 2026-01-20T00:00:00；距今 98 天。"
+            "最新样本时间为 2026-01-20T00:00:00；距今 99 天。"
           ],
           "raw_values": {
             "最早时间": "2026-01-10T00:00:00",
@@ -1457,9 +1822,28 @@
           "sample_issues": [],
           "recommendations": [],
           "confidence": 0.85
+        },
+        {
+          "operator_id": "MA-015-OP-002",
+          "operator_name": "时间覆盖跨度检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "数据时间范围覆盖 10 天；配置的最低覆盖要求为 未配置。"
+          ],
+          "raw_values": {
+            "最早时间": "2026-01-10T00:00:00",
+            "最新时间": "2026-01-20T00:00:00",
+            "时间覆盖天数": 10,
+            "最低覆盖天数要求": null
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.55
         }
       ],
-      "operator_count": 1,
+      "operator_count": 2,
       "issue_count": 0,
       "recommendations": []
     },
@@ -1528,7 +1912,7 @@
       "definition": "数据集应能有效提升目标应用场景中人工智能模型的性能表现。",
       "dimension_id": "model_application",
       "dimension_name": "模型应用指标",
-      "score": 99.65,
+      "score": 99.83,
       "risk_level": "优秀",
       "status": "已评估",
       "operators": [
@@ -1558,9 +1942,27 @@
             "接入下游 Benchmark、PPL、BLEU/ROUGE 或训练验证后，可升级为真实模型适配性评估。"
           ],
           "confidence": 0.65
+        },
+        {
+          "operator_id": "MA-017-OP-002",
+          "operator_name": "文本长度适配性检查算子",
+          "score": 100.0,
+          "risk_level": "优秀",
+          "status": "已完成",
+          "evidence": [
+            "平均文本Token数为 3.66，适配区间为 [2, 256]。"
+          ],
+          "raw_values": {
+            "平均文本Token数": 3.663157894736842,
+            "适配下限": 2,
+            "适配上限": 256
+          },
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.68
         }
       ],
-      "operator_count": 1,
+      "operator_count": 2,
       "issue_count": 1,
       "recommendations": [
         "接入下游 Benchmark、PPL、BLEU/ROUGE 或训练验证后，可升级为真实模型适配性评估。"
@@ -1753,6 +2155,27 @@
       "recommendations": []
     },
     {
+      "operator_id": "DQ-006-OP-002",
+      "operator_name": "敏感属性字段暴露检查算子",
+      "metric_id": "DQ-006",
+      "metric_name": "安全规范性",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "status": "已完成",
+      "raw_values": {
+        "敏感属性字段": [],
+        "敏感字段比例": 0.0
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "识别到 0 个潜在敏感属性字段。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.7,
+      "recommendations": []
+    },
+    {
       "operator_id": "DQ-007-OP-001",
       "operator_name": "标签覆盖率与枚举值规范检查算子",
       "metric_id": "DQ-007",
@@ -1775,6 +2198,31 @@
       ],
       "sample_issues": [],
       "confidence": 0.85,
+      "recommendations": []
+    },
+    {
+      "operator_id": "DQ-007-OP-002",
+      "operator_name": "标注规范说明完整性检查算子",
+      "metric_id": "DQ-007",
+      "metric_name": "标注规范性",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "status": "已完成",
+      "raw_values": {
+        "已填写标注规范项": [
+          "标注规范",
+          "加工处理流程"
+        ],
+        "缺失标注规范项": [],
+        "标签类别数": 5
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "标注规范说明完整度为 100.00%；标签类别清单配置状态为 100%。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.72,
       "recommendations": []
     },
     {
@@ -1836,6 +2284,28 @@
       "recommendations": [
         "补齐高缺失字段，或将非必要字段从 Schema 中降级为可选说明。"
       ]
+    },
+    {
+      "operator_id": "DQ-008-OP-003",
+      "operator_name": "常值字段比例检查算子",
+      "metric_id": "DQ-008",
+      "metric_name": "结构完整性",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "status": "已完成",
+      "raw_values": {
+        "常值字段数": 0,
+        "字段总数": 9,
+        "常值字段比例": 0.0
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "常值字段比例为 0.00%。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.82,
+      "recommendations": []
     },
     {
       "operator_id": "DQ-009-OP-001",
@@ -1978,6 +2448,61 @@
       "recommendations": []
     },
     {
+      "operator_id": "DQ-012-OP-003",
+      "operator_name": "近似重复文本检查算子",
+      "metric_id": "DQ-012",
+      "metric_name": "内容干净性",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "status": "已完成",
+      "raw_values": {
+        "文本字段": [
+          "description"
+        ],
+        "检查文本数": 12,
+        "近似重复数": 1,
+        "近似重复率": 0.08333333333333333
+      },
+      "score": 91.67,
+      "risk_level": "优秀",
+      "evidence": [
+        "近似重复文本率为 8.33%。"
+      ],
+      "sample_issues": [
+        {
+          "row": 11,
+          "相似行": 6,
+          "Jaccard相似度": 1.0
+        }
+      ],
+      "confidence": 0.68,
+      "recommendations": [
+        "对高相似文本进行去重或聚类抽样。"
+      ]
+    },
+    {
+      "operator_id": "DQ-012-OP-004",
+      "operator_name": "文本信息熵检查算子",
+      "metric_id": "DQ-012",
+      "metric_name": "内容干净性",
+      "dimension_id": "data_quality",
+      "dimension_name": "数据质量指标",
+      "status": "已完成",
+      "raw_values": {
+        "文本Token总数": 348,
+        "唯一Token数": 159,
+        "词项多样性": 0.45689655172413796
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "文本词项多样性为 45.69%。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.62,
+      "recommendations": []
+    },
+    {
       "operator_id": "MA-013-OP-001",
       "operator_name": "类别覆盖率与分布熵检查算子",
       "metric_id": "MA-013",
@@ -2008,6 +2533,29 @@
       "recommendations": []
     },
     {
+      "operator_id": "MA-013-OP-002",
+      "operator_name": "文本词汇多样性检查算子",
+      "metric_id": "MA-013",
+      "metric_name": "内容多样性",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "status": "已完成",
+      "raw_values": {
+        "文本Token总数": 348,
+        "唯一Token数": 159,
+        "词汇多样性": 0.45689655172413796,
+        "目标阈值": 0.35
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "文本词汇多样性为 45.69%，目标阈值为 35.00%。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.7,
+      "recommendations": []
+    },
+    {
       "operator_id": "MA-014-OP-001",
       "operator_name": "样本规模门槛检查算子",
       "metric_id": "MA-014",
@@ -2029,6 +2577,54 @@
       "recommendations": []
     },
     {
+      "operator_id": "MA-014-OP-002",
+      "operator_name": "Token规模门槛检查算子",
+      "metric_id": "MA-014",
+      "metric_name": "规模完整性",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "status": "已完成",
+      "raw_values": {
+        "文本Token总数": 348,
+        "最低Token数要求": null
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "当前文本Token总数为 348；配置的最低要求为 未配置。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.5,
+      "recommendations": []
+    },
+    {
+      "operator_id": "MA-014-OP-003",
+      "operator_name": "类别长尾分布检查算子",
+      "metric_id": "MA-014",
+      "metric_name": "规模完整性",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "status": "已完成",
+      "raw_values": {
+        "类别样本分布": {
+          "拥堵": 3,
+          "事故": 3,
+          "施工": 2,
+          "天气": 2,
+          "设备故障": 2
+        },
+        "最小/最大类别样本比": 0.6666666666666666
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "最小类别与最大类别样本量比例为 66.67%。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.78,
+      "recommendations": []
+    },
+    {
       "operator_id": "MA-015-OP-001",
       "operator_name": "最新数据时间窗口检查算子",
       "metric_id": "MA-015",
@@ -2041,13 +2637,36 @@
         "最新时间": "2026-01-20T00:00:00",
         "最大允许天数": 730
       },
-      "score": 86.58,
+      "score": 86.44,
       "risk_level": "良好",
       "evidence": [
-        "最新样本时间为 2026-01-20T00:00:00；距今 98 天。"
+        "最新样本时间为 2026-01-20T00:00:00；距今 99 天。"
       ],
       "sample_issues": [],
       "confidence": 0.85,
+      "recommendations": []
+    },
+    {
+      "operator_id": "MA-015-OP-002",
+      "operator_name": "时间覆盖跨度检查算子",
+      "metric_id": "MA-015",
+      "metric_name": "内容时效性",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "status": "已完成",
+      "raw_values": {
+        "最早时间": "2026-01-10T00:00:00",
+        "最新时间": "2026-01-20T00:00:00",
+        "时间覆盖天数": 10,
+        "最低覆盖天数要求": null
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "数据时间范围覆盖 10 天；配置的最低覆盖要求为 未配置。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.55,
       "recommendations": []
     },
     {
@@ -2124,7 +2743,29 @@
       "recommendations": [
         "接入下游 Benchmark、PPL、BLEU/ROUGE 或训练验证后，可升级为真实模型适配性评估。"
       ]
+    },
+    {
+      "operator_id": "MA-017-OP-002",
+      "operator_name": "文本长度适配性检查算子",
+      "metric_id": "MA-017",
+      "metric_name": "模型适配性",
+      "dimension_id": "model_application",
+      "dimension_name": "模型应用指标",
+      "status": "已完成",
+      "raw_values": {
+        "平均文本Token数": 3.663157894736842,
+        "适配下限": 2,
+        "适配上限": 256
+      },
+      "score": 100.0,
+      "risk_level": "优秀",
+      "evidence": [
+        "平均文本Token数为 3.66，适配区间为 [2, 256]。"
+      ],
+      "sample_issues": [],
+      "confidence": 0.68,
+      "recommendations": []
     }
   ],
-  "generated_at": "2026-04-28T02:03:03.393520+00:00"
+  "generated_at": "2026-04-29T01:48:29.212688+00:00"
 }

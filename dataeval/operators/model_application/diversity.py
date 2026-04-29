@@ -39,6 +39,35 @@ class DiversityOperator(QualityOperator):
         )
 
 
+class LexicalDiversityOperator(QualityOperator):
+    operator_id = "MA-013-OP-002"
+    operator_name = "文本词汇多样性检查算子"
+    metric_id = "MA-013"
+    metric_name = "内容多样性"
+    dimension = "model_application"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        token_count = profile.get("text_token_count", 0)
+        unique_count = profile.get("unique_text_token_count", 0)
+        diversity = unique_count / token_count if token_count else 0
+        target = manifest.expectations.get("minimum_lexical_diversity", 0.35)
+        score = rate_to_score(min(diversity / target, 1.0) if token_count and target else 0)
+        issues = [] if diversity >= target or not token_count else [{"要求词汇多样性": target, "实际词汇多样性": diversity}]
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"文本Token总数": token_count, "唯一Token数": unique_count, "词汇多样性": diversity, "目标阈值": target},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"文本词汇多样性为 {diversity:.2%}，目标阈值为 {target:.2%}。"],
+            sample_issues=issues,
+            confidence=0.7 if token_count else 0.35,
+            recommendations=["补充不同主题、表达方式和语义场景的文本样本。"] if issues else [],
+        )
+
+
 def _normalized_entropy(values: list[int]) -> float:
     total = sum(values)
     if total <= 0 or len(values) <= 1:

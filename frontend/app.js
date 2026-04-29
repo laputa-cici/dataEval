@@ -75,11 +75,23 @@ const operatorIntroductions = {
     inputs: "样本文本、manifest.expectations.risk_terms",
     output: "命中风险样本数、抽检样本数、风险样本占比"
   },
+  "DQ-006-OP-002": {
+    goal: "识别 Schema 中可能暴露个人敏感属性的字段。",
+    logic: "扫描字段名和 manifest.expectations.sensitive_fields，命中手机号、身份证、住址、性别等敏感属性时按字段占比反向评分。",
+    inputs: "manifest.schema.fields、manifest.expectations.sensitive_fields",
+    output: "敏感属性字段、字段总数、敏感字段比例"
+  },
   "DQ-007-OP-001": {
     goal: "检查标注字段是否覆盖样本，以及标签值是否符合预设标签体系。",
     logic: "统计标签非空样本数和非法标签数，用标注覆盖率与标签规范率共同计算得分。",
     inputs: "manifest.labels.field、manifest.labels.classes、标签字段值",
     output: "已标注样本数、标注覆盖率、非法标签数、标签规范率"
+  },
+  "DQ-007-OP-002": {
+    goal: "检查数据集是否提供足够的标注规范说明。",
+    logic: "核对建设过程中的标注规则、处理流程，以及标签类别清单是否齐备，用文档完备度和类别配置完备度综合评分。",
+    inputs: "manifest.documentation.construction_process、manifest.labels.classes",
+    output: "标注规则说明状态、处理流程状态、标签类别配置状态"
   },
   "DQ-008-OP-001": {
     goal: "检查必填字段是否存在缺失。",
@@ -92,6 +104,12 @@ const operatorIntroductions = {
     logic: "对 Schema 中所有字段统计缺失单元格，计算全字段缺失率并反向评分。",
     inputs: "manifest.schema.fields、CSV 样本值",
     output: "缺失单元格数、检查单元格总数、全字段缺失率"
+  },
+  "DQ-008-OP-003": {
+    goal: "发现字段值长期不变化导致的结构性信息缺失。",
+    logic: "统计每个字段的非空数量和唯一值数量，所有样本均非空但唯一值不超过 1 的字段视为常值字段，按常值字段比例反向评分。",
+    inputs: "字段非空计数、字段唯一值计数、样本总数",
+    output: "常值字段数、字段总数、常值字段比例"
   },
   "DQ-009-OP-001": {
     goal: "检查数据来源说明和样本标识是否支持追溯。",
@@ -123,11 +141,29 @@ const operatorIntroductions = {
     inputs: "description/text/content/title 字段、min_text_length",
     output: "文本字段、检查文本数、异常短文本数、异常短文本率"
   },
+  "DQ-012-OP-003": {
+    goal: "识别语义或表达高度相似的近似重复文本。",
+    logic: "对文本字段进行轻量分词，逐行计算与历史样本的 Jaccard 相似度，超过 near_duplicate_threshold 的样本记为近似重复。",
+    inputs: "文本字段、near_duplicate_threshold、样本文本Token集合",
+    output: "检查文本数、近似重复数、近似重复率、相似样本对"
+  },
+  "DQ-012-OP-004": {
+    goal: "评估文本内容的信息量和模板化风险。",
+    logic: "统计文本 Token 总数和唯一 Token 数，用唯一 Token 占比衡量信息熵代理值，低多样性表示文本可能过度模板化。",
+    inputs: "文本Token总数、唯一Token数",
+    output: "文本Token总数、唯一Token数、词项多样性"
+  },
   "MA-013-OP-001": {
     goal: "评估类别覆盖程度和类别分布均衡性。",
     logic: "统计已出现标签类别数量、缺失类别和归一化分布熵，将覆盖率与分布熵合成得分。",
     inputs: "manifest.labels.classes、标签字段分布",
     output: "类别样本分布、类别覆盖率、归一化分布熵、缺失类别"
+  },
+  "MA-013-OP-002": {
+    goal: "评估文本语料表达和词汇覆盖的丰富程度。",
+    logic: "用唯一 Token 数除以 Token 总数得到词汇多样性，并与 minimum_lexical_diversity 阈值比较。",
+    inputs: "文本Token总数、唯一Token数、minimum_lexical_diversity",
+    output: "词汇多样性、目标阈值"
   },
   "MA-014-OP-001": {
     goal: "检查样本量是否达到目标场景最低规模门槛。",
@@ -135,11 +171,29 @@ const operatorIntroductions = {
     inputs: "样本总数、minimum_samples",
     output: "实际样本数、最低样本数要求"
   },
+  "MA-014-OP-002": {
+    goal: "检查文本 Token 规模是否满足训练或评测规模要求。",
+    logic: "统计所有文本字段 Token 数，与 manifest.expectations.minimum_tokens 比较；未配置阈值时仅展示当前规模并降低置信度。",
+    inputs: "文本Token总数、minimum_tokens",
+    output: "文本Token总数、最低Token数要求"
+  },
+  "MA-014-OP-003": {
+    goal: "检查类别样本是否存在明显长尾不足。",
+    logic: "计算最小类别样本数与最大类别样本数的比例，低于 minimum_class_balance_ratio 的类别记为长尾风险。",
+    inputs: "标签字段分布、minimum_class_balance_ratio",
+    output: "类别样本分布、最小/最大类别样本比、长尾类别"
+  },
   "MA-015-OP-001": {
     goal: "检查数据采集时间是否满足时效性要求。",
     logic: "读取时间字段最大值，计算距今天数，并按 max_age_days 时间窗口归一化评分。",
     inputs: "timestamp_field、max_age_days、时间字段值",
     output: "最早时间、最新时间、最大允许天数"
+  },
+  "MA-015-OP-002": {
+    goal: "检查数据时间覆盖跨度是否满足应用场景需要。",
+    logic: "根据时间字段最小值和最大值计算覆盖天数，并与 minimum_time_span_days 比较；未配置阈值时只做跨度展示。",
+    inputs: "timestamp_field、minimum_time_span_days、时间字段值",
+    output: "最早时间、最新时间、时间覆盖天数、最低覆盖天数要求"
   },
   "MA-016-OP-001": {
     goal: "用自动化代理指标评估标注准确性基础条件。",
@@ -152,6 +206,12 @@ const operatorIntroductions = {
     logic: "综合文件可读率、必填字段完整率、样本规模达标率和标签可用性得到代理得分。",
     inputs: "文件画像、必填字段、minimum_samples、标签分布",
     output: "文件可读率、必填字段完整率、样本规模达标率、标签可用性、平均文本长度"
+  },
+  "MA-017-OP-002": {
+    goal: "检查文本长度是否适配模型输入与任务形态。",
+    logic: "统计平均文本 Token 数，与 min_average_text_tokens 和 max_average_text_tokens 构成的适配区间比较。",
+    inputs: "平均文本Token数、min_average_text_tokens、max_average_text_tokens",
+    output: "平均文本Token数、适配下限、适配上限"
   }
 };
 
@@ -191,10 +251,20 @@ const operatorCalculations = {
     "风险样本占比 = 命中风险样本数 / 样本总数。",
     "得分 = (1 - 风险样本占比) × 100。"
   ],
+  "DQ-006-OP-002": [
+    "敏感字段数 = 字段名命中内置敏感属性关键词或 sensitive_fields 配置的字段数量。",
+    "敏感字段比例 = 敏感字段数 / Schema 字段总数。",
+    "得分 = (1 - 敏感字段比例) × 100。"
+  ],
   "DQ-007-OP-001": [
     "标注覆盖率 = 已标注样本数 / 样本总数。",
     "标签规范率 = 1 - 非法标签数 / 已标注样本数。",
     "得分 = (标注覆盖率 + 标签规范率) / 2 × 100。"
+  ],
+  "DQ-007-OP-002": [
+    "文档完备度 = 标注规则和处理流程均填写时为 1，否则按缺失情况扣减。",
+    "类别配置完备度 = labels.classes 非空时为 1，否则为 0。",
+    "得分 = (文档完备度 + 类别配置完备度) / 2 × 100。"
   ],
   "DQ-008-OP-001": [
     "必填单元格总数 = 样本数 × 必填字段数。",
@@ -205,6 +275,11 @@ const operatorCalculations = {
     "检查单元格总数 = 样本数 × Schema 字段数。",
     "全字段缺失率 = 缺失单元格数 / 检查单元格总数。",
     "得分 = (1 - 全字段缺失率) × 100。"
+  ],
+  "DQ-008-OP-003": [
+    "逐字段统计非空样本数和唯一值数量。",
+    "常值字段 = 非空样本数等于样本总数，且唯一值数量不超过 1 的字段。",
+    "得分 = (1 - 常值字段数 / 字段总数) × 100。"
   ],
   "DQ-009-OP-001": [
     "来源说明得分：数据来源和采集方法均填写则为 1，否则为 0。",
@@ -231,20 +306,50 @@ const operatorCalculations = {
     "异常短文本率 = 异常短文本数 / 检查文本数。",
     "得分 = (1 - 异常短文本率) × 100。"
   ],
+  "DQ-012-OP-003": [
+    "将每条文本转换为 Token 集合。",
+    "若当前样本与任一历史样本的 Jaccard 相似度 >= near_duplicate_threshold，则计为近似重复。",
+    "得分 = (1 - 近似重复数 / 检查文本数) × 100。"
+  ],
+  "DQ-012-OP-004": [
+    "词项多样性 = 唯一Token数 / 文本Token总数。",
+    "当前目标值为 35%，高于目标值按满分处理。",
+    "得分 = min(词项多样性 / 35%, 1) × 100。"
+  ],
   "MA-013-OP-001": [
     "类别覆盖率 = 已出现类别数 / 预期类别数。",
     "归一化分布熵 = -Σ(pᵢ × ln pᵢ) / ln(已出现类别数)。",
     "得分 = (类别覆盖率 + 归一化分布熵) / 2 × 100；未配置预期类别时仅使用分布熵。"
+  ],
+  "MA-013-OP-002": [
+    "词汇多样性 = 唯一Token数 / 文本Token总数。",
+    "达标率 = 词汇多样性 / minimum_lexical_diversity，上限截断为 1。",
+    "得分 = 达标率 × 100。"
   ],
   "MA-014-OP-001": [
     "样本规模达标率 = 实际样本数 / minimum_samples，上限截断为 1。",
     "得分 = 样本规模达标率 × 100。",
     "未配置 minimum_samples 时默认认为规模门槛达标。"
   ],
+  "MA-014-OP-002": [
+    "Token 规模达标率 = 文本Token总数 / minimum_tokens，上限截断为 1。",
+    "得分 = Token 规模达标率 × 100。",
+    "未配置 minimum_tokens 时不强行扣分，只降低算子置信度并展示当前 Token 规模。"
+  ],
+  "MA-014-OP-003": [
+    "最小/最大类别样本比 = 最少样本类别数 / 最多样本类别数。",
+    "长尾达标率 = 最小/最大类别样本比 / minimum_class_balance_ratio，上限截断为 1。",
+    "得分 = 长尾达标率 × 100。"
+  ],
   "MA-015-OP-001": [
     "最新样本距今天数 = 当前日期 - 时间字段最大值。",
     "时效达标率 = 1 - 最新样本距今天数 / max_age_days，低于 0 时截断为 0。",
     "得分 = 时效达标率 × 100。缺少时间配置时给 60 分预警分。"
+  ],
+  "MA-015-OP-002": [
+    "时间覆盖天数 = 时间字段最大值 - 时间字段最小值。",
+    "跨度达标率 = 时间覆盖天数 / minimum_time_span_days，上限截断为 1。",
+    "得分 = 跨度达标率 × 100；未配置最低跨度要求时只展示跨度并降低置信度。"
   ],
   "MA-016-OP-001": [
     "关键字段完整率 = 1 - 关键标注字段缺失单元格数 / 关键标注字段单元格总数。",
@@ -256,6 +361,11 @@ const operatorCalculations = {
     "必填字段完整率 = 1 - 必填缺失单元格数 / 必填单元格总数。",
     "样本规模达标率 = 实际样本数 / minimum_samples，上限截断为 1；标签可用性有标签分布为 1，否则为 0。",
     "得分 = (文件可读率 + 必填字段完整率 + 样本规模达标率 + 标签可用性) / 4 × 100。"
+  ],
+  "MA-017-OP-002": [
+    "读取画像中的平均文本Token数。",
+    "若平均值低于 min_average_text_tokens，得分 = 平均值 / 下限 × 100。",
+    "若平均值高于 max_average_text_tokens，得分 = 上限 / 平均值 × 100；落在区间内为 100 分。"
   ]
 };
 

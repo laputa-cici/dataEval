@@ -56,3 +56,36 @@ class SafetyComplianceOperator(QualityOperator):
             confidence=0.75,
             recommendations=["清理敏感、违法违规或隐私泄露内容，并补充人工复核。"] if issues else [],
         )
+
+
+class SensitiveAttributeExposureOperator(QualityOperator):
+    operator_id = "DQ-006-OP-002"
+    operator_name = "敏感属性字段暴露检查算子"
+    metric_id = "DQ-006"
+    metric_name = "安全规范性"
+    dimension = "data_quality"
+
+    def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
+        configured = set(manifest.expectations.get("sensitive_fields", []))
+        default_keywords = ["phone", "mobile", "id_card", "identity", "身份证", "手机号", "电话", "性别", "民族", "住址"]
+        exposed_fields = []
+        for field in profile.get("expected_fields", []):
+            lowered = field.lower()
+            if field in configured or any(keyword in lowered or keyword in field for keyword in default_keywords):
+                fill_rate = profile.get("non_empty_by_field", {}).get(field, 0) / profile.get("sample_count", 1)
+                exposed_fields.append({"字段": field, "填充率": fill_rate})
+        exposure_rate = len(exposed_fields) / len(profile.get("expected_fields", [])) if profile.get("expected_fields") else 0
+        score = rate_to_score(exposure_rate, inverse=True)
+        return build_result(
+            operator_id=self.operator_id,
+            operator_name=self.operator_name,
+            metric_id=self.metric_id,
+            status="已完成",
+            raw_values={"敏感属性字段": exposed_fields, "敏感字段比例": exposure_rate},
+            score=score,
+            risk_level=risk_level(score),
+            evidence=[f"识别到 {len(exposed_fields)} 个潜在敏感属性字段。"],
+            sample_issues=exposed_fields[:20],
+            confidence=0.7,
+            recommendations=["对敏感属性字段做脱敏、最小化采集或权限隔离。"] if exposed_fields else [],
+        )

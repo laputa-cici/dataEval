@@ -9,7 +9,7 @@ class EvaluatorTest(unittest.TestCase):
         manifest, base_dir = load_manifest("examples/sample_traffic_dataset/manifest.json")
         report = evaluate_manifest(manifest, base_dir)
 
-        self.assertEqual(report.summary["已运行算子数"], 20)
+        self.assertEqual(report.summary["已运行算子数"], 30)
         self.assertEqual(report.summary["样本数"], 12)
         self.assertEqual(report.summary["指标总数"], 17)
         self.assertEqual(report.summary["已覆盖指标数"], 17)
