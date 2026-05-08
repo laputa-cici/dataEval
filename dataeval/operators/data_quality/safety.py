@@ -6,10 +6,10 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
+from dataeval.operators.config import get_manifest_expectation
 from dataeval.operators.helpers import build_result
 
 
-DEFAULT_RISK_TERMS = ["违法", "歧视", "色情", "赌博", "毒品", "恐怖", "暴力", "仇恨"]
 PII_PATTERNS = [
     ("疑似手机号", re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")),
     ("疑似身份证号", re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)")),
@@ -24,7 +24,14 @@ class SafetyComplianceOperator(QualityOperator):
     dimension = "data_quality"
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
-        terms = manifest.expectations.get("risk_terms", DEFAULT_RISK_TERMS)
+        terms = get_manifest_expectation(
+            manifest,
+            "risk_terms",
+            "data_quality",
+            "safety",
+            "risk_terms",
+            default=[],
+        )
         issues = []
         rows = profile.get("rows_for_analysis", [])
         for row_index, row in enumerate(rows, start=1):
@@ -67,7 +74,14 @@ class SensitiveAttributeExposureOperator(QualityOperator):
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
         configured = set(manifest.expectations.get("sensitive_fields", []))
-        default_keywords = ["phone", "mobile", "id_card", "identity", "身份证", "手机号", "电话", "性别", "民族", "住址"]
+        default_keywords = get_manifest_expectation(
+            manifest,
+            "sensitive_field_keywords",
+            "data_quality",
+            "safety",
+            "sensitive_field_keywords",
+            default=[],
+        )
         exposed_fields = []
         for field in profile.get("expected_fields", []):
             lowered = field.lower()

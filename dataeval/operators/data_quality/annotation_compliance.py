@@ -5,6 +5,7 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
+from dataeval.operators.config import get_manifest_expectation
 from dataeval.operators.helpers import build_result
 
 
@@ -23,6 +24,14 @@ class AnnotationComplianceOperator(QualityOperator):
         labeled_count = sum(label_counts.values())
         coverage = labeled_count / sample_count if sample_count else 0
         valid_rate = 1.0 - (len(invalid_labels) / labeled_count if labeled_count else 0)
+        minimum_coverage = get_manifest_expectation(
+            manifest,
+            "minimum_label_coverage",
+            "data_quality",
+            "annotation_compliance",
+            "minimum_label_coverage",
+            default=0.98,
+        )
         score = rate_to_score((coverage + valid_rate) / 2 if label_field else 0)
         return build_result(
             operator_id=self.operator_id,
@@ -43,7 +52,7 @@ class AnnotationComplianceOperator(QualityOperator):
             sample_issues=invalid_labels[:20],
             confidence=0.85 if label_field else 0.45,
             recommendations=["补齐缺失标签，并让标签值与 manifest.labels.classes 保持一致。"]
-            if coverage < 0.98 or invalid_labels
+            if coverage < minimum_coverage or invalid_labels
             else [],
         )
 

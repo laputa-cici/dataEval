@@ -5,6 +5,7 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
+from dataeval.operators.config import get_manifest_expectation
 from dataeval.operators.helpers import build_result
 
 
@@ -74,8 +75,22 @@ class TextLengthSuitabilityOperator(QualityOperator):
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
         average_tokens = profile.get("average_text_token_count", 0)
-        min_tokens = manifest.expectations.get("min_average_text_tokens", 2)
-        max_tokens = manifest.expectations.get("max_average_text_tokens", 256)
+        min_tokens = get_manifest_expectation(
+            manifest,
+            "min_average_text_tokens",
+            "model_application",
+            "model_adaptation",
+            "min_average_text_tokens",
+            default=2,
+        )
+        max_tokens = get_manifest_expectation(
+            manifest,
+            "max_average_text_tokens",
+            "model_application",
+            "model_adaptation",
+            "max_average_text_tokens",
+            default=256,
+        )
         if average_tokens <= 0:
             score = 50.0
             issues = [{"问题": "未检测到可用于长度评估的文本Token"}]

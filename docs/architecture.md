@@ -23,6 +23,8 @@ dataEval 的核心结构必须与评测规范保持一致：
 dataeval/
   spec/
     quality_spec.py                 # 3 大类和 17 项指标元数据
+    operator_defaults.json          # 算子默认阈值、关键词和字段识别规则
+    operator_config.py              # 默认配置读取入口
   core/
     manifest.py                     # 数据集清单读取
     profiler.py                     # 数据画像
@@ -82,6 +84,11 @@ examples/sample_traffic_dataset/manifest.json
 - 问题样本；
 - 置信度；
 - 改进建议。
+
+当前算子默认规则采用“双层配置”：
+
+- 仓库级共享默认值位于 `dataeval/spec/operator_defaults.json`；
+- 数据集级差异通过 `manifest.expectations` 覆盖共享默认值。
 
 ### 评分引擎
 

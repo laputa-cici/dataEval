@@ -6,24 +6,28 @@ from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
 from dataeval.operators.helpers import build_result
+from dataeval.spec.operator_config import get_operator_config
 
 
 class ChecklistOperator(QualityOperator):
     dimension = "documentation"
     section: str
-    required_items: dict[str, str]
+
+    def get_required_items(self) -> dict[str, str]:
+        return get_operator_config("documentation", "required_items", self.section, default={})
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
         section_data = manifest.documentation.get(self.section, {})
+        required_items = self.get_required_items()
         missing = []
         present = []
-        for key, label in self.required_items.items():
+        for key, label in required_items.items():
             if section_data.get(key):
                 present.append(label)
             else:
                 missing.append(label)
 
-        total = len(self.required_items)
+        total = len(required_items)
         score = rate_to_score(len(present) / total if total else 0)
         return build_result(
             operator_id=self.operator_id,
@@ -46,14 +50,6 @@ class BasicInformationCompletenessOperator(ChecklistOperator):
     metric_id = "DOC-001"
     metric_name = "基本信息完整性"
     section = "basic_info"
-    required_items = {
-        "sample_count": "数据集规模/样本数量",
-        "dataset_size": "数据体量",
-        "format": "格式规范",
-        "file_structure": "文件结构",
-        "access_channel": "访问渠道",
-        "support_contact": "技术支持方式",
-    }
 
 
 class ContentFeatureCompletenessOperator(ChecklistOperator):
@@ -62,13 +58,6 @@ class ContentFeatureCompletenessOperator(ChecklistOperator):
     metric_id = "DOC-002"
     metric_name = "内容特征完整性"
     section = "content_features"
-    required_items = {
-        "modality": "模态类型",
-        "distribution": "数据分布情况",
-        "label_statistics": "标签类别统计",
-        "examples": "样本示例",
-        "limitations": "局限性说明",
-    }
 
 
 class ConstructionProcessCompletenessOperator(ChecklistOperator):
@@ -77,13 +66,6 @@ class ConstructionProcessCompletenessOperator(ChecklistOperator):
     metric_id = "DOC-003"
     metric_name = "建设过程完整性"
     section = "construction_process"
-    required_items = {
-        "source": "数据来源",
-        "collection_method": "采集方法",
-        "processing_flow": "加工处理流程",
-        "annotation_rules": "标注规范",
-        "version_control": "版本控制",
-    }
 
 
 class ApplicationInstructionCompletenessOperator(ChecklistOperator):
@@ -92,10 +74,3 @@ class ApplicationInstructionCompletenessOperator(ChecklistOperator):
     metric_id = "DOC-004"
     metric_name = "应用说明完整性"
     section = "application_instruction"
-    required_items = {
-        "license": "使用许可",
-        "target_scenario": "目标应用场景",
-        "evaluation_method": "评估方法",
-        "benchmark_result": "基准测试结果",
-        "application_case": "典型应用案例",
-    }

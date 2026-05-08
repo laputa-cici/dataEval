@@ -994,8 +994,14 @@ function renderOperatorTree() {
   }
 
   root.innerHTML = `
-    <div class="operator-dimension-board">
-      ${dimensions.map(renderOperatorDimensionSection).join("")}
+    <div class="operator-workbench">
+      <aside class="operator-dimension-nav">
+        <span>评估维度</span>
+        ${dimensions.map(renderOperatorDimensionNavItem).join("")}
+      </aside>
+      <div class="operator-dimension-board">
+        ${dimensions.map(renderOperatorDimensionSection).join("")}
+      </div>
     </div>
   `;
 }
@@ -1006,20 +1012,27 @@ function renderOperatorStats() {
   const coverageRate = stats.totalIndicatorCount
     ? `${Math.round((stats.coveredIndicatorCount / stats.totalIndicatorCount) * 100)}%`
     : "0%";
+  document.querySelector("#operator-last-updated").textContent = state.platform.report
+    ? `最近更新：${formatDate(state.platform.report.generated_at)}`
+    : "最近更新：暂无";
   const statItems = [
-    ["评估维度", `${stats.dimensionCount} 个`],
-    ["评估指标", `${stats.totalIndicatorCount} 项`],
-    ["已接入算子", `${stats.implementedOperatorCount} 个`],
-    ["指标覆盖率", coverageRate],
-    ["待建设指标", `${pendingIndicatorCount} 项`]
+    ["评估维度", `${stats.dimensionCount} 个`, "覆盖说明文档、数据质量、模型应用三类维度", "D"],
+    ["评估指标", `${stats.totalIndicatorCount} 项`, "对齐质量评测规范 17 项指标", "M"],
+    ["已接入算子", `${stats.implementedOperatorCount} 个`, "当前代码库已注册并可运行的检测算子", "O"],
+    ["指标覆盖率", coverageRate, "全部规范指标均已接入至少一个算子", "C"],
+    ["待建设指标", `${pendingIndicatorCount} 项`, "后续重点转向高阶算子和阈值配置", "P"]
   ];
 
   document.querySelector("#operator-stats").innerHTML = statItems
     .map(
-      ([label, value]) => `
-        <article class="stat-card compact-stat">
-          <span>${label}</span>
-          <strong>${value}</strong>
+      ([label, value, desc, icon]) => `
+        <article class="operator-stat-card">
+          <span class="operator-stat-icon">${icon}</span>
+          <div>
+            <span>${label}</span>
+            <strong>${value}</strong>
+            <p>${desc}</p>
+          </div>
         </article>
       `
     )
@@ -1040,13 +1053,22 @@ function buildOperatorTableGroups(query) {
     .filter((dimension) => dimension.indicators.length > 0);
 }
 
+function renderOperatorDimensionNavItem(dimension) {
+  return `
+    <a href="#operator-dimension-${dimension.id}">
+      <span>${dimension.name}</span>
+      <strong>${dimension.indicators.length}</strong>
+    </a>
+  `;
+}
+
 function renderOperatorDimensionSection(dimension) {
   const coverage = dimension.indicator_count
     ? Math.round((dimension.covered_indicator_count / dimension.indicator_count) * 100)
     : 0;
 
   return `
-    <section class="operator-dimension-section" data-dimension="${dimension.id}">
+    <section class="operator-dimension-section" id="operator-dimension-${dimension.id}" data-dimension="${dimension.id}">
       <div class="operator-dimension-header">
         <div>
           <div class="dimension-title-row">
@@ -1066,16 +1088,7 @@ function renderOperatorDimensionSection(dimension) {
           <button class="dimension-add-action" type="button" disabled>新增算子</button>
         </div>
       </div>
-      <table class="operator-management-table">
-        <thead>
-          <tr>
-            <th>指标</th>
-            <th>算子</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody>${renderOperatorIndicatorRows(dimension)}</tbody>
-      </table>
+      <div class="operator-indicator-stack">${renderOperatorIndicatorRows(dimension)}</div>
     </section>
   `;
 }
@@ -1083,30 +1096,20 @@ function renderOperatorDimensionSection(dimension) {
 function renderOperatorIndicatorRows(dimension) {
   return dimension.indicators
     .map((indicator) => {
-      let indicatorCellRendered = false;
       const rows = operatorRowsForIndicator(indicator);
 
-      return rows
-        .map((row, index) => {
-          const indicatorCell = indicatorCellRendered
-            ? ""
-            : `
-              <td class="merged-cell indicator-cell" rowspan="${rows.length}">
-                <strong><span class="indicator-number">${indicator.code}.</span>${indicator.name}</strong>
-                <p>${indicator.definition}</p>
-              </td>
-            `;
-          indicatorCellRendered = true;
-
-          return `
-            <tr class="${index === 0 ? "indicator-start-row" : "operator-sub-row"}">
-              ${indicatorCell}
-              ${renderOperatorCell(row)}
-              <td class="operator-action-cell">${renderOperatorActions(row)}</td>
-            </tr>
-          `;
-        })
-        .join("");
+      return `
+        <article class="operator-indicator-card">
+          <div class="operator-indicator-summary">
+            <div>
+              <strong><span class="indicator-number">${indicator.code}.</span>${indicator.name}</strong>
+              <p>${indicator.definition}</p>
+            </div>
+            <span class="indicator-coverage-tag">已接入 ${indicator.operators.length} 个算子</span>
+          </div>
+          <div class="operator-card-list">${rows.map(renderOperatorCard).join("")}</div>
+        </article>
+      `;
     })
     .join("");
 }
@@ -1128,9 +1131,9 @@ function operatorRowsForIndicator(indicator) {
       ];
 }
 
-function renderOperatorCell(row) {
+function renderOperatorCard(row) {
   return `
-    <td class="operator-cell ${row.type === "empty" ? "empty-operator-cell" : ""}">
+    <div class="operator-card-row ${row.type === "empty" ? "empty-operator-cell" : ""}">
       ${
         row.type === "operator"
           ? `
@@ -1144,7 +1147,8 @@ function renderOperatorCell(row) {
           `
           : `<div><strong>${row.name}</strong><p>${row.meta}</p></div>`
       }
-    </td>
+      <div class="operator-action-cell">${renderOperatorActions(row)}</div>
+    </div>
   `;
 }
 
@@ -1160,14 +1164,14 @@ function renderOperatorActions(row) {
     return `
       <button class="icon-action" type="button" title="暂无算子" disabled>查看</button>
       <button class="icon-action" type="button" title="编辑算子" disabled>编辑</button>
-      <button class="icon-action danger" type="button" title="删除算子" disabled>删除</button>
+      <button class="icon-action" type="button" title="更多操作" disabled>更多</button>
     `;
   }
 
   return `
     <button class="icon-action" type="button" title="查看算子" data-operator-id="${row.operatorId}">查看</button>
     <button class="icon-action" type="button" title="编辑算子" disabled>编辑</button>
-    <button class="icon-action danger" type="button" title="删除算子" disabled>删除</button>
+    <button class="icon-action" type="button" title="更多操作" disabled>更多</button>
   `;
 }
 

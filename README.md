@@ -67,6 +67,7 @@ http://localhost:8000/frontend/
 - SQLite 保存数据集、评估任务、历史报告和算子注册信息；
 - FastAPI 提供平台数据、数据集、报告、任务和算子接口；
 - 横屏工作台布局，优先读取后台 API 数据，本地报告作为兜底。
+- 算子默认阈值、关键词和字段识别规则集中配置在 `dataeval/spec/operator_defaults.json`，同时支持 `manifest.expectations` 按数据集覆盖。
 
 ## 关键文档
 

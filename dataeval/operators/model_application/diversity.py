@@ -6,6 +6,7 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
+from dataeval.operators.config import get_manifest_expectation
 from dataeval.operators.helpers import build_result
 
 
@@ -50,7 +51,14 @@ class LexicalDiversityOperator(QualityOperator):
         token_count = profile.get("text_token_count", 0)
         unique_count = profile.get("unique_text_token_count", 0)
         diversity = unique_count / token_count if token_count else 0
-        target = manifest.expectations.get("minimum_lexical_diversity", 0.35)
+        target = get_manifest_expectation(
+            manifest,
+            "minimum_lexical_diversity",
+            "model_application",
+            "diversity",
+            "minimum_lexical_diversity",
+            default=0.35,
+        )
         score = rate_to_score(min(diversity / target, 1.0) if token_count and target else 0)
         issues = [] if diversity >= target or not token_count else [{"要求词汇多样性": target, "实际词汇多样性": diversity}]
         return build_result(

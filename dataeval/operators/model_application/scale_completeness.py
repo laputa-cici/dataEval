@@ -5,6 +5,7 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
+from dataeval.operators.config import get_manifest_expectation
 from dataeval.operators.helpers import build_result
 
 
@@ -87,7 +88,14 @@ class LongTailDistributionOperator(QualityOperator):
             max_count = max(counts.values())
             min_count = min(counts.values())
             balance_ratio = min_count / max_count if max_count else 0.0
-            threshold = manifest.expectations.get("minimum_class_balance_ratio", 0.2)
+            threshold = get_manifest_expectation(
+                manifest,
+                "minimum_class_balance_ratio",
+                "model_application",
+                "scale_completeness",
+                "minimum_class_balance_ratio",
+                default=0.2,
+            )
             score = rate_to_score(min(balance_ratio / threshold, 1.0) if threshold else balance_ratio)
             issues = [
                 {"类别": label, "样本数": count, "问题": "低于头部类别样本数的长尾阈值"}

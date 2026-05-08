@@ -5,13 +5,9 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
+from dataeval.operators.config import get_domain_keywords
 from dataeval.operators.helpers import build_result
-
-
-DEFAULT_DOMAIN_KEYWORDS = {
-    "交通": ["交通", "高速", "路段", "车道", "收费站", "拥堵", "事故", "施工", "天气", "设备"],
-    "浙江交通": ["浙江", "高速", "路段", "车道", "收费站", "拥堵", "事故", "施工", "天气", "设备"],
-}
+from dataeval.spec.operator_config import get_operator_config
 
 
 class TypeConsistencyOperator(QualityOperator):
@@ -22,7 +18,7 @@ class TypeConsistencyOperator(QualityOperator):
     dimension = "data_quality"
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
-        keywords = manifest.expectations.get("domain_keywords") or _keywords_for_domain(manifest.domain)
+        keywords = get_domain_keywords(manifest)
         rows = profile.get("rows_for_analysis", [])
         matched_rows = []
         issues = []
@@ -34,7 +30,13 @@ class TypeConsistencyOperator(QualityOperator):
                 issues.append({"row": row_index, "问题": "样本内容未命中领域关键词"})
 
         row_match_rate = len(matched_rows) / len(rows) if rows else 0
-        type_has_domain = 1.0 if any(token in manifest.dataset_type for token in ["行业", "交通", "结构化", "专识"]) else 0.8
+        dataset_type_keywords = get_operator_config(
+            "data_quality",
+            "type_consistency",
+            "dataset_type_keywords",
+            default=[],
+        )
+        type_has_domain = 1.0 if any(token in manifest.dataset_type for token in dataset_type_keywords) else 0.8
         score = rate_to_score((row_match_rate + type_has_domain) / 2)
         return build_result(
             operator_id=self.operator_id,
@@ -54,12 +56,3 @@ class TypeConsistencyOperator(QualityOperator):
             confidence=0.65 if keywords else 0.45,
             recommendations=["补充 domain_keywords 配置，或核查与领域不一致的样本。"] if issues else [],
         )
-
-
-def _keywords_for_domain(domain: str) -> list[str]:
-    if domain in DEFAULT_DOMAIN_KEYWORDS:
-        return DEFAULT_DOMAIN_KEYWORDS[domain]
-    for name, keywords in DEFAULT_DOMAIN_KEYWORDS.items():
-        if name in domain or domain in name:
-            return keywords
-    return [part for part in domain.replace("/", " ").replace("-", " ").split() if part]

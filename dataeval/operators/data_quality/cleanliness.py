@@ -6,6 +6,7 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
+from dataeval.operators.config import get_manifest_expectation, get_text_fields
 from dataeval.operators.helpers import build_result
 
 
@@ -18,6 +19,14 @@ class CleanlinessOperator(QualityOperator):
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
         duplicate_rate = profile["duplicate_rate"]
+        recommendation_threshold = get_manifest_expectation(
+            manifest,
+            "duplicate_recommendation_threshold",
+            "data_quality",
+            "cleanliness",
+            "duplicate_recommendation_threshold",
+            default=0.02,
+        )
         score = rate_to_score(duplicate_rate, inverse=True)
         return build_result(
             operator_id=self.operator_id,
@@ -30,7 +39,7 @@ class CleanlinessOperator(QualityOperator):
             evidence=[f"完全重复样本率为 {duplicate_rate:.2%}。"],
             sample_issues=[],
             confidence=0.9,
-            recommendations=["对重复样本进行去重处理。"] if duplicate_rate > 0.02 else [],
+            recommendations=["对重复样本进行去重处理。"] if duplicate_rate > recommendation_threshold else [],
         )
 
 
@@ -42,8 +51,15 @@ class TextNoiseOperator(QualityOperator):
     dimension = "data_quality"
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
-        text_fields = manifest.expectations.get("text_fields") or _infer_text_fields(profile.get("expected_fields", []))
-        min_length = manifest.expectations.get("min_text_length", 2)
+        text_fields = get_text_fields(manifest, profile)
+        min_length = get_manifest_expectation(
+            manifest,
+            "min_text_length",
+            "data_quality",
+            "cleanliness",
+            "min_text_length",
+            default=2,
+        )
         rows = profile.get("rows_for_analysis", [])
         checked = 0
         issues = []
@@ -80,8 +96,15 @@ class NearDuplicateTextOperator(QualityOperator):
     dimension = "data_quality"
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
-        text_fields = manifest.expectations.get("text_fields") or _infer_text_fields(profile.get("expected_fields", []))
-        threshold = manifest.expectations.get("near_duplicate_threshold", 0.85)
+        text_fields = get_text_fields(manifest, profile)
+        threshold = get_manifest_expectation(
+            manifest,
+            "near_duplicate_threshold",
+            "data_quality",
+            "cleanliness",
+            "near_duplicate_threshold",
+            default=0.85,
+        )
         rows = profile.get("rows_for_analysis", [])
         signatures = []
         issues = []
@@ -123,8 +146,24 @@ class TextInformationEntropyOperator(QualityOperator):
         token_count = profile.get("text_token_count", 0)
         unique_count = profile.get("unique_text_token_count", 0)
         diversity = unique_count / token_count if token_count else 0
-        score = rate_to_score(min(diversity / 0.35, 1.0) if token_count else 0)
-        issue = [] if diversity >= 0.1 or not token_count else [{"问题": "词项多样性偏低", "词项多样性": diversity}]
+        target = get_manifest_expectation(
+            manifest,
+            "information_entropy_target",
+            "data_quality",
+            "cleanliness",
+            "information_entropy_target",
+            default=0.35,
+        )
+        issue_threshold = get_manifest_expectation(
+            manifest,
+            "information_entropy_issue_threshold",
+            "data_quality",
+            "cleanliness",
+            "information_entropy_issue_threshold",
+            default=0.1,
+        )
+        score = rate_to_score(min(diversity / target, 1.0) if token_count and target else 0)
+        issue = [] if diversity >= issue_threshold or not token_count else [{"问题": "词项多样性偏低", "词项多样性": diversity}]
         return build_result(
             operator_id=self.operator_id,
             operator_name=self.operator_name,
@@ -138,17 +177,6 @@ class TextInformationEntropyOperator(QualityOperator):
             confidence=0.62 if token_count else 0.35,
             recommendations=["补充更丰富的文本内容，降低模板化或低信息量样本比例。"] if issue else [],
         )
-
-
-def _infer_text_fields(fields: list[str]) -> list[str]:
-    candidates = []
-    for field in fields:
-        lowered = field.lower()
-        if any(token in lowered for token in ["description", "text", "content", "title"]) or any(
-            token in field for token in ["描述", "内容", "文本", "标题"]
-        ):
-            candidates.append(field)
-    return candidates
 
 
 def _tokenize(value: str) -> list[str]:

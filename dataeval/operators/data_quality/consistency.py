@@ -5,16 +5,8 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, OperatorResult
 from dataeval.core.scoring import rate_to_score, risk_level
 from dataeval.operators.base import QualityOperator
+from dataeval.operators.config import get_manifest_expectation, get_text_fields
 from dataeval.operators.helpers import build_result
-
-
-DEFAULT_LABEL_KEYWORDS = {
-    "拥堵": ["拥堵", "排队", "缓行", "拥挤"],
-    "事故": ["事故", "追尾", "碰撞", "占用", "风险"],
-    "施工": ["施工", "养护", "封闭", "限速"],
-    "天气": ["天气", "能见度", "预警", "结冰", "雾", "雨", "雪"],
-    "设备故障": ["设备", "故障", "信号", "传感器", "中断", "异常"],
-}
 
 
 class ContentConsistencyOperator(QualityOperator):
@@ -26,8 +18,15 @@ class ContentConsistencyOperator(QualityOperator):
 
     def evaluate(self, manifest: DatasetManifest, profile: dict[str, Any]) -> OperatorResult:
         label_field = manifest.labels.get("field")
-        text_fields = manifest.expectations.get("text_fields") or _infer_text_fields(profile.get("expected_fields", []), label_field)
-        keywords = manifest.expectations.get("label_keywords", DEFAULT_LABEL_KEYWORDS)
+        text_fields = get_text_fields(manifest, profile, label_field=label_field)
+        keywords = get_manifest_expectation(
+            manifest,
+            "label_keywords",
+            "data_quality",
+            "consistency",
+            "label_keywords",
+            default={},
+        )
         checked = 0
         matched = 0
         issues = []
@@ -59,16 +58,3 @@ class ContentConsistencyOperator(QualityOperator):
             confidence=0.65,
             recommendations=["补充 label_keywords 配置，或修正标签与描述不一致样本。"] if issues else [],
         )
-
-
-def _infer_text_fields(fields: list[str], label_field: str | None) -> list[str]:
-    candidates = []
-    for field in fields:
-        lowered = field.lower()
-        if field == label_field:
-            continue
-        if any(token in lowered for token in ["description", "text", "content", "title"]) or any(
-            token in field for token in ["描述", "内容", "文本", "标题"]
-        ):
-            candidates.append(field)
-    return candidates
