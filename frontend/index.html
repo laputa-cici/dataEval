@@ -42,6 +42,7 @@
         </header>
 
         <section class="page active" id="page-overview">
+          <section class="dashboard-hero" id="overview-hero"></section>
           <div class="stats-grid" id="overview-stats"></div>
           <div class="content-grid overview-grid">
             <section class="panel">
@@ -122,30 +123,45 @@
                   <span>选择数据集</span>
                   <select id="evaluation-dataset"></select>
                 </label>
+                <label class="field">
+                  <span>Manifest 路径</span>
+                  <input id="evaluation-manifest-path" type="text" placeholder="例如：examples/sample_traffic_dataset/manifest.json" />
+                </label>
               </div>
               <div class="operator-picker" id="evaluation-operator-picker"></div>
               <div class="action-row">
-                <button class="primary-action" type="button" disabled>开始自动化评估</button>
-                <p class="inline-note">当前后台已提供评估执行接口，网页端发起评估的交互入口后续接入。</p>
+                <button class="primary-action" id="evaluation-submit" type="button">开始自动化评估</button>
+                <button class="ghost-action" id="evaluation-refresh-tasks" type="button">刷新状态</button>
+              </div>
+              <p class="inline-note" id="evaluation-feedback">将调用后台 API 执行评估，完成后自动刷新任务和结果。</p>
+              <div class="evaluation-hint-list">
+                <div class="evaluation-hint-card">
+                  <span>执行方式</span>
+                  <strong>同步评估</strong>
+                  <p>当前版本会等待后台完成评估后再自动刷新结果。</p>
+                </div>
+                <div class="evaluation-hint-card">
+                  <span>数据接入</span>
+                  <strong>Manifest 驱动</strong>
+                  <p>可直接使用已登记数据集，也可手动输入新的 manifest 路径发起评估。</p>
+                </div>
               </div>
             </section>
             <section class="panel">
               <div class="panel-head">
                 <div>
                   <p class="eyebrow">执行状态</p>
-                  <h2>当前可见任务信息</h2>
+                  <h2>任务与反馈</h2>
                 </div>
               </div>
               <div class="summary-list" id="evaluation-status"></div>
-              <div class="empty-block compact">
-                <strong>暂无更多任务记录</strong>
-                <p>当前后台已保存评估任务记录，任务队列和运行日志视图后续接入。</p>
-              </div>
+              <div class="task-list" id="evaluation-task-list"></div>
             </section>
           </div>
         </section>
 
         <section class="page" id="page-results">
+          <section class="results-hero" id="results-hero"></section>
           <div class="stats-grid" id="result-stats"></div>
           <div class="toolbar">
             <input class="search-input" id="result-search" type="search" placeholder="查询数据集名称或领域" />

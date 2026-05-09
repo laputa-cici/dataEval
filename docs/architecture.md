@@ -132,19 +132,27 @@ reports/latest-report.json
 runtime/dataeval.db
 ```
 
-该文件属于本地运行产物，不提交到 GitHub。换电脑后执行 `python3 scripts/init_demo_db.py` 即可重建示例数据库。
+该文件属于本地运行产物，不提交到 GitHub。换电脑后执行 `python3 scripts/init_demo_db.py` 即可重建本地数据库；若 FT-AED 真实数据切片存在，脚本会一并写入真实数据集和评估结果。
 
 ### 网页端平台
 
-当前为静态 HTML/CSS/JavaScript，采用横屏系统布局。网页端优先读取 `http://127.0.0.1:8010/api/platform`，后台未启动时回退读取 `reports/latest-report.json`，包含：
+当前为静态 HTML/CSS/JavaScript，采用横屏系统布局。网页端优先读取 `http://127.0.0.1:8010/api/platform`，后台未启动时会先回退读取 `reports/ft-aed-real-report.json`，再后备读取 `reports/latest-report.json`，包含：
 
 - 左侧模块导航；
 - 数据集管理；
 - 自动化评估任务状态；
+- 网页端直接发起评估、等待完成并自动刷新任务与结果；
 - 评估结果展示；
 - 按“3 大类 -> 17 项指标 -> 检测算子”展开的指标明细；
 - 算子管理与覆盖情况；
 - 问题诊断和改进建议。
+
+## 真实数据集接入实践
+
+当前已经接入第一份真实交通开源数据集 FT-AED，并通过下载脚本、单日切片和 manifest 生成方式纳入仓库工作流。详见：
+
+- `scripts/prepare_ft_aed_dataset.py`
+- `docs/real_dataset_ft_aed.md`
 
 ## 后续技术演进
 

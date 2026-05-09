@@ -42,7 +42,7 @@ python3 scripts/init_demo_db.py
 uvicorn dataeval.api.app:app --host 127.0.0.1 --port 8010
 ```
 
-预览网页端平台。网页端会优先读取 `http://127.0.0.1:8010/api/platform`，后台未启动时回退读取 `reports/latest-report.json`：
+预览网页端平台。网页端会优先读取 `http://127.0.0.1:8010/api/platform`，后台未启动时会先回退读取 `reports/ft-aed-real-report.json`，再后备读取 `reports/latest-report.json`：
 
 ```bash
 python3 -m http.server 8000
@@ -67,12 +67,16 @@ http://localhost:8000/frontend/
 - SQLite 保存数据集、评估任务、历史报告和算子注册信息；
 - FastAPI 提供平台数据、数据集、报告、任务和算子接口；
 - 横屏工作台布局，优先读取后台 API 数据，本地报告作为兜底。
+- 前端本地回退优先展示真实数据集 FT-AED 的评估报告，后备再读取 `reports/latest-report.json`。
 - 算子默认阈值、关键词和字段识别规则集中配置在 `dataeval/spec/operator_defaults.json`，同时支持 `manifest.expectations` 按数据集覆盖。
+- 网页端已支持直接填写 manifest 路径并发起自动化评估，完成后自动刷新任务和结果展示。
 
 ## 关键文档
 
 - `数据集质量评估工作调研.md`：项目调研资料。
 - `docs/roadmap.md`：项目路线图。
+- `docs/current_status.md`：迁移/交接用的项目当前状态说明。
 - `docs/architecture.md`：系统架构。
 - `docs/metrics.md`：指标与算子映射。
+- `docs/real_dataset_ft_aed.md`：真实开源交通数据集 FT-AED 的接入与评估说明。
 - `AGENTS.md`：Codex 协作约定。

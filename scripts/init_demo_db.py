@@ -10,12 +10,22 @@ from dataeval.storage.database import connect, initialize
 
 
 def main() -> None:
+    manifest_paths = [
+        Path("examples/sample_traffic_dataset/manifest.json"),
+        Path("runtime/datasets/ft_aed/processed/ft-aed-nashville-2023-10-16.manifest.json"),
+    ]
     conn = connect()
     try:
         initialize(conn)
-        report = evaluate_and_store(conn, "examples/sample_traffic_dataset/manifest.json")
+        reports = []
+        for manifest_path in manifest_paths:
+            if manifest_path.exists():
+                reports.append(evaluate_and_store(conn, manifest_path))
     finally:
         conn.close()
+    if not reports:
+        raise FileNotFoundError("未找到可初始化的数据集 manifest。")
+    report = reports[-1]
     print(f"示例数据库已初始化，最近报告：{report['dataset']['名称']} / {report['summary']['总评分']} 分")
 
 

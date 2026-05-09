@@ -10,6 +10,7 @@ reports/*.tmp
 reports/local-*
 runtime/*.db
 runtime/*.db-*
+runtime/datasets/
 node_modules/
 dist/
 build/
