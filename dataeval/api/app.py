@@ -5,6 +5,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from dataeval.services.evaluation_service import evaluate_and_store, platform_payload, sync_operator_registry
@@ -14,10 +16,14 @@ from dataeval.storage.database import DEFAULT_DB_PATH, connect, initialize
 
 class EvaluationRequest(BaseModel):
     manifest_path: str
+    operator_ids: list[str] | None = None
 
 
 def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> FastAPI:
     app = FastAPI(title="dataEval 数据集质量评估平台", version="0.1.0")
+    project_root = Path(__file__).resolve().parents[2]
+    frontend_dir = project_root / "frontend"
+    reports_dir = project_root / "reports"
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -38,6 +44,10 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> FastAPI:
     @app.get("/api/health")
     def health():
         return {"status": "ok"}
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse(url="/frontend/")
 
     @app.get("/api/platform")
     def platform():
@@ -89,8 +99,13 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> FastAPI:
         if not manifest_path.exists():
             raise HTTPException(status_code=400, detail="manifest_path 不存在")
         with get_conn() as conn:
-            report = evaluate_and_store(conn, manifest_path)
+            report = evaluate_and_store(conn, manifest_path, operator_ids=request.operator_ids)
         return report
+
+    if reports_dir.exists():
+        app.mount("/reports", StaticFiles(directory=reports_dir), name="reports")
+    if frontend_dir.exists():
+        app.mount("/frontend", StaticFiles(directory=frontend_dir, html=True), name="frontend")
 
     return app
 

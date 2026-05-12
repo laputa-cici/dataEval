@@ -6,7 +6,7 @@
     "领域": "高速公路运营 / 异常事件检测"
   },
   "summary": {
-    "总评分": 78.04,
+    "总评分": 87.32,
     "风险等级": "良好",
     "高质量候选": false,
     "样本数": 47040,
@@ -195,8 +195,8 @@
       "id": "data_quality",
       "name": "数据质量指标",
       "description": "评估数据本体在格式、安全、结构、真实性、一致性和干净性方面的质量。",
-      "score": 69.55,
-      "risk_level": "预警",
+      "score": 94.57,
+      "risk_level": "优秀",
       "indicator_count": 8,
       "covered_indicator_count": 8,
       "indicators": [
@@ -241,7 +241,7 @@
               ],
               "raw_values": {
                 "类型违规单元格数": 0,
-                "检查单元格总数": 799680,
+                "检查单元格总数": 987840,
                 "类型违规率": 0.0
               },
               "sample_issues": [],
@@ -337,7 +337,7 @@
                 "标签覆盖率为 100.00%；标签枚举值规范率为 100.00%。"
               ],
               "raw_values": {
-                "标签字段": "crash_record",
+                "标签字段": "event_type",
                 "已标注样本数": 47040,
                 "样本总数": 47040,
                 "标注覆盖率": 1.0,
@@ -363,7 +363,7 @@
                   "加工处理流程"
                 ],
                 "缺失标注规范项": [],
-                "标签类别数": 2
+                "标签类别数": 3
               },
               "sample_issues": [],
               "recommendations": [],
@@ -381,7 +381,7 @@
           "definition": "数据填充完整，不包含缺失值或缺失值处于合理范围内。",
           "dimension_id": "data_quality",
           "dimension_name": "数据质量指标",
-          "score": 98.04,
+          "score": 98.41,
           "risk_level": "优秀",
           "status": "已评估",
           "operators": [
@@ -396,7 +396,7 @@
               ],
               "raw_values": {
                 "必填缺失单元格数": 0,
-                "必填单元格总数": 799680,
+                "必填单元格总数": 987840,
                 "缺失率": 0.0
               },
               "sample_issues": [],
@@ -414,7 +414,7 @@
               ],
               "raw_values": {
                 "缺失单元格数": 0,
-                "检查单元格总数": 799680,
+                "检查单元格总数": 987840,
                 "全字段缺失率": 0.0
               },
               "sample_issues": [],
@@ -424,16 +424,16 @@
             {
               "operator_id": "DQ-008-OP-003",
               "operator_name": "常值字段比例检查算子",
-              "score": 94.12,
+              "score": 95.24,
               "risk_level": "优秀",
               "status": "已完成",
               "evidence": [
-                "常值字段比例为 5.88%。"
+                "常值字段比例为 4.76%。"
               ],
               "raw_values": {
                 "常值字段数": 1,
-                "字段总数": 17,
-                "常值字段比例": 0.058823529411764705
+                "字段总数": 21,
+                "常值字段比例": 0.047619047619047616
               },
               "sample_issues": [
                 {
@@ -461,25 +461,25 @@
           "definition": "数据真实可追溯；生成数据需符合目标场景分布规律。",
           "dimension_id": "data_quality",
           "dimension_name": "数据质量指标",
-          "score": 33.33,
-          "risk_level": "严重",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已评估",
           "operators": [
             {
               "operator_id": "DQ-009-OP-001",
               "operator_name": "来源说明与样本标识可追溯检查算子",
-              "score": 33.33,
-              "risk_level": "严重",
+              "score": 100.0,
+              "risk_level": "优秀",
               "status": "已完成",
               "evidence": [
-                "来源说明完整度 100%；样本标识完整率 0.00%，唯一率 0.00%。"
+                "来源说明完整度 100%；样本标识完整率 100.00%，唯一率 100.00%。"
               ],
               "raw_values": {
                 "数据来源说明": "Vanderbilt University 发布的 FT-AED 开源数据集",
                 "采集方法说明": "基于 I-24 高速雷达检测系统采集，按 30 秒聚合",
-                "样本标识字段": null,
-                "标识完整率": 0.0,
-                "标识唯一率": 0.0
+                "样本标识字段": "event_id",
+                "标识完整率": 1.0,
+                "标识唯一率": 1.0
               },
               "sample_issues": [],
               "recommendations": [],
@@ -497,221 +497,35 @@
           "definition": "相关联数据在语义和表达上保持匹配。",
           "dimension_id": "data_quality",
           "dimension_name": "数据质量指标",
-          "score": 0.0,
-          "risk_level": "严重",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已评估",
           "operators": [
             {
               "operator_id": "DQ-010-OP-001",
               "operator_name": "标签与文本描述一致性规则检查算子",
-              "score": 0.0,
-              "risk_level": "严重",
+              "score": 100.0,
+              "risk_level": "优秀",
               "status": "已完成",
               "evidence": [
-                "标签与文本描述规则一致率为 0.00%。"
+                "标签与文本描述规则一致率为 100.00%。"
               ],
               "raw_values": {
                 "检查样本数": 1000,
-                "一致样本数": 0,
-                "一致率": 0.0,
+                "一致样本数": 1000,
+                "一致率": 1.0,
                 "文本字段": [
-                  "event_time",
                   "event_desc"
                 ]
               },
-              "sample_issues": [
-                {
-                  "row": 1,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 2,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 3,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 4,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 5,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 6,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 7,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 8,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 9,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 10,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 11,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 12,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 13,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 14,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 15,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 16,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 17,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 18,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 19,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                },
-                {
-                  "row": 20,
-                  "标签": "0",
-                  "检查字段": [
-                    "event_time",
-                    "event_desc"
-                  ],
-                  "问题": "描述文本未命中该标签的关键词"
-                }
-              ],
-              "recommendations": [
-                "补充 label_keywords 配置，或修正标签与描述不一致样本。"
-              ],
+              "sample_issues": [],
+              "recommendations": [],
               "confidence": 0.65
             }
           ],
           "operator_count": 1,
-          "issue_count": 20,
-          "recommendations": [
-            "补充 label_keywords 配置，或修正标签与描述不一致样本。"
-          ]
+          "issue_count": 0,
+          "recommendations": []
         },
         {
           "id": "DQ-011",
@@ -720,18 +534,18 @@
           "definition": "符合所属数据集类型的知识内涵要求。",
           "dimension_id": "data_quality",
           "dimension_name": "数据质量指标",
-          "score": 50.0,
-          "risk_level": "严重",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已评估",
           "operators": [
             {
               "operator_id": "DQ-011-OP-001",
               "operator_name": "领域关键词与数据集类型一致性检查算子",
-              "score": 50.0,
-              "risk_level": "严重",
+              "score": 100.0,
+              "risk_level": "优秀",
               "status": "已完成",
               "evidence": [
-                "样本领域关键词命中率为 0.00%。"
+                "样本领域关键词命中率为 100.00%。"
               ],
               "raw_values": {
                 "数据集类型": "结构化高速交通异常检测数据集",
@@ -745,103 +559,20 @@
                   "speed",
                   "volume",
                   "occupancy",
+                  "traffic",
+                  "anomaly",
                   "crash"
                 ],
-                "样本领域命中率": 0.0
+                "样本领域命中率": 1.0
               },
-              "sample_issues": [
-                {
-                  "row": 1,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 2,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 3,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 4,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 5,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 6,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 7,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 8,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 9,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 10,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 11,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 12,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 13,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 14,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 15,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 16,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 17,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 18,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 19,
-                  "问题": "样本内容未命中领域关键词"
-                },
-                {
-                  "row": 20,
-                  "问题": "样本内容未命中领域关键词"
-                }
-              ],
-              "recommendations": [
-                "补充 domain_keywords 配置，或核查与领域不一致的样本。"
-              ],
+              "sample_issues": [],
+              "recommendations": [],
               "confidence": 0.65
             }
           ],
           "operator_count": 1,
-          "issue_count": 20,
-          "recommendations": [
-            "补充 domain_keywords 配置，或核查与领域不一致的样本。"
-          ]
+          "issue_count": 0,
+          "recommendations": []
         },
         {
           "id": "DQ-012",
@@ -850,8 +581,8 @@
           "definition": "数据经过严格清洗处理，不包含脏数据。",
           "dimension_id": "data_quality",
           "dimension_name": "数据质量指标",
-          "score": 75.0,
-          "risk_level": "良好",
+          "score": 58.15,
+          "risk_level": "严重",
           "status": "已评估",
           "operators": [
             {
@@ -882,12 +613,11 @@
               ],
               "raw_values": {
                 "文本字段": [
-                  "event_time",
                   "event_desc"
                 ],
-                "检查文本数": 0,
+                "检查文本数": 1000,
                 "异常短文本数": 0,
-                "异常短文本率": 0
+                "异常短文本率": 0.0
               },
               "sample_issues": [],
               "recommendations": [],
@@ -896,47 +626,159 @@
             {
               "operator_id": "DQ-012-OP-003",
               "operator_name": "近似重复文本检查算子",
-              "score": 100.0,
-              "risk_level": "优秀",
+              "score": 32.5,
+              "risk_level": "严重",
               "status": "已完成",
               "evidence": [
-                "近似重复文本率为 0.00%。"
+                "近似重复文本率为 67.50%。"
               ],
               "raw_values": {
                 "文本字段": [
-                  "event_time",
                   "event_desc"
                 ],
-                "检查文本数": 0,
-                "近似重复数": 0,
-                "近似重复率": 0
+                "检查文本数": 1000,
+                "近似重复数": 675,
+                "近似重复率": 0.675
               },
-              "sample_issues": [],
-              "recommendations": [],
+              "sample_issues": [
+                {
+                  "row": 11,
+                  "相似行": 9,
+                  "Jaccard相似度": 0.86
+                },
+                {
+                  "row": 16,
+                  "相似行": 15,
+                  "Jaccard相似度": 0.8571
+                },
+                {
+                  "row": 17,
+                  "相似行": 14,
+                  "Jaccard相似度": 0.8627
+                },
+                {
+                  "row": 18,
+                  "相似行": 17,
+                  "Jaccard相似度": 0.8654
+                },
+                {
+                  "row": 20,
+                  "相似行": 18,
+                  "Jaccard相似度": 0.8824
+                },
+                {
+                  "row": 23,
+                  "相似行": 22,
+                  "Jaccard相似度": 0.9574
+                },
+                {
+                  "row": 27,
+                  "相似行": 26,
+                  "Jaccard相似度": 0.8776
+                },
+                {
+                  "row": 29,
+                  "相似行": 15,
+                  "Jaccard相似度": 0.898
+                },
+                {
+                  "row": 32,
+                  "相似行": 31,
+                  "Jaccard相似度": 0.9167
+                },
+                {
+                  "row": 34,
+                  "相似行": 6,
+                  "Jaccard相似度": 0.86
+                },
+                {
+                  "row": 36,
+                  "相似行": 25,
+                  "Jaccard相似度": 0.88
+                },
+                {
+                  "row": 42,
+                  "相似行": 15,
+                  "Jaccard相似度": 0.9167
+                },
+                {
+                  "row": 45,
+                  "相似行": 1,
+                  "Jaccard相似度": 0.86
+                },
+                {
+                  "row": 46,
+                  "相似行": 4,
+                  "Jaccard相似度": 0.86
+                },
+                {
+                  "row": 47,
+                  "相似行": 25,
+                  "Jaccard相似度": 0.88
+                },
+                {
+                  "row": 49,
+                  "相似行": 7,
+                  "Jaccard相似度": 0.86
+                },
+                {
+                  "row": 50,
+                  "相似行": 1,
+                  "Jaccard相似度": 0.8627
+                },
+                {
+                  "row": 51,
+                  "相似行": 2,
+                  "Jaccard相似度": 0.86
+                },
+                {
+                  "row": 53,
+                  "相似行": 4,
+                  "Jaccard相似度": 0.8627
+                },
+                {
+                  "row": 60,
+                  "相似行": 11,
+                  "Jaccard相似度": 0.898
+                }
+              ],
+              "recommendations": [
+                "对高相似文本进行去重或聚类抽样。"
+              ],
               "confidence": 0.68
             },
             {
               "operator_id": "DQ-012-OP-004",
               "operator_name": "文本信息熵检查算子",
-              "score": 0.0,
+              "score": 0.11,
               "risk_level": "严重",
               "status": "已完成",
               "evidence": [
-                "文本词项多样性为 0.00%。"
+                "文本词项多样性为 0.04%。"
               ],
               "raw_values": {
-                "文本Token总数": 0,
-                "唯一Token数": 0,
-                "词项多样性": 0
+                "文本Token总数": 2996726,
+                "唯一Token数": 1167,
+                "词项多样性": 0.00038942499247512116
               },
-              "sample_issues": [],
-              "recommendations": [],
-              "confidence": 0.35
+              "sample_issues": [
+                {
+                  "问题": "词项多样性偏低",
+                  "词项多样性": 0.00038942499247512116
+                }
+              ],
+              "recommendations": [
+                "补充更丰富的文本内容，降低模板化或低信息量样本比例。"
+              ],
+              "confidence": 0.62
             }
           ],
           "operator_count": 4,
-          "issue_count": 0,
-          "recommendations": []
+          "issue_count": 21,
+          "recommendations": [
+            "对高相似文本进行去重或聚类抽样。",
+            "补充更丰富的文本内容，降低模板化或低信息量样本比例。"
+          ]
         }
       ]
     },
@@ -944,7 +786,7 @@
       "id": "model_application",
       "name": "模型应用指标",
       "description": "评估数据集对目标模型训练、评测和应用场景的支撑程度。",
-      "score": 64.57,
+      "score": 67.4,
       "risk_level": "预警",
       "indicator_count": 5,
       "covered_indicator_count": 5,
@@ -956,27 +798,28 @@
           "definition": "数据分布的全面程度应满足目标应用场景开发和训练需求。",
           "dimension_id": "model_application",
           "dimension_name": "模型应用指标",
-          "score": 26.18,
+          "score": 25.98,
           "risk_level": "严重",
           "status": "已评估",
           "operators": [
             {
               "operator_id": "MA-013-OP-001",
               "operator_name": "类别覆盖率与分布熵检查算子",
-              "score": 52.35,
+              "score": 51.86,
               "risk_level": "严重",
               "status": "已完成",
               "evidence": [
-                "已覆盖预期类别 2/2 个。",
-                "归一化类别分布熵为 4.70%。"
+                "已覆盖预期类别 3/3 个。",
+                "归一化类别分布熵为 3.71%。"
               ],
               "raw_values": {
                 "类别样本分布": {
-                  "0": 46795,
-                  "1": 245
+                  "normal": 46746,
+                  "human_anomaly": 49,
+                  "crash": 245
                 },
                 "类别覆盖率": 1.0,
-                "归一化分布熵": 0.04699944783142707,
+                "归一化分布熵": 0.03710705974562578,
                 "缺失类别": []
               },
               "sample_issues": [],
@@ -986,26 +829,35 @@
             {
               "operator_id": "MA-013-OP-002",
               "operator_name": "文本词汇多样性检查算子",
-              "score": 0.0,
+              "score": 0.11,
               "risk_level": "严重",
               "status": "已完成",
               "evidence": [
-                "文本词汇多样性为 0.00%，目标阈值为 35.00%。"
+                "文本词汇多样性为 0.04%，目标阈值为 35.00%。"
               ],
               "raw_values": {
-                "文本Token总数": 0,
-                "唯一Token数": 0,
-                "词汇多样性": 0,
+                "文本Token总数": 2996726,
+                "唯一Token数": 1167,
+                "词汇多样性": 0.00038942499247512116,
                 "目标阈值": 0.35
               },
-              "sample_issues": [],
-              "recommendations": [],
-              "confidence": 0.35
+              "sample_issues": [
+                {
+                  "要求词汇多样性": 0.35,
+                  "实际词汇多样性": 0.00038942499247512116
+                }
+              ],
+              "recommendations": [
+                "补充不同主题、表达方式和语义场景的文本样本。"
+              ],
+              "confidence": 0.7
             }
           ],
           "operator_count": 2,
-          "issue_count": 0,
-          "recommendations": []
+          "issue_count": 1,
+          "recommendations": [
+            "补充不同主题、表达方式和语义场景的文本样本。"
+          ]
         },
         {
           "id": "MA-014",
@@ -1014,8 +866,8 @@
           "definition": "数据集规模需达到目标应用场景训练所需的门槛。",
           "dimension_id": "model_application",
           "dimension_name": "模型应用指标",
-          "score": 66.67,
-          "risk_level": "预警",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已评估",
           "operators": [
             {
@@ -1038,24 +890,18 @@
             {
               "operator_id": "MA-014-OP-002",
               "operator_name": "Token规模门槛检查算子",
-              "score": 0.0,
-              "risk_level": "严重",
+              "score": 100.0,
+              "risk_level": "优秀",
               "status": "已完成",
               "evidence": [
-                "当前文本Token总数为 0；配置的最低要求为 未配置。"
+                "当前文本Token总数为 2996726；配置的最低要求为 未配置。"
               ],
               "raw_values": {
-                "文本Token总数": 0,
+                "文本Token总数": 2996726,
                 "最低Token数要求": null
               },
-              "sample_issues": [
-                {
-                  "问题": "未检测到可统计的文本Token"
-                }
-              ],
-              "recommendations": [
-                "按训练或评测目标补充文本规模，并在 manifest 中配置 minimum_tokens。"
-              ],
+              "sample_issues": [],
+              "recommendations": [],
               "confidence": 0.5
             },
             {
@@ -1065,14 +911,15 @@
               "risk_level": "优秀",
               "status": "已完成",
               "evidence": [
-                "最小类别与最大类别样本量比例为 0.52%。"
+                "最小类别与最大类别样本量比例为 0.10%。"
               ],
               "raw_values": {
                 "类别样本分布": {
-                  "0": 46795,
-                  "1": 245
+                  "normal": 46746,
+                  "human_anomaly": 49,
+                  "crash": 245
                 },
-                "最小/最大类别样本比": 0.005235602094240838
+                "最小/最大类别样本比": 0.0010482180293501049
               },
               "sample_issues": [],
               "recommendations": [],
@@ -1080,10 +927,8 @@
             }
           ],
           "operator_count": 3,
-          "issue_count": 1,
-          "recommendations": [
-            "按训练或评测目标补充文本规模，并在 manifest 中配置 minimum_tokens。"
-          ]
+          "issue_count": 0,
+          "recommendations": []
         },
         {
           "id": "MA-015",
@@ -1092,64 +937,58 @@
           "definition": "数据采集时间和更新状态应满足目标应用场景对信息实时性的要求。",
           "dimension_id": "model_application",
           "dimension_name": "模型应用指标",
-          "score": 55.0,
+          "score": 11.04,
           "risk_level": "严重",
           "status": "已评估",
           "operators": [
             {
               "operator_id": "MA-015-OP-001",
               "operator_name": "最新数据时间窗口检查算子",
-              "score": 60.0,
-              "risk_level": "预警",
+              "score": 22.08,
+              "risk_level": "严重",
               "status": "已完成",
               "evidence": [
-                "未完整配置时间字段或最大允许数据年龄。"
+                "最新样本时间为 2023-10-16T16:59:30；距今 935 天。"
               ],
               "raw_values": {
-                "最早时间": null,
-                "最新时间": null,
+                "最早时间": "2023-10-16T09:00:00",
+                "最新时间": "2023-10-16T16:59:30",
                 "最大允许天数": 1200
               },
-              "sample_issues": [
-                {
-                  "问题": "缺少时效性配置"
-                }
-              ],
-              "recommendations": [
-                "更新过期数据，或补充时间字段元数据。"
-              ],
-              "confidence": 0.5
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.85
             },
             {
               "operator_id": "MA-015-OP-002",
               "operator_name": "时间覆盖跨度检查算子",
-              "score": 50.0,
+              "score": 0.0,
               "risk_level": "严重",
               "status": "已完成",
               "evidence": [
                 "数据时间范围覆盖 0 天；配置的最低覆盖要求为 1。"
               ],
               "raw_values": {
-                "最早时间": null,
-                "最新时间": null,
+                "最早时间": "2023-10-16T09:00:00",
+                "最新时间": "2023-10-16T16:59:30",
                 "时间覆盖天数": 0,
                 "最低覆盖天数要求": 1
               },
               "sample_issues": [
                 {
-                  "问题": "缺少可解析的时间字段"
+                  "要求覆盖天数": 1,
+                  "实际覆盖天数": 0
                 }
               ],
               "recommendations": [
                 "补充不同时间窗口的数据，或在 manifest 中配置 minimum_time_span_days。"
               ],
-              "confidence": 0.45
+              "confidence": 0.82
             }
           ],
           "operator_count": 2,
-          "issue_count": 2,
+          "issue_count": 1,
           "recommendations": [
-            "更新过期数据，或补充时间字段元数据。",
             "补充不同时间窗口的数据，或在 manifest 中配置 minimum_time_span_days。"
           ]
         },
@@ -1175,10 +1014,12 @@
               ],
               "raw_values": {
                 "关键标注字段": [
-                  "crash_record",
-                  "human_label",
+                  "event_id",
+                  "event_time",
+                  "event_type",
                   "milemarker",
-                  "unix_time"
+                  "crash_record",
+                  "human_label"
                 ],
                 "关键字段完整率": 1.0,
                 "非法标签数": 0,
@@ -1200,8 +1041,8 @@
           "definition": "数据集应能有效提升目标应用场景中人工智能模型的性能表现。",
           "dimension_id": "model_application",
           "dimension_name": "模型应用指标",
-          "score": 75.0,
-          "risk_level": "良好",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已评估",
           "operators": [
             {
@@ -1218,7 +1059,7 @@
                 "必填字段完整率": 1.0,
                 "样本规模达标率": 1.0,
                 "标签可用性": 1.0,
-                "平均文本长度": 0
+                "平均文本长度": 111.56164965986395
               },
               "sample_issues": [],
               "recommendations": [],
@@ -1227,33 +1068,25 @@
             {
               "operator_id": "MA-017-OP-002",
               "operator_name": "文本长度适配性检查算子",
-              "score": 50.0,
-              "risk_level": "严重",
+              "score": 100.0,
+              "risk_level": "优秀",
               "status": "已完成",
               "evidence": [
-                "平均文本Token数为 0.00，适配区间为 [1, 24]。"
+                "平均文本Token数为 21.24，适配区间为 [1, 24]。"
               ],
               "raw_values": {
-                "平均文本Token数": 0,
+                "平均文本Token数": 21.23530328798186,
                 "适配下限": 1,
                 "适配上限": 24
               },
-              "sample_issues": [
-                {
-                  "问题": "未检测到可用于长度评估的文本Token"
-                }
-              ],
-              "recommendations": [
-                "根据模型上下文窗口、任务输入格式和训练目标调整样本长度。"
-              ],
-              "confidence": 0.4
+              "sample_issues": [],
+              "recommendations": [],
+              "confidence": 0.68
             }
           ],
           "operator_count": 2,
-          "issue_count": 1,
-          "recommendations": [
-            "根据模型上下文窗口、任务输入格式和训练目标调整样本长度。"
-          ]
+          "issue_count": 0,
+          "recommendations": []
         }
       ]
     }
@@ -1465,7 +1298,7 @@
           ],
           "raw_values": {
             "类型违规单元格数": 0,
-            "检查单元格总数": 799680,
+            "检查单元格总数": 987840,
             "类型违规率": 0.0
           },
           "sample_issues": [],
@@ -1561,7 +1394,7 @@
             "标签覆盖率为 100.00%；标签枚举值规范率为 100.00%。"
           ],
           "raw_values": {
-            "标签字段": "crash_record",
+            "标签字段": "event_type",
             "已标注样本数": 47040,
             "样本总数": 47040,
             "标注覆盖率": 1.0,
@@ -1587,7 +1420,7 @@
               "加工处理流程"
             ],
             "缺失标注规范项": [],
-            "标签类别数": 2
+            "标签类别数": 3
           },
           "sample_issues": [],
           "recommendations": [],
@@ -1605,7 +1438,7 @@
       "definition": "数据填充完整，不包含缺失值或缺失值处于合理范围内。",
       "dimension_id": "data_quality",
       "dimension_name": "数据质量指标",
-      "score": 98.04,
+      "score": 98.41,
       "risk_level": "优秀",
       "status": "已评估",
       "operators": [
@@ -1620,7 +1453,7 @@
           ],
           "raw_values": {
             "必填缺失单元格数": 0,
-            "必填单元格总数": 799680,
+            "必填单元格总数": 987840,
             "缺失率": 0.0
           },
           "sample_issues": [],
@@ -1638,7 +1471,7 @@
           ],
           "raw_values": {
             "缺失单元格数": 0,
-            "检查单元格总数": 799680,
+            "检查单元格总数": 987840,
             "全字段缺失率": 0.0
           },
           "sample_issues": [],
@@ -1648,16 +1481,16 @@
         {
           "operator_id": "DQ-008-OP-003",
           "operator_name": "常值字段比例检查算子",
-          "score": 94.12,
+          "score": 95.24,
           "risk_level": "优秀",
           "status": "已完成",
           "evidence": [
-            "常值字段比例为 5.88%。"
+            "常值字段比例为 4.76%。"
           ],
           "raw_values": {
             "常值字段数": 1,
-            "字段总数": 17,
-            "常值字段比例": 0.058823529411764705
+            "字段总数": 21,
+            "常值字段比例": 0.047619047619047616
           },
           "sample_issues": [
             {
@@ -1685,25 +1518,25 @@
       "definition": "数据真实可追溯；生成数据需符合目标场景分布规律。",
       "dimension_id": "data_quality",
       "dimension_name": "数据质量指标",
-      "score": 33.33,
-      "risk_level": "严重",
+      "score": 100.0,
+      "risk_level": "优秀",
       "status": "已评估",
       "operators": [
         {
           "operator_id": "DQ-009-OP-001",
           "operator_name": "来源说明与样本标识可追溯检查算子",
-          "score": 33.33,
-          "risk_level": "严重",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已完成",
           "evidence": [
-            "来源说明完整度 100%；样本标识完整率 0.00%，唯一率 0.00%。"
+            "来源说明完整度 100%；样本标识完整率 100.00%，唯一率 100.00%。"
           ],
           "raw_values": {
             "数据来源说明": "Vanderbilt University 发布的 FT-AED 开源数据集",
             "采集方法说明": "基于 I-24 高速雷达检测系统采集，按 30 秒聚合",
-            "样本标识字段": null,
-            "标识完整率": 0.0,
-            "标识唯一率": 0.0
+            "样本标识字段": "event_id",
+            "标识完整率": 1.0,
+            "标识唯一率": 1.0
           },
           "sample_issues": [],
           "recommendations": [],
@@ -1721,221 +1554,35 @@
       "definition": "相关联数据在语义和表达上保持匹配。",
       "dimension_id": "data_quality",
       "dimension_name": "数据质量指标",
-      "score": 0.0,
-      "risk_level": "严重",
+      "score": 100.0,
+      "risk_level": "优秀",
       "status": "已评估",
       "operators": [
         {
           "operator_id": "DQ-010-OP-001",
           "operator_name": "标签与文本描述一致性规则检查算子",
-          "score": 0.0,
-          "risk_level": "严重",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已完成",
           "evidence": [
-            "标签与文本描述规则一致率为 0.00%。"
+            "标签与文本描述规则一致率为 100.00%。"
           ],
           "raw_values": {
             "检查样本数": 1000,
-            "一致样本数": 0,
-            "一致率": 0.0,
+            "一致样本数": 1000,
+            "一致率": 1.0,
             "文本字段": [
-              "event_time",
               "event_desc"
             ]
           },
-          "sample_issues": [
-            {
-              "row": 1,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 2,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 3,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 4,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 5,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 6,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 7,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 8,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 9,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 10,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 11,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 12,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 13,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 14,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 15,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 16,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 17,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 18,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 19,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            },
-            {
-              "row": 20,
-              "标签": "0",
-              "检查字段": [
-                "event_time",
-                "event_desc"
-              ],
-              "问题": "描述文本未命中该标签的关键词"
-            }
-          ],
-          "recommendations": [
-            "补充 label_keywords 配置，或修正标签与描述不一致样本。"
-          ],
+          "sample_issues": [],
+          "recommendations": [],
           "confidence": 0.65
         }
       ],
       "operator_count": 1,
-      "issue_count": 20,
-      "recommendations": [
-        "补充 label_keywords 配置，或修正标签与描述不一致样本。"
-      ]
+      "issue_count": 0,
+      "recommendations": []
     },
     {
       "id": "DQ-011",
@@ -1944,18 +1591,18 @@
       "definition": "符合所属数据集类型的知识内涵要求。",
       "dimension_id": "data_quality",
       "dimension_name": "数据质量指标",
-      "score": 50.0,
-      "risk_level": "严重",
+      "score": 100.0,
+      "risk_level": "优秀",
       "status": "已评估",
       "operators": [
         {
           "operator_id": "DQ-011-OP-001",
           "operator_name": "领域关键词与数据集类型一致性检查算子",
-          "score": 50.0,
-          "risk_level": "严重",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已完成",
           "evidence": [
-            "样本领域关键词命中率为 0.00%。"
+            "样本领域关键词命中率为 100.00%。"
           ],
           "raw_values": {
             "数据集类型": "结构化高速交通异常检测数据集",
@@ -1969,103 +1616,20 @@
               "speed",
               "volume",
               "occupancy",
+              "traffic",
+              "anomaly",
               "crash"
             ],
-            "样本领域命中率": 0.0
+            "样本领域命中率": 1.0
           },
-          "sample_issues": [
-            {
-              "row": 1,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 2,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 3,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 4,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 5,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 6,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 7,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 8,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 9,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 10,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 11,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 12,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 13,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 14,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 15,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 16,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 17,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 18,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 19,
-              "问题": "样本内容未命中领域关键词"
-            },
-            {
-              "row": 20,
-              "问题": "样本内容未命中领域关键词"
-            }
-          ],
-          "recommendations": [
-            "补充 domain_keywords 配置，或核查与领域不一致的样本。"
-          ],
+          "sample_issues": [],
+          "recommendations": [],
           "confidence": 0.65
         }
       ],
       "operator_count": 1,
-      "issue_count": 20,
-      "recommendations": [
-        "补充 domain_keywords 配置，或核查与领域不一致的样本。"
-      ]
+      "issue_count": 0,
+      "recommendations": []
     },
     {
       "id": "DQ-012",
@@ -2074,8 +1638,8 @@
       "definition": "数据经过严格清洗处理，不包含脏数据。",
       "dimension_id": "data_quality",
       "dimension_name": "数据质量指标",
-      "score": 75.0,
-      "risk_level": "良好",
+      "score": 58.15,
+      "risk_level": "严重",
       "status": "已评估",
       "operators": [
         {
@@ -2106,12 +1670,11 @@
           ],
           "raw_values": {
             "文本字段": [
-              "event_time",
               "event_desc"
             ],
-            "检查文本数": 0,
+            "检查文本数": 1000,
             "异常短文本数": 0,
-            "异常短文本率": 0
+            "异常短文本率": 0.0
           },
           "sample_issues": [],
           "recommendations": [],
@@ -2120,47 +1683,159 @@
         {
           "operator_id": "DQ-012-OP-003",
           "operator_name": "近似重复文本检查算子",
-          "score": 100.0,
-          "risk_level": "优秀",
+          "score": 32.5,
+          "risk_level": "严重",
           "status": "已完成",
           "evidence": [
-            "近似重复文本率为 0.00%。"
+            "近似重复文本率为 67.50%。"
           ],
           "raw_values": {
             "文本字段": [
-              "event_time",
               "event_desc"
             ],
-            "检查文本数": 0,
-            "近似重复数": 0,
-            "近似重复率": 0
+            "检查文本数": 1000,
+            "近似重复数": 675,
+            "近似重复率": 0.675
           },
-          "sample_issues": [],
-          "recommendations": [],
+          "sample_issues": [
+            {
+              "row": 11,
+              "相似行": 9,
+              "Jaccard相似度": 0.86
+            },
+            {
+              "row": 16,
+              "相似行": 15,
+              "Jaccard相似度": 0.8571
+            },
+            {
+              "row": 17,
+              "相似行": 14,
+              "Jaccard相似度": 0.8627
+            },
+            {
+              "row": 18,
+              "相似行": 17,
+              "Jaccard相似度": 0.8654
+            },
+            {
+              "row": 20,
+              "相似行": 18,
+              "Jaccard相似度": 0.8824
+            },
+            {
+              "row": 23,
+              "相似行": 22,
+              "Jaccard相似度": 0.9574
+            },
+            {
+              "row": 27,
+              "相似行": 26,
+              "Jaccard相似度": 0.8776
+            },
+            {
+              "row": 29,
+              "相似行": 15,
+              "Jaccard相似度": 0.898
+            },
+            {
+              "row": 32,
+              "相似行": 31,
+              "Jaccard相似度": 0.9167
+            },
+            {
+              "row": 34,
+              "相似行": 6,
+              "Jaccard相似度": 0.86
+            },
+            {
+              "row": 36,
+              "相似行": 25,
+              "Jaccard相似度": 0.88
+            },
+            {
+              "row": 42,
+              "相似行": 15,
+              "Jaccard相似度": 0.9167
+            },
+            {
+              "row": 45,
+              "相似行": 1,
+              "Jaccard相似度": 0.86
+            },
+            {
+              "row": 46,
+              "相似行": 4,
+              "Jaccard相似度": 0.86
+            },
+            {
+              "row": 47,
+              "相似行": 25,
+              "Jaccard相似度": 0.88
+            },
+            {
+              "row": 49,
+              "相似行": 7,
+              "Jaccard相似度": 0.86
+            },
+            {
+              "row": 50,
+              "相似行": 1,
+              "Jaccard相似度": 0.8627
+            },
+            {
+              "row": 51,
+              "相似行": 2,
+              "Jaccard相似度": 0.86
+            },
+            {
+              "row": 53,
+              "相似行": 4,
+              "Jaccard相似度": 0.8627
+            },
+            {
+              "row": 60,
+              "相似行": 11,
+              "Jaccard相似度": 0.898
+            }
+          ],
+          "recommendations": [
+            "对高相似文本进行去重或聚类抽样。"
+          ],
           "confidence": 0.68
         },
         {
           "operator_id": "DQ-012-OP-004",
           "operator_name": "文本信息熵检查算子",
-          "score": 0.0,
+          "score": 0.11,
           "risk_level": "严重",
           "status": "已完成",
           "evidence": [
-            "文本词项多样性为 0.00%。"
+            "文本词项多样性为 0.04%。"
           ],
           "raw_values": {
-            "文本Token总数": 0,
-            "唯一Token数": 0,
-            "词项多样性": 0
+            "文本Token总数": 2996726,
+            "唯一Token数": 1167,
+            "词项多样性": 0.00038942499247512116
           },
-          "sample_issues": [],
-          "recommendations": [],
-          "confidence": 0.35
+          "sample_issues": [
+            {
+              "问题": "词项多样性偏低",
+              "词项多样性": 0.00038942499247512116
+            }
+          ],
+          "recommendations": [
+            "补充更丰富的文本内容，降低模板化或低信息量样本比例。"
+          ],
+          "confidence": 0.62
         }
       ],
       "operator_count": 4,
-      "issue_count": 0,
-      "recommendations": []
+      "issue_count": 21,
+      "recommendations": [
+        "对高相似文本进行去重或聚类抽样。",
+        "补充更丰富的文本内容，降低模板化或低信息量样本比例。"
+      ]
     },
     {
       "id": "MA-013",
@@ -2169,27 +1844,28 @@
       "definition": "数据分布的全面程度应满足目标应用场景开发和训练需求。",
       "dimension_id": "model_application",
       "dimension_name": "模型应用指标",
-      "score": 26.18,
+      "score": 25.98,
       "risk_level": "严重",
       "status": "已评估",
       "operators": [
         {
           "operator_id": "MA-013-OP-001",
           "operator_name": "类别覆盖率与分布熵检查算子",
-          "score": 52.35,
+          "score": 51.86,
           "risk_level": "严重",
           "status": "已完成",
           "evidence": [
-            "已覆盖预期类别 2/2 个。",
-            "归一化类别分布熵为 4.70%。"
+            "已覆盖预期类别 3/3 个。",
+            "归一化类别分布熵为 3.71%。"
           ],
           "raw_values": {
             "类别样本分布": {
-              "0": 46795,
-              "1": 245
+              "normal": 46746,
+              "human_anomaly": 49,
+              "crash": 245
             },
             "类别覆盖率": 1.0,
-            "归一化分布熵": 0.04699944783142707,
+            "归一化分布熵": 0.03710705974562578,
             "缺失类别": []
           },
           "sample_issues": [],
@@ -2199,26 +1875,35 @@
         {
           "operator_id": "MA-013-OP-002",
           "operator_name": "文本词汇多样性检查算子",
-          "score": 0.0,
+          "score": 0.11,
           "risk_level": "严重",
           "status": "已完成",
           "evidence": [
-            "文本词汇多样性为 0.00%，目标阈值为 35.00%。"
+            "文本词汇多样性为 0.04%，目标阈值为 35.00%。"
           ],
           "raw_values": {
-            "文本Token总数": 0,
-            "唯一Token数": 0,
-            "词汇多样性": 0,
+            "文本Token总数": 2996726,
+            "唯一Token数": 1167,
+            "词汇多样性": 0.00038942499247512116,
             "目标阈值": 0.35
           },
-          "sample_issues": [],
-          "recommendations": [],
-          "confidence": 0.35
+          "sample_issues": [
+            {
+              "要求词汇多样性": 0.35,
+              "实际词汇多样性": 0.00038942499247512116
+            }
+          ],
+          "recommendations": [
+            "补充不同主题、表达方式和语义场景的文本样本。"
+          ],
+          "confidence": 0.7
         }
       ],
       "operator_count": 2,
-      "issue_count": 0,
-      "recommendations": []
+      "issue_count": 1,
+      "recommendations": [
+        "补充不同主题、表达方式和语义场景的文本样本。"
+      ]
     },
     {
       "id": "MA-014",
@@ -2227,8 +1912,8 @@
       "definition": "数据集规模需达到目标应用场景训练所需的门槛。",
       "dimension_id": "model_application",
       "dimension_name": "模型应用指标",
-      "score": 66.67,
-      "risk_level": "预警",
+      "score": 100.0,
+      "risk_level": "优秀",
       "status": "已评估",
       "operators": [
         {
@@ -2251,24 +1936,18 @@
         {
           "operator_id": "MA-014-OP-002",
           "operator_name": "Token规模门槛检查算子",
-          "score": 0.0,
-          "risk_level": "严重",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已完成",
           "evidence": [
-            "当前文本Token总数为 0；配置的最低要求为 未配置。"
+            "当前文本Token总数为 2996726；配置的最低要求为 未配置。"
           ],
           "raw_values": {
-            "文本Token总数": 0,
+            "文本Token总数": 2996726,
             "最低Token数要求": null
           },
-          "sample_issues": [
-            {
-              "问题": "未检测到可统计的文本Token"
-            }
-          ],
-          "recommendations": [
-            "按训练或评测目标补充文本规模，并在 manifest 中配置 minimum_tokens。"
-          ],
+          "sample_issues": [],
+          "recommendations": [],
           "confidence": 0.5
         },
         {
@@ -2278,14 +1957,15 @@
           "risk_level": "优秀",
           "status": "已完成",
           "evidence": [
-            "最小类别与最大类别样本量比例为 0.52%。"
+            "最小类别与最大类别样本量比例为 0.10%。"
           ],
           "raw_values": {
             "类别样本分布": {
-              "0": 46795,
-              "1": 245
+              "normal": 46746,
+              "human_anomaly": 49,
+              "crash": 245
             },
-            "最小/最大类别样本比": 0.005235602094240838
+            "最小/最大类别样本比": 0.0010482180293501049
           },
           "sample_issues": [],
           "recommendations": [],
@@ -2293,10 +1973,8 @@
         }
       ],
       "operator_count": 3,
-      "issue_count": 1,
-      "recommendations": [
-        "按训练或评测目标补充文本规模，并在 manifest 中配置 minimum_tokens。"
-      ]
+      "issue_count": 0,
+      "recommendations": []
     },
     {
       "id": "MA-015",
@@ -2305,64 +1983,58 @@
       "definition": "数据采集时间和更新状态应满足目标应用场景对信息实时性的要求。",
       "dimension_id": "model_application",
       "dimension_name": "模型应用指标",
-      "score": 55.0,
+      "score": 11.04,
       "risk_level": "严重",
       "status": "已评估",
       "operators": [
         {
           "operator_id": "MA-015-OP-001",
           "operator_name": "最新数据时间窗口检查算子",
-          "score": 60.0,
-          "risk_level": "预警",
+          "score": 22.08,
+          "risk_level": "严重",
           "status": "已完成",
           "evidence": [
-            "未完整配置时间字段或最大允许数据年龄。"
+            "最新样本时间为 2023-10-16T16:59:30；距今 935 天。"
           ],
           "raw_values": {
-            "最早时间": null,
-            "最新时间": null,
+            "最早时间": "2023-10-16T09:00:00",
+            "最新时间": "2023-10-16T16:59:30",
             "最大允许天数": 1200
           },
-          "sample_issues": [
-            {
-              "问题": "缺少时效性配置"
-            }
-          ],
-          "recommendations": [
-            "更新过期数据，或补充时间字段元数据。"
-          ],
-          "confidence": 0.5
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.85
         },
         {
           "operator_id": "MA-015-OP-002",
           "operator_name": "时间覆盖跨度检查算子",
-          "score": 50.0,
+          "score": 0.0,
           "risk_level": "严重",
           "status": "已完成",
           "evidence": [
             "数据时间范围覆盖 0 天；配置的最低覆盖要求为 1。"
           ],
           "raw_values": {
-            "最早时间": null,
-            "最新时间": null,
+            "最早时间": "2023-10-16T09:00:00",
+            "最新时间": "2023-10-16T16:59:30",
             "时间覆盖天数": 0,
             "最低覆盖天数要求": 1
           },
           "sample_issues": [
             {
-              "问题": "缺少可解析的时间字段"
+              "要求覆盖天数": 1,
+              "实际覆盖天数": 0
             }
           ],
           "recommendations": [
             "补充不同时间窗口的数据，或在 manifest 中配置 minimum_time_span_days。"
           ],
-          "confidence": 0.45
+          "confidence": 0.82
         }
       ],
       "operator_count": 2,
-      "issue_count": 2,
+      "issue_count": 1,
       "recommendations": [
-        "更新过期数据，或补充时间字段元数据。",
         "补充不同时间窗口的数据，或在 manifest 中配置 minimum_time_span_days。"
       ]
     },
@@ -2388,10 +2060,12 @@
           ],
           "raw_values": {
             "关键标注字段": [
-              "crash_record",
-              "human_label",
+              "event_id",
+              "event_time",
+              "event_type",
               "milemarker",
-              "unix_time"
+              "crash_record",
+              "human_label"
             ],
             "关键字段完整率": 1.0,
             "非法标签数": 0,
@@ -2413,8 +2087,8 @@
       "definition": "数据集应能有效提升目标应用场景中人工智能模型的性能表现。",
       "dimension_id": "model_application",
       "dimension_name": "模型应用指标",
-      "score": 75.0,
-      "risk_level": "良好",
+      "score": 100.0,
+      "risk_level": "优秀",
       "status": "已评估",
       "operators": [
         {
@@ -2431,7 +2105,7 @@
             "必填字段完整率": 1.0,
             "样本规模达标率": 1.0,
             "标签可用性": 1.0,
-            "平均文本长度": 0
+            "平均文本长度": 111.56164965986395
           },
           "sample_issues": [],
           "recommendations": [],
@@ -2440,33 +2114,25 @@
         {
           "operator_id": "MA-017-OP-002",
           "operator_name": "文本长度适配性检查算子",
-          "score": 50.0,
-          "risk_level": "严重",
+          "score": 100.0,
+          "risk_level": "优秀",
           "status": "已完成",
           "evidence": [
-            "平均文本Token数为 0.00，适配区间为 [1, 24]。"
+            "平均文本Token数为 21.24，适配区间为 [1, 24]。"
           ],
           "raw_values": {
-            "平均文本Token数": 0,
+            "平均文本Token数": 21.23530328798186,
             "适配下限": 1,
             "适配上限": 24
           },
-          "sample_issues": [
-            {
-              "问题": "未检测到可用于长度评估的文本Token"
-            }
-          ],
-          "recommendations": [
-            "根据模型上下文窗口、任务输入格式和训练目标调整样本长度。"
-          ],
-          "confidence": 0.4
+          "sample_issues": [],
+          "recommendations": [],
+          "confidence": 0.68
         }
       ],
       "operator_count": 2,
-      "issue_count": 1,
-      "recommendations": [
-        "根据模型上下文窗口、任务输入格式和训练目标调整样本长度。"
-      ]
+      "issue_count": 0,
+      "recommendations": []
     }
   ],
   "operator_results": [
@@ -2620,7 +2286,7 @@
       "status": "已完成",
       "raw_values": {
         "类型违规单元格数": 0,
-        "检查单元格总数": 799680,
+        "检查单元格总数": 987840,
         "类型违规率": 0.0
       },
       "score": 100.0,
@@ -2694,7 +2360,7 @@
       "dimension_name": "数据质量指标",
       "status": "已完成",
       "raw_values": {
-        "标签字段": "crash_record",
+        "标签字段": "event_type",
         "已标注样本数": 47040,
         "样本总数": 47040,
         "标注覆盖率": 1.0,
@@ -2724,7 +2390,7 @@
           "加工处理流程"
         ],
         "缺失标注规范项": [],
-        "标签类别数": 2
+        "标签类别数": 3
       },
       "score": 100.0,
       "risk_level": "优秀",
@@ -2745,7 +2411,7 @@
       "status": "已完成",
       "raw_values": {
         "必填缺失单元格数": 0,
-        "必填单元格总数": 799680,
+        "必填单元格总数": 987840,
         "缺失率": 0.0
       },
       "score": 100.0,
@@ -2767,7 +2433,7 @@
       "status": "已完成",
       "raw_values": {
         "缺失单元格数": 0,
-        "检查单元格总数": 799680,
+        "检查单元格总数": 987840,
         "全字段缺失率": 0.0
       },
       "score": 100.0,
@@ -2789,13 +2455,13 @@
       "status": "已完成",
       "raw_values": {
         "常值字段数": 1,
-        "字段总数": 17,
-        "常值字段比例": 0.058823529411764705
+        "字段总数": 21,
+        "常值字段比例": 0.047619047619047616
       },
-      "score": 94.12,
+      "score": 95.24,
       "risk_level": "优秀",
       "evidence": [
-        "常值字段比例为 5.88%。"
+        "常值字段比例为 4.76%。"
       ],
       "sample_issues": [
         {
@@ -2820,14 +2486,14 @@
       "raw_values": {
         "数据来源说明": "Vanderbilt University 发布的 FT-AED 开源数据集",
         "采集方法说明": "基于 I-24 高速雷达检测系统采集，按 30 秒聚合",
-        "样本标识字段": null,
-        "标识完整率": 0.0,
-        "标识唯一率": 0.0
+        "样本标识字段": "event_id",
+        "标识完整率": 1.0,
+        "标识唯一率": 1.0
       },
-      "score": 33.33,
-      "risk_level": "严重",
+      "score": 100.0,
+      "risk_level": "优秀",
       "evidence": [
-        "来源说明完整度 100%；样本标识完整率 0.00%，唯一率 0.00%。"
+        "来源说明完整度 100%；样本标识完整率 100.00%，唯一率 100.00%。"
       ],
       "sample_issues": [],
       "confidence": 0.7,
@@ -2843,204 +2509,20 @@
       "status": "已完成",
       "raw_values": {
         "检查样本数": 1000,
-        "一致样本数": 0,
-        "一致率": 0.0,
+        "一致样本数": 1000,
+        "一致率": 1.0,
         "文本字段": [
-          "event_time",
           "event_desc"
         ]
       },
-      "score": 0.0,
-      "risk_level": "严重",
+      "score": 100.0,
+      "risk_level": "优秀",
       "evidence": [
-        "标签与文本描述规则一致率为 0.00%。"
+        "标签与文本描述规则一致率为 100.00%。"
       ],
-      "sample_issues": [
-        {
-          "row": 1,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 2,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 3,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 4,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 5,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 6,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 7,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 8,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 9,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 10,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 11,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 12,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 13,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 14,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 15,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 16,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 17,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 18,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 19,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        },
-        {
-          "row": 20,
-          "标签": "0",
-          "检查字段": [
-            "event_time",
-            "event_desc"
-          ],
-          "问题": "描述文本未命中该标签的关键词"
-        }
-      ],
+      "sample_issues": [],
       "confidence": 0.65,
-      "recommendations": [
-        "补充 label_keywords 配置，或修正标签与描述不一致样本。"
-      ]
+      "recommendations": []
     },
     {
       "operator_id": "DQ-011-OP-001",
@@ -3062,101 +2544,20 @@
           "speed",
           "volume",
           "occupancy",
+          "traffic",
+          "anomaly",
           "crash"
         ],
-        "样本领域命中率": 0.0
+        "样本领域命中率": 1.0
       },
-      "score": 50.0,
-      "risk_level": "严重",
+      "score": 100.0,
+      "risk_level": "优秀",
       "evidence": [
-        "样本领域关键词命中率为 0.00%。"
+        "样本领域关键词命中率为 100.00%。"
       ],
-      "sample_issues": [
-        {
-          "row": 1,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 2,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 3,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 4,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 5,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 6,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 7,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 8,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 9,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 10,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 11,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 12,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 13,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 14,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 15,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 16,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 17,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 18,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 19,
-          "问题": "样本内容未命中领域关键词"
-        },
-        {
-          "row": 20,
-          "问题": "样本内容未命中领域关键词"
-        }
-      ],
+      "sample_issues": [],
       "confidence": 0.65,
-      "recommendations": [
-        "补充 domain_keywords 配置，或核查与领域不一致的样本。"
-      ]
+      "recommendations": []
     },
     {
       "operator_id": "DQ-012-OP-001",
@@ -3189,12 +2590,11 @@
       "status": "已完成",
       "raw_values": {
         "文本字段": [
-          "event_time",
           "event_desc"
         ],
-        "检查文本数": 0,
+        "检查文本数": 1000,
         "异常短文本数": 0,
-        "异常短文本率": 0
+        "异常短文本率": 0.0
       },
       "score": 100.0,
       "risk_level": "优秀",
@@ -3215,21 +2615,123 @@
       "status": "已完成",
       "raw_values": {
         "文本字段": [
-          "event_time",
           "event_desc"
         ],
-        "检查文本数": 0,
-        "近似重复数": 0,
-        "近似重复率": 0
+        "检查文本数": 1000,
+        "近似重复数": 675,
+        "近似重复率": 0.675
       },
-      "score": 100.0,
-      "risk_level": "优秀",
+      "score": 32.5,
+      "risk_level": "严重",
       "evidence": [
-        "近似重复文本率为 0.00%。"
+        "近似重复文本率为 67.50%。"
       ],
-      "sample_issues": [],
+      "sample_issues": [
+        {
+          "row": 11,
+          "相似行": 9,
+          "Jaccard相似度": 0.86
+        },
+        {
+          "row": 16,
+          "相似行": 15,
+          "Jaccard相似度": 0.8571
+        },
+        {
+          "row": 17,
+          "相似行": 14,
+          "Jaccard相似度": 0.8627
+        },
+        {
+          "row": 18,
+          "相似行": 17,
+          "Jaccard相似度": 0.8654
+        },
+        {
+          "row": 20,
+          "相似行": 18,
+          "Jaccard相似度": 0.8824
+        },
+        {
+          "row": 23,
+          "相似行": 22,
+          "Jaccard相似度": 0.9574
+        },
+        {
+          "row": 27,
+          "相似行": 26,
+          "Jaccard相似度": 0.8776
+        },
+        {
+          "row": 29,
+          "相似行": 15,
+          "Jaccard相似度": 0.898
+        },
+        {
+          "row": 32,
+          "相似行": 31,
+          "Jaccard相似度": 0.9167
+        },
+        {
+          "row": 34,
+          "相似行": 6,
+          "Jaccard相似度": 0.86
+        },
+        {
+          "row": 36,
+          "相似行": 25,
+          "Jaccard相似度": 0.88
+        },
+        {
+          "row": 42,
+          "相似行": 15,
+          "Jaccard相似度": 0.9167
+        },
+        {
+          "row": 45,
+          "相似行": 1,
+          "Jaccard相似度": 0.86
+        },
+        {
+          "row": 46,
+          "相似行": 4,
+          "Jaccard相似度": 0.86
+        },
+        {
+          "row": 47,
+          "相似行": 25,
+          "Jaccard相似度": 0.88
+        },
+        {
+          "row": 49,
+          "相似行": 7,
+          "Jaccard相似度": 0.86
+        },
+        {
+          "row": 50,
+          "相似行": 1,
+          "Jaccard相似度": 0.8627
+        },
+        {
+          "row": 51,
+          "相似行": 2,
+          "Jaccard相似度": 0.86
+        },
+        {
+          "row": 53,
+          "相似行": 4,
+          "Jaccard相似度": 0.8627
+        },
+        {
+          "row": 60,
+          "相似行": 11,
+          "Jaccard相似度": 0.898
+        }
+      ],
       "confidence": 0.68,
-      "recommendations": []
+      "recommendations": [
+        "对高相似文本进行去重或聚类抽样。"
+      ]
     },
     {
       "operator_id": "DQ-012-OP-004",
@@ -3240,18 +2742,25 @@
       "dimension_name": "数据质量指标",
       "status": "已完成",
       "raw_values": {
-        "文本Token总数": 0,
-        "唯一Token数": 0,
-        "词项多样性": 0
+        "文本Token总数": 2996726,
+        "唯一Token数": 1167,
+        "词项多样性": 0.00038942499247512116
       },
-      "score": 0.0,
+      "score": 0.11,
       "risk_level": "严重",
       "evidence": [
-        "文本词项多样性为 0.00%。"
+        "文本词项多样性为 0.04%。"
       ],
-      "sample_issues": [],
-      "confidence": 0.35,
-      "recommendations": []
+      "sample_issues": [
+        {
+          "问题": "词项多样性偏低",
+          "词项多样性": 0.00038942499247512116
+        }
+      ],
+      "confidence": 0.62,
+      "recommendations": [
+        "补充更丰富的文本内容，降低模板化或低信息量样本比例。"
+      ]
     },
     {
       "operator_id": "MA-013-OP-001",
@@ -3263,18 +2772,19 @@
       "status": "已完成",
       "raw_values": {
         "类别样本分布": {
-          "0": 46795,
-          "1": 245
+          "normal": 46746,
+          "human_anomaly": 49,
+          "crash": 245
         },
         "类别覆盖率": 1.0,
-        "归一化分布熵": 0.04699944783142707,
+        "归一化分布熵": 0.03710705974562578,
         "缺失类别": []
       },
-      "score": 52.35,
+      "score": 51.86,
       "risk_level": "严重",
       "evidence": [
-        "已覆盖预期类别 2/2 个。",
-        "归一化类别分布熵为 4.70%。"
+        "已覆盖预期类别 3/3 个。",
+        "归一化类别分布熵为 3.71%。"
       ],
       "sample_issues": [],
       "confidence": 0.85,
@@ -3289,19 +2799,26 @@
       "dimension_name": "模型应用指标",
       "status": "已完成",
       "raw_values": {
-        "文本Token总数": 0,
-        "唯一Token数": 0,
-        "词汇多样性": 0,
+        "文本Token总数": 2996726,
+        "唯一Token数": 1167,
+        "词汇多样性": 0.00038942499247512116,
         "目标阈值": 0.35
       },
-      "score": 0.0,
+      "score": 0.11,
       "risk_level": "严重",
       "evidence": [
-        "文本词汇多样性为 0.00%，目标阈值为 35.00%。"
+        "文本词汇多样性为 0.04%，目标阈值为 35.00%。"
       ],
-      "sample_issues": [],
-      "confidence": 0.35,
-      "recommendations": []
+      "sample_issues": [
+        {
+          "要求词汇多样性": 0.35,
+          "实际词汇多样性": 0.00038942499247512116
+        }
+      ],
+      "confidence": 0.7,
+      "recommendations": [
+        "补充不同主题、表达方式和语义场景的文本样本。"
+      ]
     },
     {
       "operator_id": "MA-014-OP-001",
@@ -3333,23 +2850,17 @@
       "dimension_name": "模型应用指标",
       "status": "已完成",
       "raw_values": {
-        "文本Token总数": 0,
+        "文本Token总数": 2996726,
         "最低Token数要求": null
       },
-      "score": 0.0,
-      "risk_level": "严重",
+      "score": 100.0,
+      "risk_level": "优秀",
       "evidence": [
-        "当前文本Token总数为 0；配置的最低要求为 未配置。"
+        "当前文本Token总数为 2996726；配置的最低要求为 未配置。"
       ],
-      "sample_issues": [
-        {
-          "问题": "未检测到可统计的文本Token"
-        }
-      ],
+      "sample_issues": [],
       "confidence": 0.5,
-      "recommendations": [
-        "按训练或评测目标补充文本规模，并在 manifest 中配置 minimum_tokens。"
-      ]
+      "recommendations": []
     },
     {
       "operator_id": "MA-014-OP-003",
@@ -3361,15 +2872,16 @@
       "status": "已完成",
       "raw_values": {
         "类别样本分布": {
-          "0": 46795,
-          "1": 245
+          "normal": 46746,
+          "human_anomaly": 49,
+          "crash": 245
         },
-        "最小/最大类别样本比": 0.005235602094240838
+        "最小/最大类别样本比": 0.0010482180293501049
       },
       "score": 100.0,
       "risk_level": "优秀",
       "evidence": [
-        "最小类别与最大类别样本量比例为 0.52%。"
+        "最小类别与最大类别样本量比例为 0.10%。"
       ],
       "sample_issues": [],
       "confidence": 0.78,
@@ -3384,24 +2896,18 @@
       "dimension_name": "模型应用指标",
       "status": "已完成",
       "raw_values": {
-        "最早时间": null,
-        "最新时间": null,
+        "最早时间": "2023-10-16T09:00:00",
+        "最新时间": "2023-10-16T16:59:30",
         "最大允许天数": 1200
       },
-      "score": 60.0,
-      "risk_level": "预警",
+      "score": 22.08,
+      "risk_level": "严重",
       "evidence": [
-        "未完整配置时间字段或最大允许数据年龄。"
+        "最新样本时间为 2023-10-16T16:59:30；距今 935 天。"
       ],
-      "sample_issues": [
-        {
-          "问题": "缺少时效性配置"
-        }
-      ],
-      "confidence": 0.5,
-      "recommendations": [
-        "更新过期数据，或补充时间字段元数据。"
-      ]
+      "sample_issues": [],
+      "confidence": 0.85,
+      "recommendations": []
     },
     {
       "operator_id": "MA-015-OP-002",
@@ -3412,22 +2918,23 @@
       "dimension_name": "模型应用指标",
       "status": "已完成",
       "raw_values": {
-        "最早时间": null,
-        "最新时间": null,
+        "最早时间": "2023-10-16T09:00:00",
+        "最新时间": "2023-10-16T16:59:30",
         "时间覆盖天数": 0,
         "最低覆盖天数要求": 1
       },
-      "score": 50.0,
+      "score": 0.0,
       "risk_level": "严重",
       "evidence": [
         "数据时间范围覆盖 0 天；配置的最低覆盖要求为 1。"
       ],
       "sample_issues": [
         {
-          "问题": "缺少可解析的时间字段"
+          "要求覆盖天数": 1,
+          "实际覆盖天数": 0
         }
       ],
-      "confidence": 0.45,
+      "confidence": 0.82,
       "recommendations": [
         "补充不同时间窗口的数据，或在 manifest 中配置 minimum_time_span_days。"
       ]
@@ -3442,10 +2949,12 @@
       "status": "已完成",
       "raw_values": {
         "关键标注字段": [
-          "crash_record",
-          "human_label",
+          "event_id",
+          "event_time",
+          "event_type",
           "milemarker",
-          "unix_time"
+          "crash_record",
+          "human_label"
         ],
         "关键字段完整率": 1.0,
         "非法标签数": 0,
@@ -3473,7 +2982,7 @@
         "必填字段完整率": 1.0,
         "样本规模达标率": 1.0,
         "标签可用性": 1.0,
-        "平均文本长度": 0
+        "平均文本长度": 111.56164965986395
       },
       "score": 100.0,
       "risk_level": "优秀",
@@ -3493,25 +3002,19 @@
       "dimension_name": "模型应用指标",
       "status": "已完成",
       "raw_values": {
-        "平均文本Token数": 0,
+        "平均文本Token数": 21.23530328798186,
         "适配下限": 1,
         "适配上限": 24
       },
-      "score": 50.0,
-      "risk_level": "严重",
+      "score": 100.0,
+      "risk_level": "优秀",
       "evidence": [
-        "平均文本Token数为 0.00，适配区间为 [1, 24]。"
+        "平均文本Token数为 21.24，适配区间为 [1, 24]。"
       ],
-      "sample_issues": [
-        {
-          "问题": "未检测到可用于长度评估的文本Token"
-        }
-      ],
-      "confidence": 0.4,
-      "recommendations": [
-        "根据模型上下文窗口、任务输入格式和训练目标调整样本长度。"
-      ]
+      "sample_issues": [],
+      "confidence": 0.68,
+      "recommendations": []
     }
   ],
-  "generated_at": "2026-05-08T13:36:18.795922+00:00"
+  "generated_at": "2026-05-09T02:13:37.287693+00:00"
 }

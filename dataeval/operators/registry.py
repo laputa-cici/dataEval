@@ -72,3 +72,11 @@ def default_operators() -> list[QualityOperator]:
         ModelAdaptationProxyOperator(),
         TextLengthSuitabilityOperator(),
     ]
+
+
+def selected_operators(operator_ids: list[str] | None = None) -> list[QualityOperator]:
+    operators = default_operators()
+    if not operator_ids:
+        return operators
+    selected_ids = set(operator_ids)
+    return [operator for operator in operators if operator.operator_id in selected_ids]

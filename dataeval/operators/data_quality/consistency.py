@@ -37,8 +37,9 @@ class ContentConsistencyOperator(QualityOperator):
             if not label or not label_keywords:
                 continue
             checked += 1
-            text = " ".join(str(row.get(field, "")) for field in text_fields)
-            if any(keyword and keyword in text for keyword in label_keywords):
+            text = " ".join(str(row.get(field, "")) for field in text_fields).lower()
+            normalized_keywords = [str(keyword).lower() for keyword in label_keywords if keyword]
+            if any(keyword in text for keyword in normalized_keywords):
                 matched += 1
             else:
                 issues.append({"row": row_index, "标签": label, "检查字段": text_fields, "问题": "描述文本未命中该标签的关键词"})

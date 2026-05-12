@@ -1,4 +1,4 @@
-const apiBasePath = "http://127.0.0.1:8010/api";
+const apiBasePath = `${window.location.origin}/api`;
 const platformApiPath = `${apiBasePath}/platform`;
 const evaluationApiPath = `${apiBasePath}/evaluations`;
 const reportFallbackPaths = ["../reports/ft-aed-real-report.json", "../reports/latest-report.json"];
@@ -18,15 +18,27 @@ const pageMeta = {
   },
   datasets: {
     title: "数据集管理",
-    subtitle: "管理已接入的数据集，并查看每个数据集当前可见的详细信息。"
+    subtitle: "管理已接入的数据集，并从列表进入独立详情页查看完整信息。"
+  },
+  "dataset-detail": {
+    title: "数据集详情",
+    subtitle: "查看当前数据集的完整基础信息、接入状态和质量概况。"
   },
   evaluation: {
     title: "自动化评估",
-    subtitle: "选择数据集或直接填写 manifest 路径，发起评估并查看任务与结果回写状态。"
+    subtitle: "围绕真实数据集接入、算子覆盖与结果回写，快速完成一次完整的自动化评估。"
+  },
+  "evaluation-status": {
+    title: "评估执行状态",
+    subtitle: "集中查看最近任务、当前执行进度和本次评估结果回写情况。"
   },
   results: {
     title: "评估结果",
     subtitle: "查看所有已完成数据集评估的统计信息和结果列表。"
+  },
+  "result-detail": {
+    title: "评估结果详情",
+    subtitle: "查看当前结果的评分概览、风险状态和三大类评估明细。"
   },
   operators: {
     title: "算子管理",
@@ -382,6 +394,7 @@ const state = {
   resultQuery: "",
   operatorQuery: "",
   evaluationManifestPath: "",
+  selectedOperatorIds: [],
   evaluationRun: null
 };
 
@@ -389,6 +402,7 @@ bindNavigation();
 bindFilters();
 bindEvaluationControls();
 bindOperatorModal();
+bindPageActions();
 loadPlatform();
 
 function bindNavigation() {
@@ -396,6 +410,15 @@ function bindNavigation() {
     button.addEventListener("click", () => {
       switchPage(button.dataset.page);
     });
+  });
+}
+
+function bindPageActions() {
+  document.body.addEventListener("click", (event) => {
+    const pageButton = event.target.closest("[data-page]");
+    if (pageButton && !pageButton.classList.contains("nav-item")) {
+      switchPage(pageButton.dataset.page);
+    }
   });
 }
 
@@ -431,6 +454,14 @@ function bindEvaluationControls() {
   document.querySelector("#evaluation-manifest-path").addEventListener("input", (event) => {
     state.evaluationManifestPath = event.target.value;
     renderEvaluationActionState();
+  });
+
+  document.querySelector("#evaluation-operator-picker").addEventListener("change", (event) => {
+    const checkbox = event.target.closest("[data-evaluation-operator-id]");
+    if (!checkbox) {
+      return;
+    }
+    toggleEvaluationOperator(checkbox.dataset.evaluationOperatorId, checkbox.checked);
   });
 
   document.querySelector("#evaluation-submit").addEventListener("click", () => {
@@ -483,7 +514,10 @@ function loadPlatform(options = {}) {
       return platform;
     })
     .catch((error) => {
-      document.querySelector("#run-status").textContent = `平台数据加载失败：${error.message}`;
+      const statusRoot = document.querySelector("#run-status");
+      if (statusRoot) {
+        statusRoot.textContent = `平台数据加载失败：${error.message}`;
+      }
       throw error;
     });
 }
@@ -532,6 +566,7 @@ function buildPlatformData(report, apiPayload = null, meta = {}) {
   const dataset = {
     id: report.dataset["数据集ID"],
     name: report.dataset["名称"],
+    displayName: buildDatasetDisplayName(report.dataset["名称"]),
     domain: report.dataset["领域"],
     type: report.dataset["类型"],
     sampleCount: report.summary["样本数"],
@@ -540,17 +575,18 @@ function buildPlatformData(report, apiPayload = null, meta = {}) {
     highQualityCandidate: report.summary["高质量候选"],
     evaluatedAt: report.generated_at,
     manifestPath: "",
-    detail: {
-      "数据集ID": report.dataset["数据集ID"],
-      "名称": report.dataset["名称"],
-      "领域": report.dataset["领域"],
-      "类型": report.dataset["类型"],
-      "样本数": report.summary["样本数"],
-      "总评分": report.summary["总评分"].toFixed(1),
-      "风险等级": report.summary["风险等级"],
-      "高质量候选": report.summary["高质量候选"] ? "是" : "否",
-      "最近评估时间": formatDate(report.generated_at)
-    },
+    detailSections: buildDatasetDetailSections({
+      id: report.dataset["数据集ID"],
+      name: report.dataset["名称"],
+      domain: report.dataset["领域"],
+      type: report.dataset["类型"],
+      sampleCount: report.summary["样本数"],
+      finalScore: report.summary["总评分"],
+      riskLevel: report.summary["风险等级"],
+      highQualityCandidate: report.summary["高质量候选"],
+      manifestPath: "",
+      evaluatedAt: report.generated_at
+    }),
     dimensions: Object.values(report.dimensions).map((dimension) => ({
       name: dimension.name,
       score: dimension.score,
@@ -592,6 +628,7 @@ function buildPlatformData(report, apiPayload = null, meta = {}) {
       id: `${dataset.id}#${report.generated_at}`,
       datasetId: dataset.id,
       datasetName: dataset.name,
+      datasetDisplayName: dataset.displayName,
       domain: dataset.domain,
       finalScore: report.summary["总评分"],
       riskLevel: report.summary["风险等级"],
@@ -617,6 +654,7 @@ function buildPlatformData(report, apiPayload = null, meta = {}) {
       datasetCount: apiDatasets?.length ?? 1,
       resultCount: apiResults?.length ?? results.length,
       implementedOperatorCount: apiOperators?.length ?? operators.filter((item) => item.operatorName).length,
+      totalOperatorCount: apiOperators?.length ?? operators.length,
       totalIndicatorCount: report.summary["指标总数"],
       coveredIndicatorCount: report.summary["已覆盖指标数"],
       dimensionCount: Object.keys(report.dimensions).length,
@@ -640,6 +678,7 @@ function buildEmptyPlatformData(apiPayload = null, meta = {}) {
       datasetCount: apiPayload?.datasets?.length ?? 0,
       resultCount: apiPayload?.reports?.length ?? 0,
       implementedOperatorCount: apiOperators.length,
+      totalOperatorCount: apiOperators.length,
       totalIndicatorCount: 0,
       coveredIndicatorCount: 0,
       dimensionCount: 0,
@@ -653,6 +692,7 @@ function normalizeApiDataset(item, report = null) {
   return {
     id: item.id,
     name: item.name,
+    displayName: buildDatasetDisplayName(item.name),
     domain: item.domain,
     type: item.dataset_type,
     sampleCount: isLatestDataset ? report.summary["样本数"] : "",
@@ -661,18 +701,18 @@ function normalizeApiDataset(item, report = null) {
     highQualityCandidate: Boolean(item.high_quality_candidate),
     evaluatedAt: item.latest_generated_at,
     manifestPath: item.manifest_path ?? "",
-    detail: {
-      "数据集ID": item.id,
-      "名称": item.name,
-      "领域": item.domain,
-      "类型": item.dataset_type,
-      "样本数": isLatestDataset ? report.summary["样本数"] : "暂无",
-      "最近评分": item.latest_score == null ? "暂无" : Number(item.latest_score).toFixed(1),
-      "风险等级": item.latest_risk_level ?? "暂无评估",
-      "高质量候选": item.high_quality_candidate ? "是" : "否",
-      "Manifest 路径": item.manifest_path,
-      "最近评估时间": item.latest_generated_at ? formatDate(item.latest_generated_at) : "暂无"
-    },
+    detailSections: buildDatasetDetailSections({
+      id: item.id,
+      name: item.name,
+      domain: item.domain,
+      type: item.dataset_type,
+      sampleCount: isLatestDataset ? report.summary["样本数"] : "暂无",
+      finalScore: item.latest_score == null ? "暂无" : Number(item.latest_score).toFixed(1),
+      riskLevel: item.latest_risk_level ?? "暂无评估",
+      highQualityCandidate: Boolean(item.high_quality_candidate),
+      manifestPath: item.manifest_path,
+      evaluatedAt: item.latest_generated_at
+    }),
     dimensions: isLatestDataset
       ? Object.values(report.dimensions).map((dimension) => ({
           name: dimension.name,
@@ -688,6 +728,7 @@ function normalizeApiTask(item) {
     id: String(item.id),
     datasetId: item.dataset_id,
     datasetName: item.dataset_name,
+    datasetDisplayName: buildDatasetDisplayName(item.dataset_name),
     status: item.status,
     createdAt: item.created_at,
     finishedAt: item.finished_at,
@@ -703,6 +744,7 @@ function normalizeApiResult(item, report = null) {
     id: String(item.id),
     datasetId: item.dataset_id,
     datasetName: item.dataset_name,
+    datasetDisplayName: buildDatasetDisplayName(item.dataset_name),
     domain: item.domain,
     finalScore: Number(item.final_score),
     riskLevel: item.risk_level,
@@ -728,8 +770,11 @@ function renderPlatform() {
   renderRunStatus();
   renderOverview();
   renderDatasetPage();
+  renderDatasetDetail();
   renderEvaluationPage();
+  renderEvaluationStatusPage();
   renderResultsPage();
+  renderResultDetail();
   renderOperatorStats();
   renderOperatorTree();
   switchPage(state.currentPage);
@@ -741,14 +786,26 @@ function switchPage(page) {
   }
   state.currentPage = page;
   writeStoredPage(page);
+  const navPage = resolveNavPage(page);
   document.querySelectorAll(".nav-item").forEach((button) => {
-    button.classList.toggle("active", button.dataset.page === page);
+    button.classList.toggle("active", button.dataset.page === navPage);
   });
   document.querySelectorAll(".page").forEach((section) => {
     section.classList.toggle("active", section.id === `page-${page}`);
   });
-  document.querySelector("#page-title").textContent = pageMeta[page].title;
-  document.querySelector("#page-subtitle").textContent = pageMeta[page].subtitle;
+}
+
+function resolveNavPage(page) {
+  if (page === "dataset-detail") {
+    return "datasets";
+  }
+  if (page === "evaluation-status") {
+    return "evaluation";
+  }
+  if (page === "result-detail") {
+    return "results";
+  }
+  return page;
 }
 
 function readStoredPage() {
@@ -854,7 +911,7 @@ function renderOverviewHero() {
   root.innerHTML = `
     <div class="hero-primary">
       <p class="eyebrow">质量态势总览</p>
-      <h2>${latestDataset?.name ?? report.dataset["名称"]}</h2>
+      <h2>${latestDataset?.displayName ?? buildDatasetDisplayName(report.dataset["名称"])}</h2>
       <p>围绕《高质量数据集 质量评测规范》的三大类、十七项指标，持续跟踪当前数据集的质量成熟度、风险态势和算子覆盖情况。</p>
       <div class="hero-kpis">
         <div class="hero-kpi-card">
@@ -892,7 +949,6 @@ function renderOverviewHero() {
 
 function renderDatasetPage() {
   renderDatasetList();
-  renderDatasetDetail();
 }
 
 function renderDatasetList() {
@@ -909,12 +965,12 @@ function renderDatasetList() {
       return `
         <button class="list-row dataset-columns ${selected}" type="button" data-dataset-id="${dataset.id}">
           <span class="list-primary">
-            <strong>${dataset.name}</strong>
+            <strong>${dataset.displayName}</strong>
             <em>${dataset.id}</em>
           </span>
-          <span><span class="soft-chip">${dataset.domain}</span></span>
-          <span><span class="soft-chip">${dataset.type}</span></span>
-          <span><span class="metric-chip">${dataset.sampleCount || "暂无"}</span></span>
+          <span>${dataset.domain}</span>
+          <span>${dataset.type}</span>
+          <span>${dataset.sampleCount || "暂无"}</span>
           <span>${renderDatasetState(dataset)}</span>
         </button>
       `;
@@ -928,6 +984,7 @@ function renderDatasetList() {
       renderDatasetList();
       renderDatasetDetail();
       renderEvaluationPage();
+      switchPage("dataset-detail");
     });
   });
 }
@@ -941,18 +998,29 @@ function renderDatasetDetail() {
   }
 
   root.innerHTML = `
-    <div class="detail-grid">
-      ${Object.entries(dataset.detail)
-        .map(
-          ([label, value]) => `
-            <div class="detail-item">
-              <span>${label}</span>
-              <strong>${value}</strong>
-            </div>
-          `
-        )
-        .join("")}
-    </div>
+    <section class="dataset-detail-overview">
+      <div class="dataset-detail-header">
+        <div>
+          <p class="eyebrow">数据集详情</p>
+          <h3>${dataset.displayName}</h3>
+          ${dataset.displayName !== dataset.name ? `<p class="dataset-detail-fullname">${dataset.name}</p>` : ""}
+          <p>${dataset.domain} · ${dataset.type}</p>
+        </div>
+        <div class="dataset-detail-kpis">
+          <div class="dataset-kpi-card">
+            <span>样本量</span>
+            <strong>${dataset.sampleCount || "暂无"}</strong>
+          </div>
+          <div class="dataset-kpi-card">
+            <span>最近评分</span>
+            <strong>${dataset.finalScore == null ? "暂无" : Number(dataset.finalScore).toFixed(1)}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="dataset-detail-sections">
+        ${dataset.detailSections.map(renderDatasetDetailSection).join("")}
+      </div>
+    </section>
     <div class="subpanel">
       <div class="subpanel-head">
         <h3>大类得分概览</h3>
@@ -973,11 +1041,76 @@ function renderDatasetDetail() {
   `;
 }
 
+function buildDatasetDetailSections(dataset) {
+  return [
+    {
+      title: "基础信息",
+      items: [
+        ["数据集 ID", dataset.id],
+        ["数据集名称", dataset.name],
+        ["所属领域", dataset.domain],
+        ["数据类型", dataset.type]
+      ]
+    },
+    {
+      title: "接入与规模",
+      items: [
+        ["样本量", dataset.sampleCount || "暂无"],
+        ["Manifest 路径", dataset.manifestPath || "暂无"],
+        ["获取方式", dataset.manifestPath ? "本地 manifest 驱动接入" : "待补充"],
+        ["数据格式", inferDatasetFormat(dataset.manifestPath)]
+      ]
+    },
+    {
+      title: "评估状态",
+      items: [
+        ["最近评分", dataset.finalScore == null ? "暂无" : Number(dataset.finalScore).toFixed(1)],
+        ["风险等级", dataset.riskLevel ?? "暂无评估"],
+        ["高质量候选", dataset.highQualityCandidate ? "是" : "否"],
+        ["最近评估时间", dataset.evaluatedAt ? formatDate(dataset.evaluatedAt) : "暂无"]
+      ]
+    }
+  ];
+}
+
+function renderDatasetDetailSection(section) {
+  return `
+    <section class="dataset-info-section">
+      <div class="dataset-info-section-head">
+        <h4>${section.title}</h4>
+      </div>
+      <div class="dataset-info-list">
+        ${section.items
+          .map(
+            ([label, value]) => `
+              <div class="dataset-info-row">
+                <span>${label}</span>
+                <strong>${value || "暂无"}</strong>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function inferDatasetFormat(manifestPath) {
+  if (!manifestPath) {
+    return "待补充";
+  }
+  if (manifestPath.endsWith(".json")) {
+    return "Manifest JSON";
+  }
+  return "本地文件";
+}
+
 function renderEvaluationPage() {
+  ensureEvaluationOperatorSelection();
   const select = document.querySelector("#evaluation-dataset");
   select.innerHTML = state.platform.datasets.length
     ? state.platform.datasets
-        .map((dataset) => `<option value="${dataset.id}">${dataset.name}</option>`)
+        .map((dataset) => `<option value="${dataset.id}">${dataset.displayName}</option>`)
         .join("")
     : `<option value="">未登记数据集，可直接输入 manifest 路径</option>`;
   select.value = state.selectedDatasetId ?? state.platform.datasets[0]?.id ?? "";
@@ -993,28 +1126,32 @@ function renderEvaluationPage() {
         .join("")
     : renderEmptyBlock("暂无评估指标", "当前还没有可用于展示的最近评估报告。");
 
-  const evaluationSummary = [
-    ["当前数据来源", state.platform.apiAvailable ? "后台 API" : "本地报告回退"],
-    ["可选数据集数量", String(state.platform.datasets.length)],
-    ["任务记录数量", String(state.platform.tasks.length)],
-    ["已实现算子数量", String(state.platform.stats.implementedOperatorCount)],
-    ["待实现指标数量", String(Math.max(state.platform.stats.totalIndicatorCount - state.platform.stats.coveredIndicatorCount, 0))],
-    ["最近评估时间", state.platform.report ? formatDate(state.platform.report.generated_at) : "暂无"]
+  renderEvaluationQuickStats();
+
+  renderEvaluationActionState();
+}
+
+function renderEvaluationQuickStats() {
+  const root = document.querySelector("#evaluation-quick-stats");
+  const report = state.platform.report;
+  const latestTask = state.platform.tasks[0];
+  const items = [
+    ["当前总评分", report ? `${report.summary["总评分"].toFixed(2)} 分` : "暂无报告"],
+    ["高风险焦点", report ? weakestDimensionLabel(report) : "等待评估"],
+    ["最近任务", latestTask ? latestTask.status : "暂无任务"],
+    ["算子覆盖", `${state.platform.stats.implementedOperatorCount} / ${state.platform.stats.totalOperatorCount}`]
   ];
 
-  document.querySelector("#evaluation-status").innerHTML = evaluationSummary
+  root.innerHTML = items
     .map(
       ([label, value]) => `
-        <div class="summary-row">
+        <article class="evaluation-quick-card">
           <span>${label}</span>
           <strong>${value}</strong>
-        </div>
+        </article>
       `
     )
     .join("");
-
-  renderEvaluationTaskList();
-  renderEvaluationActionState();
 }
 
 function renderEvaluationDimension(dimension) {
@@ -1024,31 +1161,59 @@ function renderEvaluationDimension(dimension) {
         ? indicator.operators
             .map(
               (operator) => `
-                <label class="checkbox-row">
-                  <input type="checkbox" checked disabled />
-                  <span>${operator.operator_name}</span>
-                </label>
+                <div class="operator-token">
+                  <label class="operator-token-toggle">
+                    <input
+                      type="checkbox"
+                      data-evaluation-operator-id="${operator.operator_id}"
+                      ${state.selectedOperatorIds.includes(operator.operator_id) ? "checked" : ""}
+                    />
+                    <span class="operator-token-check"></span>
+                    <div class="operator-token-body">
+                      <span class="operator-token-id">${operator.operator_id}</span>
+                      <strong>${operator.operator_name}</strong>
+                    </div>
+                  </label>
+                </div>
               `
             )
             .join("")
         : `<div class="empty-inline">当前指标尚无可选算子</div>`;
 
       return `
-        <details class="picker-group">
-          <summary>${indicator.code}. ${indicator.name}</summary>
-          <div class="picker-content">${operators}</div>
-        </details>
+        <article class="evaluation-indicator-card">
+          <div class="evaluation-indicator-head">
+            <div>
+              <div class="evaluation-indicator-title">
+                <span class="indicator-index">${indicator.code}</span>
+                <strong>${indicator.name}</strong>
+              </div>
+              <p>${indicator.definition}</p>
+            </div>
+            <div class="evaluation-indicator-side">
+              <span class="indicator-score-chip ${riskClass[indicator.risk_level] || "pending"}">${indicator.score.toFixed(1)} 分</span>
+              <span class="indicator-meta-chip">${indicator.operator_count} 个算子</span>
+            </div>
+          </div>
+          <div class="picker-content operator-token-list">${operators}</div>
+        </article>
       `;
     })
     .join("");
 
   return `
-    <section class="picker-section">
+    <section class="picker-section picker-dimension-card">
       <div class="picker-head">
-        <strong>${dimension.name}</strong>
-        <span>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</span>
+        <div>
+          <strong>${dimension.name}</strong>
+          <p class="picker-head-note">${dimension.description}</p>
+        </div>
+        <div class="picker-head-metrics">
+          <span class="indicator-score-chip ${riskClass[dimension.risk_level] || "pending"}">${dimension.score.toFixed(1)} 分</span>
+          <span>${dimension.covered_indicator_count}/${dimension.indicator_count} 项已覆盖</span>
+        </div>
       </div>
-      ${indicatorItems}
+      <div class="evaluation-indicator-grid">${indicatorItems}</div>
     </section>
   `;
 }
@@ -1074,7 +1239,6 @@ function renderResultsPage() {
     .join("");
 
   renderResultList();
-  renderResultDetail();
 }
 
 function renderResultsHero() {
@@ -1101,7 +1265,7 @@ function renderResultsHero() {
   root.innerHTML = `
     <div class="results-hero-main">
       <p class="eyebrow">评估结果快照</p>
-      <h2>${latestResult.datasetName}</h2>
+      <h2>${latestResult.datasetDisplayName || buildDatasetDisplayName(latestResult.datasetName)}</h2>
       <p>最近一次评估结果已入库，可从总评分、风险等级、候选状态和三大类分项得分角度快速复盘当前数据集质量水平。</p>
       <div class="results-hero-pills">${summaryItems}</div>
     </div>
@@ -1120,6 +1284,9 @@ function renderEvaluationTaskList() {
 
   if (state.evaluationRun) {
     cards.push(renderCurrentRunCard(state.evaluationRun));
+    if (state.evaluationRun.status === "success" && state.evaluationRun.report) {
+      cards.push(renderCurrentRunResultCard(state.evaluationRun.report));
+    }
   }
 
   state.platform.tasks.slice(0, 6).forEach((task) => {
@@ -1148,13 +1315,13 @@ function renderResultList() {
       return `
         <button class="list-row result-columns ${selected}" type="button" data-result-id="${result.id}">
           <span class="list-primary">
-            <strong>${result.datasetName}</strong>
+            <strong>${result.datasetDisplayName || buildDatasetDisplayName(result.datasetName)}</strong>
             <em>${result.datasetId}</em>
           </span>
-          <span><span class="metric-chip">${result.finalScore.toFixed(1)}</span></span>
-          <span>${renderRiskPill(result.riskLevel)}</span>
-          <span>${renderCandidatePill(result.highQualityCandidate)}</span>
-          <span class="time-label">${formatDate(result.evaluatedAt)}</span>
+          <span>${result.finalScore.toFixed(1)}</span>
+          <span>${result.riskLevel}</span>
+          <span>${result.highQualityCandidate ? "是" : "否"}</span>
+          <span>${formatDate(result.evaluatedAt)}</span>
         </button>
       `;
     })
@@ -1165,6 +1332,7 @@ function renderResultList() {
       state.selectedResultId = button.dataset.resultId;
       renderResultList();
       renderResultDetail();
+      switchPage("result-detail");
     });
   });
 }
@@ -1178,15 +1346,37 @@ function renderResultDetail() {
   }
 
   root.innerHTML = `
-    <div class="detail-grid">
-      <div class="detail-item"><span>数据集</span><strong>${result.datasetName}</strong></div>
-      <div class="detail-item"><span>总评分</span><strong>${result.finalScore.toFixed(1)}</strong></div>
-      <div class="detail-item"><span>风险等级</span><strong>${result.riskLevel}</strong></div>
-      <div class="detail-item"><span>高质量候选</span><strong>${result.highQualityCandidate ? "是" : "否"}</strong></div>
-      <div class="detail-item"><span>最近评估时间</span><strong>${formatDate(result.evaluatedAt)}</strong></div>
-      <div class="detail-item"><span>领域</span><strong>${result.domain}</strong></div>
-    </div>
-    <div class="subpanel">
+    <section class="detail-page-panel">
+      <div class="dataset-detail-header">
+        <div>
+          <p class="eyebrow">评估结果详情</p>
+          <h3>${result.datasetDisplayName || buildDatasetDisplayName(result.datasetName)}</h3>
+          ${
+            (result.datasetDisplayName || buildDatasetDisplayName(result.datasetName)) !== result.datasetName
+              ? `<p class="dataset-detail-fullname">${result.datasetName}</p>`
+              : ""
+          }
+          <p>${result.domain}</p>
+        </div>
+        <div class="dataset-detail-kpis">
+          <div class="dataset-kpi-card">
+            <span>总评分</span>
+            <strong>${result.finalScore.toFixed(1)}</strong>
+          </div>
+          <div class="dataset-kpi-card">
+            <span>风险等级</span>
+            <strong>${result.riskLevel}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item"><span>数据集</span><strong>${result.datasetName}</strong></div>
+        <div class="detail-item"><span>高质量候选</span><strong>${result.highQualityCandidate ? "是" : "否"}</strong></div>
+        <div class="detail-item"><span>最近评估时间</span><strong>${formatDate(result.evaluatedAt)}</strong></div>
+        <div class="detail-item"><span>领域</span><strong>${result.domain}</strong></div>
+      </div>
+    </section>
+    <div class="subpanel detail-page-panel">
       <div class="subpanel-head">
         <h3>三大类评估结果</h3>
       </div>
@@ -1197,6 +1387,54 @@ function renderResultDetail() {
       </div>
     </div>
   `;
+}
+
+function renderEvaluationStatusPage() {
+  const root = document.querySelector("#evaluation-status-page");
+  const currentRun = state.evaluationRun;
+  const evaluationSummary = [
+    ["当前数据来源", state.platform.apiAvailable ? "后台 API" : "本地报告回退"],
+    ["可选数据集数量", String(state.platform.datasets.length)],
+    ["已选算子数量", String(state.selectedOperatorIds.length)],
+    ["任务记录数量", String(state.platform.tasks.length)],
+    ["可用算子数量", String(state.platform.stats.implementedOperatorCount)],
+    ["待实现指标数量", String(Math.max(state.platform.stats.totalIndicatorCount - state.platform.stats.coveredIndicatorCount, 0))],
+    ["最近评估时间", state.platform.report ? formatDate(state.platform.report.generated_at) : "暂无"]
+  ];
+
+  root.innerHTML = `
+    <section class="detail-page-panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">执行概览</p>
+          <h2>任务与反馈</h2>
+        </div>
+      </div>
+      <div class="detail-grid">
+        ${evaluationSummary
+          .map(
+            ([label, value]) => `
+              <div class="detail-item">
+                <span>${label}</span>
+                <strong>${value}</strong>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
+    <section class="detail-page-panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">执行记录</p>
+          <h2>${currentRun ? "本次执行与最近任务" : "最近任务"}</h2>
+        </div>
+      </div>
+      <div class="task-list" id="evaluation-task-list"></div>
+    </section>
+  `;
+
+  renderEvaluationTaskList();
 }
 
 function renderResultDimensionCard(dimension) {
@@ -1257,13 +1495,16 @@ function renderOperatorTree() {
 
 function renderRunStatus() {
   const statusRoot = document.querySelector("#run-status");
+  if (!statusRoot) {
+    return;
+  }
   const currentRun = state.evaluationRun;
   if (currentRun?.status === "running") {
-    statusRoot.textContent = `正在评估：${currentRun.datasetName || "未命名数据集"}`;
+    statusRoot.textContent = `正在评估：${currentRun.datasetDisplayName || currentRun.datasetName || "未命名数据集"}`;
     return;
   }
   if (currentRun?.status === "success") {
-    statusRoot.textContent = `评估完成：${currentRun.datasetName || "未命名数据集"} · ${currentRun.scoreText}`;
+    statusRoot.textContent = `评估完成：${currentRun.datasetDisplayName || currentRun.datasetName || "未命名数据集"} · ${currentRun.scoreText}`;
     return;
   }
   if (currentRun?.status === "error") {
@@ -1572,6 +1813,7 @@ function renderCurrentRunCard(currentRun) {
   const meta = [
     ["目标数据集", currentRun.datasetName || "手动输入路径"],
     ["Manifest 路径", currentRun.manifestPath],
+    ["已选算子", `${currentRun.selectedOperatorCount} 个`],
     ["开始时间", formatDate(currentRun.startedAt)],
     currentRun.finishedAt ? ["完成时间", formatDate(currentRun.finishedAt)] : null
   ]
@@ -1591,12 +1833,52 @@ function renderCurrentRunCard(currentRun) {
       <div class="task-card-head">
         <div>
           <span class="task-eyebrow">${title}</span>
-          <strong>${currentRun.datasetName || "手动输入路径评估"}</strong>
+          <strong>${currentRun.datasetDisplayName || currentRun.datasetName || "手动输入路径评估"}</strong>
         </div>
         <span class="task-status-pill ${toneClass}">${formatEvaluationRunStatus(currentRun.status)}</span>
       </div>
       <p class="task-message">${currentRun.message}</p>
       <div class="task-meta-grid">${meta}</div>
+    </article>
+  `;
+}
+
+function renderCurrentRunResultCard(report) {
+  const dimensionItems = Object.values(report.dimensions)
+    .map(
+      (dimension) => `
+        <div class="task-meta-item">
+          <span>${dimension.name}</span>
+          <strong>${dimension.score.toFixed(1)} 分</strong>
+        </div>
+      `
+    )
+    .join("");
+
+  return `
+    <article class="task-card current-run success">
+      <div class="task-card-head">
+        <div>
+          <span class="task-eyebrow">本次评估结果</span>
+          <strong>${buildDatasetDisplayName(report.dataset["名称"])}</strong>
+        </div>
+        <span class="task-status-pill success">${report.summary["风险等级"]}</span>
+      </div>
+      <div class="task-meta-grid">
+        <div class="task-meta-item">
+          <span>总评分</span>
+          <strong>${Number(report.summary["总评分"]).toFixed(1)} 分</strong>
+        </div>
+        <div class="task-meta-item">
+          <span>运行算子</span>
+          <strong>${report.summary["已运行算子数"]} 个</strong>
+        </div>
+        <div class="task-meta-item">
+          <span>覆盖指标</span>
+          <strong>${report.summary["已覆盖指标数"]}/${report.summary["指标总数"]}</strong>
+        </div>
+      </div>
+      <div class="task-meta-grid">${dimensionItems}</div>
     </article>
   `;
 }
@@ -1607,7 +1889,7 @@ function renderTaskCard(task) {
       <div class="task-card-head">
         <div>
           <span class="task-eyebrow">任务 #${task.id}</span>
-          <strong>${task.datasetName}</strong>
+          <strong>${task.datasetDisplayName || buildDatasetDisplayName(task.datasetName)}</strong>
         </div>
         <span class="task-status-pill ${taskStatusClass(task.status)}">${task.status}</span>
       </div>
@@ -1712,6 +1994,7 @@ function canRunEvaluation() {
   return Boolean(
     state.platform?.apiAvailable &&
       state.evaluationManifestPath.trim() &&
+      state.selectedOperatorIds.length > 0 &&
       state.evaluationRun?.status !== "running"
   );
 }
@@ -1756,7 +2039,12 @@ function renderEvaluationActionState() {
     feedback.className = "inline-note";
     return;
   }
-  feedback.textContent = "将调用后台 API 执行评估，完成后自动刷新任务和结果。";
+  if (!state.selectedOperatorIds.length) {
+    feedback.textContent = "至少选择 1 个算子后才能开始评估。";
+    feedback.className = "inline-note error";
+    return;
+  }
+  feedback.textContent = `将调用后台 API 执行评估，本次计划运行 ${state.selectedOperatorIds.length} 个算子。`;
   feedback.className = "inline-note";
 }
 
@@ -1771,23 +2059,28 @@ async function runEvaluation() {
   state.evaluationRun = {
     status: "running",
     datasetName: selectedDataset?.name ?? "手动输入路径",
+    datasetDisplayName: selectedDataset?.displayName ?? "手动输入路径",
     manifestPath,
+    selectedOperatorCount: state.selectedOperatorIds.length,
     startedAt: new Date().toISOString(),
-    message: "后台正在执行数据画像、算子检测与报告入库，请稍候。"
+    message: "后台正在执行数据画像、选中算子检测与报告入库。"
   };
   renderRunStatus();
   renderEvaluationPage();
 
   try {
-    const report = await requestEvaluation(manifestPath);
+    const report = await requestEvaluation(manifestPath, state.selectedOperatorIds);
     state.evaluationRun = {
       status: "success",
       datasetName: report.dataset["名称"],
+      datasetDisplayName: buildDatasetDisplayName(report.dataset["名称"]),
       manifestPath,
+      selectedOperatorCount: state.selectedOperatorIds.length,
       startedAt: state.evaluationRun.startedAt,
       finishedAt: new Date().toISOString(),
       scoreText: `${Number(report.summary["总评分"]).toFixed(1)} 分 · ${report.summary["风险等级"]}`,
-      message: `评估完成，共运行 ${report.summary["已运行算子数"]} 个算子，已生成最新报告。`
+      message: `评估完成，共运行 ${report.summary["已运行算子数"]} 个算子，已生成最新报告。`,
+      report
     };
     await loadPlatform({
       preferredDatasetId: report.dataset["数据集ID"],
@@ -1798,7 +2091,9 @@ async function runEvaluation() {
     state.evaluationRun = {
       status: "error",
       datasetName: selectedDataset?.name ?? "手动输入路径",
+      datasetDisplayName: selectedDataset?.displayName ?? "手动输入路径",
       manifestPath,
+      selectedOperatorCount: state.selectedOperatorIds.length,
       startedAt: state.evaluationRun.startedAt,
       finishedAt: new Date().toISOString(),
       message: error.message
@@ -1808,13 +2103,13 @@ async function runEvaluation() {
   }
 }
 
-function requestEvaluation(manifestPath) {
+function requestEvaluation(manifestPath, operatorIds) {
   return fetch(evaluationApiPath, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ manifest_path: manifestPath })
+    body: JSON.stringify({ manifest_path: manifestPath, operator_ids: operatorIds })
   }).then(async (response) => {
     const payload = await readJsonSafely(response);
     if (!response.ok) {
@@ -1822,6 +2117,41 @@ function requestEvaluation(manifestPath) {
     }
     return payload;
   });
+}
+
+function ensureEvaluationOperatorSelection() {
+  const availableIds = availableEvaluationOperatorIds();
+  if (!availableIds.length) {
+    state.selectedOperatorIds = [];
+    return;
+  }
+  if (!state.selectedOperatorIds.length) {
+    state.selectedOperatorIds = [...availableIds];
+    return;
+  }
+  state.selectedOperatorIds = state.selectedOperatorIds.filter((id) => availableIds.includes(id));
+  if (!state.selectedOperatorIds.length) {
+    state.selectedOperatorIds = [...availableIds];
+  }
+}
+
+function availableEvaluationOperatorIds() {
+  const report = state.platform?.report;
+  if (!report) {
+    return [];
+  }
+  return report.operator_results.map((item) => item.operator_id);
+}
+
+function toggleEvaluationOperator(operatorId, checked) {
+  if (checked) {
+    if (!state.selectedOperatorIds.includes(operatorId)) {
+      state.selectedOperatorIds = [...state.selectedOperatorIds, operatorId];
+    }
+  } else {
+    state.selectedOperatorIds = state.selectedOperatorIds.filter((id) => id !== operatorId);
+  }
+  renderEvaluationPage();
 }
 
 async function readJsonSafely(response) {
@@ -1861,7 +2191,9 @@ function matchesDataset(dataset, query) {
     return true;
   }
   const normalized = query.toLowerCase();
-  return [dataset.name, dataset.domain, dataset.type].some((value) => value.toLowerCase().includes(normalized));
+  return [dataset.name, dataset.displayName, dataset.domain, dataset.type].some((value) =>
+    value.toLowerCase().includes(normalized)
+  );
 }
 
 function matchesResult(result, query) {
@@ -1869,7 +2201,9 @@ function matchesResult(result, query) {
     return true;
   }
   const normalized = query.toLowerCase();
-  return [result.datasetName, result.domain].some((value) => value.toLowerCase().includes(normalized));
+  return [result.datasetName, result.datasetDisplayName || "", result.domain].some((value) =>
+    value.toLowerCase().includes(normalized)
+  );
 }
 
 function matchesOperatorQuery(indicator, query) {
@@ -1890,6 +2224,15 @@ function averageScore(results) {
   return results.reduce((sum, item) => sum + item.finalScore, 0) / results.length;
 }
 
+function weakestDimensionLabel(report) {
+  const dimensions = Object.values(report.dimensions || {});
+  if (!dimensions.length) {
+    return "等待评估";
+  }
+  const weakest = dimensions.reduce((lowest, item) => (item.score < lowest.score ? item : lowest), dimensions[0]);
+  return `${weakest.name} · ${weakest.score.toFixed(1)} 分`;
+}
+
 function renderEmptyBlock(title, text) {
   return `
     <div class="empty-block">
@@ -1901,6 +2244,38 @@ function renderEmptyBlock(title, text) {
 
 function renderEmptyRow(text) {
   return `<div class="empty-row">${text}</div>`;
+}
+
+function buildDatasetDisplayName(name) {
+  const value = String(name || "").trim();
+  if (!value) {
+    return "未命名数据集";
+  }
+
+  const compact = value
+    .replace(/[（(][^（）()]*[）)]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const leadingCode = compact.match(/^([A-Za-z0-9]+(?:[-_/][A-Za-z0-9]+)*)(?=\s|[\u4e00-\u9fff]|$)/);
+  if (leadingCode?.[1] && compact.length > leadingCode[1].length) {
+    return leadingCode[1];
+  }
+
+  const simplified = compact
+    .replace(/^(交通|道路|高速|城市)\s*/u, "")
+    .replace(/(开源)?数据集$/u, "")
+    .trim();
+
+  if (simplified && simplified.length <= 14) {
+    return simplified;
+  }
+
+  if (compact.length <= 16) {
+    return compact;
+  }
+
+  return `${compact.slice(0, 16)}…`;
 }
 
 function formatDate(value) {

@@ -26,6 +26,25 @@ class ApiStorageTest(unittest.TestCase):
                 self.assertEqual(len(platform["operators"]), 30)
                 self.assertEqual(platform["latest_report"]["summary"]["指标总数"], 17)
 
+    def test_evaluation_api_accepts_selected_operator_ids(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            app = create_app(Path(tmpdir) / "dataeval-test.db")
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/evaluations",
+                    json={
+                        "manifest_path": "examples/sample_traffic_dataset/manifest.json",
+                        "operator_ids": ["DOC-001-OP-001", "DQ-005-OP-001"],
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+                payload = response.json()
+                self.assertEqual(payload["summary"]["已运行算子数"], 2)
+                self.assertEqual(payload["summary"]["已选择算子数"], 2)
+
+                platform = client.get("/api/platform").json()
+                self.assertEqual(platform["tasks"][0]["message"], "已完成，实际运行 2 个算子")
+
     def test_latest_report_returns_404_before_evaluation(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             app = create_app(Path(tmpdir) / "empty.db")

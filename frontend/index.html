@@ -30,17 +30,6 @@
       </aside>
 
       <main class="workspace">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">质量评估平台</p>
-            <h1 id="page-title">总览</h1>
-            <p class="page-subtitle" id="page-subtitle">展示系统概况、统计信息和当前可用数据状态。</p>
-          </div>
-          <div class="top-actions">
-            <span class="status" id="run-status">正在加载报告</span>
-          </div>
-        </header>
-
         <section class="page active" id="page-overview">
           <section class="dashboard-hero" id="overview-hero"></section>
           <div class="stats-grid" id="overview-stats"></div>
@@ -97,19 +86,25 @@
                 <div id="dataset-list"></div>
               </div>
             </section>
-            <section class="panel">
-              <div class="panel-head">
-                <div>
-                  <p class="eyebrow">详细信息</p>
-                  <h2>数据集详情</h2>
-                </div>
-              </div>
-              <div id="dataset-detail"></div>
-            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-dataset-detail">
+          <div class="detail-page-shell">
+            <button class="back-link" type="button" data-page="datasets">返回数据集列表</button>
+            <div id="dataset-detail"></div>
           </div>
         </section>
 
         <section class="page" id="page-evaluation">
+          <section class="evaluation-command-hero">
+            <div class="evaluation-command-copy">
+              <p class="eyebrow">自动化评估工作台</p>
+              <h2>从 Manifest 到评估结果，一屏完成配置、发起和回看</h2>
+              <p>聚焦真实数据集接入、规则执行和质量回写，把当前最重要的信息前置展示，减少层层展开和重复扫视。</p>
+            </div>
+            <div class="evaluation-quick-stats" id="evaluation-quick-stats"></div>
+          </section>
           <div class="content-grid dual-grid">
             <section class="panel">
               <div class="panel-head">
@@ -132,6 +127,7 @@
               <div class="action-row">
                 <button class="primary-action" id="evaluation-submit" type="button">开始自动化评估</button>
                 <button class="ghost-action" id="evaluation-refresh-tasks" type="button">刷新状态</button>
+                <button class="ghost-action" type="button" data-page="evaluation-status">查看执行状态</button>
               </div>
               <p class="inline-note" id="evaluation-feedback">将调用后台 API 执行评估，完成后自动刷新任务和结果。</p>
               <div class="evaluation-hint-list">
@@ -147,16 +143,13 @@
                 </div>
               </div>
             </section>
-            <section class="panel">
-              <div class="panel-head">
-                <div>
-                  <p class="eyebrow">执行状态</p>
-                  <h2>任务与反馈</h2>
-                </div>
-              </div>
-              <div class="summary-list" id="evaluation-status"></div>
-              <div class="task-list" id="evaluation-task-list"></div>
-            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-evaluation-status">
+          <div class="detail-page-shell">
+            <button class="back-link" type="button" data-page="evaluation">返回自动化评估</button>
+            <div id="evaluation-status-page"></div>
           </div>
         </section>
 
@@ -185,15 +178,13 @@
                 <div id="result-list"></div>
               </div>
             </section>
-            <section class="panel">
-              <div class="panel-head">
-                <div>
-                  <p class="eyebrow">结果详情</p>
-                  <h2>评估明细</h2>
-                </div>
-              </div>
-              <div id="result-detail"></div>
-            </section>
+          </div>
+        </section>
+
+        <section class="page" id="page-result-detail">
+          <div class="detail-page-shell">
+            <button class="back-link" type="button" data-page="results">返回结果列表</button>
+            <div id="result-detail"></div>
           </div>
         </section>
 

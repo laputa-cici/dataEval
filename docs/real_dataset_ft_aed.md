@@ -32,7 +32,12 @@ python3 scripts/prepare_ft_aed_dataset.py
 1. 通过 Git LFS batch 接口下载真实 CSV；
 2. 将原始数据保存到 `runtime/datasets/ft_aed/raw/`；
 3. 从 2023-10-16 这个真实工作日中切片生成单日评估子集；
-4. 在 `runtime/datasets/ft_aed/processed/` 下生成：
+4. 为切片补充更适合评估链路的语义字段：
+   - `event_id`：由时间和 milemarker 组合出的稳定样本 ID；
+   - `event_time`：UTC 时间字符串；
+   - `event_type`：由 `crash_record` 和 `human_label` 映射出的主标签；
+   - `event_desc`：由时间、位置和 4 车道交通流特征拼接出的文本描述；
+5. 在 `runtime/datasets/ft_aed/processed/` 下生成：
    - 切片 CSV；
    - `manifest.json`；
    - 摘要统计 JSON。
@@ -50,10 +55,16 @@ python3 scripts/prepare_ft_aed_dataset.py
 - 数据集 ID：`ft-aed-nashville-2023-10-16`
 - 日期：`2023-10-16`
 - 样本量：`47,040`
-- 结构：按 `milemarker` 展开 4 个车道的速度、流量、占有率
-- 标签字段：
-  - `crash_record`
-  - `human_label`
+- 结构：保留原始 `milemarker` 与 4 个车道的速度、流量、占有率字段，并新增语义评估视图字段
+- 语义字段：
+  - `event_id`
+  - `event_time`
+  - `event_type`
+  - `event_desc`
+- 标签体系：
+  - `event_type=normal`
+  - `event_type=human_anomaly`
+  - `event_type=crash`
 
 ## 运行真实评估
 

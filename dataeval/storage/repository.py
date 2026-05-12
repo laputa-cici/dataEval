@@ -65,13 +65,13 @@ def get_dataset(conn: sqlite3.Connection, dataset_id: str) -> dict[str, Any] | N
     return row_to_dict(row)
 
 
-def create_task(conn: sqlite3.Connection, dataset_id: str, status: str = "运行中") -> int:
+def create_task(conn: sqlite3.Connection, dataset_id: str, status: str = "运行中", message: str | None = None) -> int:
     cur = conn.execute(
         """
-        INSERT INTO evaluation_tasks (dataset_id, status, created_at)
-        VALUES (?, ?, ?)
+        INSERT INTO evaluation_tasks (dataset_id, status, created_at, message)
+        VALUES (?, ?, ?, ?)
         """,
-        (dataset_id, status, utc_now()),
+        (dataset_id, status, utc_now(), message),
     )
     conn.commit()
     return int(cur.lastrowid)

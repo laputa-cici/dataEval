@@ -14,3 +14,5 @@ runtime/datasets/
 node_modules/
 dist/
 build/
+
+runtime/*.log

@@ -19,6 +19,15 @@ class EvaluatorTest(unittest.TestCase):
         self.assertEqual(len(report.indicators), 17)
         self.assertEqual(report.dimensions["documentation"]["name"], "说明文档指标")
 
+    def test_demo_evaluation_supports_operator_subset(self):
+        manifest, base_dir = load_manifest("examples/sample_traffic_dataset/manifest.json")
+        report = evaluate_manifest(manifest, base_dir, operator_ids=["DOC-001-OP-001", "DQ-005-OP-001"])
+
+        self.assertEqual(report.summary["已运行算子数"], 2)
+        self.assertEqual(report.summary["已选择算子数"], 2)
+        self.assertEqual(report.summary["已覆盖指标数"], 2)
+        self.assertEqual(len(report.operator_results), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -10,7 +10,7 @@ from dataeval.spec.quality_spec import DIMENSIONS, get_indicator
 from dataeval.storage import repository
 
 
-def evaluate_and_store(conn, manifest_path: str | Path) -> dict[str, Any]:
+def evaluate_and_store(conn, manifest_path: str | Path, operator_ids: list[str] | None = None) -> dict[str, Any]:
     manifest, base_dir = load_manifest(manifest_path)
     repository.upsert_dataset(
         conn,
@@ -20,12 +20,19 @@ def evaluate_and_store(conn, manifest_path: str | Path) -> dict[str, Any]:
         domain=manifest.domain,
         manifest_path=str(Path(manifest_path)),
     )
-    task_id = repository.create_task(conn, manifest.dataset_id)
+    selected_count = len(operator_ids) if operator_ids else len(default_operators())
+    task_id = repository.create_task(conn, manifest.dataset_id, message=f"计划执行 {selected_count} 个算子")
     try:
-        report = evaluate_manifest(manifest, base_dir)
+        report = evaluate_manifest(manifest, base_dir, operator_ids=operator_ids)
         report_dict = report_to_dict(report)
         report_id = repository.save_report(conn, dataset_id=manifest.dataset_id, report=report_dict)
-        repository.finish_task(conn, task_id=task_id, status="已完成", report_id=report_id)
+        repository.finish_task(
+            conn,
+            task_id=task_id,
+            status="已完成",
+            report_id=report_id,
+            message=f"已完成，实际运行 {report_dict['summary']['已运行算子数']} 个算子",
+        )
         sync_operator_registry(conn)
         return report_dict
     except Exception as exc:

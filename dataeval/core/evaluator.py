@@ -7,13 +7,14 @@ from typing import Any
 from dataeval.core.models import DatasetManifest, EvaluationReport, OperatorResult
 from dataeval.core.profiler import profile_dataset
 from dataeval.core.scoring import risk_level, weighted_average
-from dataeval.operators.registry import default_operators
+from dataeval.operators.registry import default_operators, selected_operators
 from dataeval.spec.quality_spec import DIMENSION_ORDER, DIMENSIONS, INDICATORS
 
 
-def evaluate_manifest(manifest: DatasetManifest, base_dir) -> EvaluationReport:
+def evaluate_manifest(manifest: DatasetManifest, base_dir, operator_ids: list[str] | None = None) -> EvaluationReport:
     profile = profile_dataset(manifest, base_dir)
-    results = [operator.evaluate(manifest, profile) for operator in default_operators()]
+    operators = selected_operators(operator_ids) if operator_ids is not None else default_operators()
+    results = [operator.evaluate(manifest, profile) for operator in operators]
     dimensions = _build_dimension_tree(results)
     final_score = weighted_average([(item["score"], 1.0) for item in dimensions.values()])
 
@@ -23,6 +24,7 @@ def evaluate_manifest(manifest: DatasetManifest, base_dir) -> EvaluationReport:
         "高质量候选": all(item["score"] >= 90 for item in dimensions.values()),
         "样本数": profile["sample_count"],
         "已运行算子数": len(results),
+        "已选择算子数": len(operators),
         "指标总数": len(INDICATORS),
         "已覆盖指标数": len({result.metric_id for result in results}),
     }
