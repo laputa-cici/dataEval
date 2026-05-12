@@ -14,6 +14,7 @@ def main() -> None:
         Path("examples/sample_traffic_dataset/manifest.json"),
         Path("runtime/datasets/ft_aed/processed/ft-aed-nashville-2023-10-16.manifest.json"),
         Path("runtime/datasets/guangzhou_traffic_speed/processed/guangzhou-traffic-speed-2016-08-09-slice.manifest.json"),
+        Path("runtime/datasets/xuancheng_trip/processed/xuancheng-trip-2019-week-slice.manifest.json"),
     ]
     conn = connect()
     try:

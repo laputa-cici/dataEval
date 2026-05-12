@@ -1,4 +1,4 @@
-# 项目当前状态（2026-05-09）
+# 项目当前状态（2026-05-12）
 
 本文档用于项目迁移和交接，帮助新的 Codex 或开发者快速理解 `dataEval` 当前已经完成的内容、如何运行，以及接下来优先推进什么。
 
@@ -52,6 +52,9 @@
 - 当前已新增第二份真实交通开源数据集：`广州城市交通速度数据集`
   - 数据集 ID：`guangzhou-traffic-speed-2016-08-09-slice`
   - 名称：`广州城市交通速度数据集（2016-08/09 评估切片）`
+- 当前又新增第三份真实交通开源数据集：`宣城城市个体出行轨迹数据集`
+  - 数据集 ID：`xuancheng-trip-2019-week-slice`
+  - 名称：`宣城城市个体出行轨迹数据集（2019 周切片）`
 
 ### 为什么采用切片
 
@@ -62,10 +65,16 @@
 
 - 已提交真实评估报告：
   - `reports/ft-aed-real-report.json`
+  - `reports/guangzhou-traffic-speed-report.json`
+  - `reports/xuancheng-trip-report.json`
 - 已提交真实数据准备脚本：
   - `scripts/prepare_ft_aed_dataset.py`
+  - `scripts/prepare_guangzhou_speed_dataset.py`
+  - `scripts/prepare_xuancheng_trip_dataset.py`
 - 已提交说明文档：
   - `docs/real_dataset_ft_aed.md`
+  - `docs/real_dataset_guangzhou_speed.md`
+  - `docs/real_dataset_xuancheng_trip.md`
 
 ### 未提交到 GitHub 的内容
 
@@ -79,20 +88,20 @@
 
 报告文件：
 
-- `reports/ft-aed-real-report.json`
+- `reports/xuancheng-trip-report.json`
 
-截至 `2026-05-09T02:13:37.287693+00:00` 的结果摘要：
+截至 `2026-05-12T11:25:54.184532+00:00` 的结果摘要：
 
-- 总评分：`87.32`
-- 风险等级：`良好`
+- 总评分：`92.26`
+- 风险等级：`优秀`
 - 高质量候选：`否`
-- 样本数：`47,040`
+- 样本数：`50,000`
 
 三大类得分：
 
 - 说明文档指标：`100.0`
-- 数据质量指标：`94.57`
-- 模型应用指标：`67.4`
+- 数据质量指标：`96.1`
+- 模型应用指标：`80.69`
 
 ## 当前默认运行行为
 
@@ -119,7 +128,9 @@ python3 scripts/init_demo_db.py
 当前行为：
 
 - 始终写入样例数据集 `traffic-events-demo`；
-- 如果本地存在 FT-AED 切片 manifest，则一并写入 FT-AED 数据集和真实评估结果。
+- 如果本地存在 FT-AED 切片 manifest，则一并写入 FT-AED 数据集和真实评估结果；
+- 如果本地存在广州城市速度切片 manifest，则一并写入广州数据集和真实评估结果；
+- 如果本地存在宣城出行轨迹切片 manifest，则一并写入宣城数据集和真实评估结果。
 
 ## 换电脑后的最短恢复路径
 
@@ -133,6 +144,8 @@ python3 -m pip install -e .
 
 ```bash
 python3 scripts/prepare_ft_aed_dataset.py
+python3 scripts/prepare_guangzhou_speed_dataset.py
+python3 scripts/prepare_xuancheng_trip_dataset.py
 ```
 
 3. 初始化本地数据库：
