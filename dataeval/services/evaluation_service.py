@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 from typing import Any
 
@@ -62,7 +63,7 @@ def sync_operator_registry(conn) -> None:
 
 def platform_payload(conn) -> dict[str, Any]:
     latest = repository.latest_report(conn)
-    datasets = repository.list_datasets(conn)
+    datasets = [_augment_dataset_preview(item) for item in repository.list_datasets(conn)]
     reports = repository.list_reports(conn)
     tasks = repository.list_tasks(conn)
     operators = repository.list_operators(conn)
@@ -73,3 +74,45 @@ def platform_payload(conn) -> dict[str, Any]:
         "tasks": tasks,
         "operators": operators,
     }
+
+
+def _augment_dataset_preview(dataset: dict[str, Any]) -> dict[str, Any]:
+    manifest_path = dataset.get("manifest_path")
+    if not manifest_path:
+        return dataset
+
+    try:
+        manifest, base_dir = load_manifest(manifest_path)
+    except Exception:
+        return dataset
+
+    preview_rows: list[dict[str, str]] = []
+    preview_columns: list[str] = []
+    preview_source = ""
+
+    for file_spec in manifest.files:
+        rel_path = file_spec.get("path")
+        if not rel_path:
+            continue
+        path = (base_dir / rel_path).resolve()
+        fmt = file_spec.get("format", path.suffix.lstrip(".").lower())
+        if fmt != "csv" or not path.exists():
+            continue
+        try:
+            with path.open("r", encoding=file_spec.get("encoding", "utf-8"), newline="") as f:
+                reader = csv.DictReader(f)
+                preview_columns = reader.fieldnames or []
+                for row in reader:
+                    preview_rows.append({key: "" if value is None else str(value) for key, value in row.items()})
+                    if len(preview_rows) >= 5:
+                        break
+            preview_source = rel_path
+            break
+        except Exception:
+            continue
+
+    enriched = dict(dataset)
+    enriched["sample_preview"] = preview_rows
+    enriched["sample_preview_columns"] = preview_columns
+    enriched["sample_preview_source"] = preview_source
+    return enriched

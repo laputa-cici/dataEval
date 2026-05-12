@@ -25,6 +25,8 @@ class ApiStorageTest(unittest.TestCase):
                 self.assertEqual(len(platform["tasks"]), 1)
                 self.assertEqual(len(platform["operators"]), 30)
                 self.assertEqual(platform["latest_report"]["summary"]["指标总数"], 17)
+                self.assertIn("sample_preview", platform["datasets"][0])
+                self.assertGreater(len(platform["datasets"][0]["sample_preview"]), 0)
 
     def test_evaluation_api_accepts_selected_operator_ids(self):
         with tempfile.TemporaryDirectory() as tmpdir:

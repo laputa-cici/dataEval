@@ -474,16 +474,19 @@ function bindEvaluationControls() {
 }
 
 function bindOperatorModal() {
-  document.querySelector("#operator-tree").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-operator-id]");
-    if (!button) {
+  document.body.addEventListener("click", (event) => {
+    const openButton = event.target.closest("[data-operator-id]");
+    if (openButton) {
+      event.preventDefault();
+      showOperatorDetail(openButton.dataset.operatorId);
       return;
     }
-    showOperatorDetail(button.dataset.operatorId);
-  });
 
-  document.querySelectorAll("[data-close-operator-modal]").forEach((item) => {
-    item.addEventListener("click", closeOperatorDetail);
+    const closeButton = event.target.closest("[data-close-operator-modal]");
+    if (closeButton) {
+      event.preventDefault();
+      closeOperatorDetail();
+    }
   });
 
   document.addEventListener("keydown", (event) => {
@@ -701,6 +704,9 @@ function normalizeApiDataset(item, report = null) {
     highQualityCandidate: Boolean(item.high_quality_candidate),
     evaluatedAt: item.latest_generated_at,
     manifestPath: item.manifest_path ?? "",
+    samplePreview: item.sample_preview ?? [],
+    samplePreviewColumns: item.sample_preview_columns ?? [],
+    samplePreviewSource: item.sample_preview_source ?? "",
     detailSections: buildDatasetDetailSections({
       id: item.id,
       name: item.name,
@@ -711,6 +717,9 @@ function normalizeApiDataset(item, report = null) {
       riskLevel: item.latest_risk_level ?? "暂无评估",
       highQualityCandidate: Boolean(item.high_quality_candidate),
       manifestPath: item.manifest_path,
+      samplePreview: item.sample_preview ?? [],
+      samplePreviewColumns: item.sample_preview_columns ?? [],
+      samplePreviewSource: item.sample_preview_source ?? "",
       evaluatedAt: item.latest_generated_at
     }),
     dimensions: isLatestDataset
@@ -1020,6 +1029,7 @@ function renderDatasetDetail() {
       <div class="dataset-detail-sections">
         ${dataset.detailSections.map(renderDatasetDetailSection).join("")}
       </div>
+      ${renderDatasetSamplePreview(dataset)}
     </section>
     <div class="subpanel">
       <div class="subpanel-head">
@@ -1058,7 +1068,9 @@ function buildDatasetDetailSections(dataset) {
         ["样本量", dataset.sampleCount || "暂无"],
         ["Manifest 路径", dataset.manifestPath || "暂无"],
         ["获取方式", dataset.manifestPath ? "本地 manifest 驱动接入" : "待补充"],
-        ["数据格式", inferDatasetFormat(dataset.manifestPath)]
+        ["数据格式", inferDatasetFormat(dataset.manifestPath)],
+        ["样例来源", dataset.samplePreviewSource || "暂无"],
+        ["样例条数", dataset.samplePreview?.length ? `${dataset.samplePreview.length} 条` : "暂无"]
       ]
     },
     {
@@ -1071,6 +1083,52 @@ function buildDatasetDetailSections(dataset) {
       ]
     }
   ];
+}
+
+function renderDatasetSamplePreview(dataset) {
+  const rows = dataset.samplePreview ?? [];
+  const columns = dataset.samplePreviewColumns?.length ? dataset.samplePreviewColumns : rows[0] ? Object.keys(rows[0]) : [];
+  if (!rows.length || !columns.length) {
+    return `
+      <section class="dataset-info-section dataset-sample-section">
+        <div class="dataset-info-section-head">
+          <h4>样例展示</h4>
+        </div>
+        <div class="empty-block">
+          <strong>暂无样例数据</strong>
+          <p>当前数据集未返回可展示的样例行。</p>
+        </div>
+      </section>
+    `;
+  }
+
+  return `
+    <section class="dataset-info-section dataset-sample-section">
+      <div class="dataset-info-section-head">
+        <h4>样例展示</h4>
+      </div>
+      <div class="sample-table-wrap">
+        <table class="sample-table">
+          <thead>
+            <tr>
+              ${columns.map((column) => `<th>${escapeHtml(column)}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map(
+                (row) => `
+                  <tr>
+                    ${columns.map((column) => `<td>${escapeHtml(row[column] ?? "")}</td>`).join("")}
+                  </tr>
+                `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
 }
 
 function renderDatasetDetailSection(section) {
@@ -1690,15 +1748,23 @@ function showOperatorDetail(operatorId) {
   if (!detail) {
     return;
   }
+  const modal = document.querySelector("#operator-modal");
+  if (!modal) {
+    return;
+  }
   document.querySelector("#operator-modal-title").textContent = detail.operator.operator_name;
   document.querySelector("#operator-modal-body").innerHTML = renderOperatorDetail(detail);
-  document.querySelector("#operator-modal").classList.add("active");
-  document.querySelector("#operator-modal").setAttribute("aria-hidden", "false");
+  modal.classList.add("active");
+  modal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
 }
 
 function closeOperatorDetail() {
   const modal = document.querySelector("#operator-modal");
+  if (!modal) {
+    document.body.classList.remove("modal-open");
+    return;
+  }
   modal.classList.remove("active");
   modal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
@@ -2276,6 +2342,15 @@ function buildDatasetDisplayName(name) {
   }
 
   return `${compact.slice(0, 16)}…`;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 function formatDate(value) {
