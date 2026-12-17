@@ -18,6 +18,9 @@ class EvaluatorTest(unittest.TestCase):
         self.assertEqual(set(report.dimensions), {"documentation", "data_quality", "model_application"})
         self.assertEqual(len(report.indicators), 17)
         self.assertEqual(report.dimensions["documentation"]["name"], "说明文档指标")
+        self.assertEqual(report.profile_summary["样本数"], 12)
+        self.assertEqual(report.profile_summary["文件数"], 1)
+        self.assertEqual(report.profile_summary["可读文件数"], 1)
 
     def test_demo_evaluation_supports_operator_subset(self):
         manifest, base_dir = load_manifest("examples/sample_traffic_dataset/manifest.json")

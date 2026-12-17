@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from dataeval.core.models import DatasetManifest, EvaluationReport, OperatorResult
-from dataeval.core.profiler import profile_dataset
+from dataeval.core.profiler import profile_dataset, summarize_profile
 from dataeval.core.scoring import risk_level, weighted_average
 from dataeval.operators.registry import default_operators, selected_operators
 from dataeval.spec.quality_spec import DIMENSION_ORDER, DIMENSIONS, INDICATORS
@@ -40,6 +40,7 @@ def evaluate_manifest(manifest: DatasetManifest, base_dir, operator_ids: list[st
         dimensions=dimensions,
         indicators=[indicator for dimension in dimensions.values() for indicator in dimension["indicators"]],
         operator_results=[asdict(result) for result in results],
+        profile_summary=summarize_profile(profile),
         generated_at=datetime.now(timezone.utc).isoformat(),
     )
 

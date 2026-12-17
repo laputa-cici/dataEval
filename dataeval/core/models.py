@@ -42,4 +42,5 @@ class EvaluationReport:
     dimensions: dict[str, Any]
     indicators: list[dict[str, Any]]
     operator_results: list[dict[str, Any]]
-    generated_at: str
+    profile_summary: dict[str, Any] = field(default_factory=dict)
+    generated_at: str = ""

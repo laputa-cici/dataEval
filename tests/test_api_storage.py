@@ -59,6 +59,32 @@ class ApiStorageTest(unittest.TestCase):
                 self.assertEqual(response.status_code, 404)
                 self.assertEqual(response.json()["detail"], "暂无评估报告")
 
+    def test_dataset_manifest_and_profile_endpoints(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            app = create_app(Path(tmpdir) / "dataeval-test.db")
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/evaluations",
+                    json={"manifest_path": "examples/sample_traffic_dataset/manifest.json"},
+                )
+                self.assertEqual(response.status_code, 200)
+                dataset_id = response.json()["dataset"]["数据集ID"]
+
+                manifest_response = client.get(f"/api/datasets/{dataset_id}/manifest")
+                self.assertEqual(manifest_response.status_code, 200)
+                manifest_payload = manifest_response.json()
+                self.assertEqual(manifest_payload["manifest"]["dataset_id"], dataset_id)
+                self.assertIn("manifest_summary", manifest_payload)
+                self.assertGreater(manifest_payload["manifest_summary"]["文件数"], 0)
+
+                profile_response = client.get(f"/api/datasets/{dataset_id}/scan-profile")
+                self.assertEqual(profile_response.status_code, 200)
+                profile_payload = profile_response.json()
+                self.assertEqual(profile_payload["profile_summary"]["样本数"], 12)
+                self.assertEqual(profile_payload["profile_summary"]["文件数"], 1)
+                self.assertIn("profile", profile_payload)
+                self.assertIn("profile_summary", profile_payload)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -149,6 +149,30 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
     }
 
 
+
+def summarize_profile(profile: dict[str, Any]) -> dict[str, Any]:
+    missing_cell_count = sum(profile.get("missing_by_field", {}).values())
+    return {
+        "文件数": len(profile.get("files", [])),
+        "可读文件数": sum(1 for item in profile.get("files", []) if item.get("readable")),
+        "样本数": profile.get("sample_count", 0),
+        "字段数": len(profile.get("expected_fields", [])),
+        "必填字段数": len(profile.get("required_fields", [])),
+        "缺失字段数": missing_cell_count,
+        "重复样本数": profile.get("duplicate_rows", 0),
+        "重复率": profile.get("duplicate_rate", 0),
+        "标签类别数": len(profile.get("label_counts", {})),
+        "非法标签数": len(profile.get("invalid_labels", [])),
+        "类型违规数": len(profile.get("type_violations", [])),
+        "时间起点": profile.get("timestamp_min"),
+        "时间终点": profile.get("timestamp_max"),
+        "平均文本长度": profile.get("average_text_length", 0),
+        "平均文本Token数": profile.get("average_text_token_count", 0),
+        "文本Token数": profile.get("text_token_count", 0),
+        "唯一文本Token数": profile.get("unique_text_token_count", 0),
+    }
+
+
 def _parse_date(value: str) -> datetime | None:
     for fmt in ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%Y/%m/%d", "%Y/%m/%d %H:%M:%S"):
         try:
