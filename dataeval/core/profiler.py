@@ -4,7 +4,7 @@ import csv
 import hashlib
 import re
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +14,7 @@ from dataeval.core.models import DatasetManifest
 def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]:
     rows: list[dict[str, str]] = []
     file_profiles: list[dict[str, Any]] = []
+    traffic_records = []
 
     for file_spec in manifest.files:
         rel_path = file_spec["path"]
@@ -33,8 +34,10 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
         try:
             with path.open("r", encoding=file_spec.get("encoding", "utf-8"), newline="") as f:
                 reader = csv.DictReader(f)
-                file_rows = [dict(row) for row in reader]
+                file_rows = [{key: item for key, item in row.items() if key is not None} for row in reader]
                 rows.extend(file_rows)
+                if manifest.expectations.get("traffic"):
+                    traffic_records.extend((rel_path, index, row) for index, row in enumerate(file_rows, 1))
                 file_profiles.append(
                     {
                         "path": rel_path,
@@ -118,7 +121,7 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
                 invalid_rows.append({"row": idx, "missing_required": missing_required})
 
     duplicate_rows = sum(count - 1 for count in duplicate_counter.values() if count > 1)
-    parsed_timestamps = [_parse_date(value) for value in timestamp_values]
+    parsed_timestamps = [parse_timestamp(value) for value in timestamp_values]
     parsed_timestamps = [value for value in parsed_timestamps if value is not None]
 
     return {
@@ -142,6 +145,7 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
         "timestamp_max": max(parsed_timestamps).isoformat() if parsed_timestamps else None,
         "rows_preview": rows[:20],
         "rows_for_analysis": rows[:1000],
+        "traffic_records": traffic_records,
         "average_text_length": sum(text_lengths) / len(text_lengths) if text_lengths else 0,
         "text_token_count": sum(text_token_counts),
         "unique_text_token_count": len(text_tokens),
@@ -149,8 +153,38 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
     }
 
 
-def _parse_date(value: str) -> datetime | None:
-    for fmt in ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%Y/%m/%d", "%Y/%m/%d %H:%M:%S"):
+
+def summarize_profile(profile: dict[str, Any]) -> dict[str, Any]:
+    missing_cell_count = sum(profile.get("missing_by_field", {}).values())
+    return {
+        "文件数": len(profile.get("files", [])),
+        "可读文件数": sum(1 for item in profile.get("files", []) if item.get("readable")),
+        "样本数": profile.get("sample_count", 0),
+        "字段数": len(profile.get("expected_fields", [])),
+        "必填字段数": len(profile.get("required_fields", [])),
+        "缺失字段数": missing_cell_count,
+        "重复样本数": profile.get("duplicate_rows", 0),
+        "重复率": profile.get("duplicate_rate", 0),
+        "标签类别数": len(profile.get("label_counts", {})),
+        "非法标签数": len(profile.get("invalid_labels", [])),
+        "类型违规数": len(profile.get("type_violations", [])),
+        "时间起点": profile.get("timestamp_min"),
+        "时间终点": profile.get("timestamp_max"),
+        "平均文本长度": profile.get("average_text_length", 0),
+        "平均文本Token数": profile.get("average_text_token_count", 0),
+        "文本Token数": profile.get("text_token_count", 0),
+        "唯一文本Token数": profile.get("unique_text_token_count", 0),
+    }
+
+
+def parse_timestamp(value: str) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        parsed = None
+    if parsed is not None:
+        return parsed.astimezone(timezone.utc).replace(tzinfo=None) if parsed.tzinfo else parsed
+    for fmt in ("%Y/%m/%d", "%Y/%m/%d %H:%M:%S"):
         try:
             return datetime.strptime(value, fmt)
         except ValueError:
@@ -163,7 +197,7 @@ def _matches_type(value: str, expected_type: str) -> bool:
     if normalized in {"string", "text", "category"}:
         return True
     if normalized in {"date", "datetime", "timestamp"}:
-        return _parse_date(value) is not None
+        return parse_timestamp(value) is not None
     if normalized in {"integer", "int"}:
         return bool(re.fullmatch(r"[-+]?\d+", value))
     if normalized in {"number", "float", "double"}:

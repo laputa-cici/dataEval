@@ -1,7 +1,58 @@
 const apiBasePath = `${window.location.origin}/api`;
 const platformApiPath = `${apiBasePath}/platform`;
 const evaluationApiPath = `${apiBasePath}/evaluations`;
+const datasetManifestApiPath = (datasetId) => `${apiBasePath}/datasets/${encodeURIComponent(datasetId)}/manifest`;
+const datasetProfileApiPath = (datasetId) => `${apiBasePath}/datasets/${encodeURIComponent(datasetId)}/scan-profile`;
 const reportFallbackPaths = ["../reports/ft-aed-real-report.json", "../reports/latest-report.json"];
+
+const fallbackSupportedDatasetTypes = [
+  {
+    id: "csv_traffic_table",
+    name: "交通结构化表格数据",
+    formats: ["CSV"],
+    status: "已支持",
+    scope: "速度、流量、事件、轨迹切片、OD 统计等表格型交通数据。",
+    evaluation_mode: "Manifest 登记 + CSV 扫描画像 + 已接入质量算子",
+    notes: "当前自动化评估主路径。"
+  },
+  {
+    id: "manifest_json",
+    name: "数据集清单",
+    formats: ["Manifest JSON"],
+    status: "已支持",
+    scope: "描述数据文件、Schema、标签、期望阈值和说明文档的接入清单。",
+    evaluation_mode: "作为评估入口和治理元数据来源",
+    notes: "所有已登记数据集均通过 manifest_path 定位清单并驱动扫描。"
+  },
+  {
+    id: "json_geojson_traffic",
+    name: "交通记录 JSON / GeoJSON",
+    formats: ["JSON", "GeoJSON"],
+    status: "规划中",
+    scope: "路网、设施、空间事件、轨迹点序列等半结构化交通数据。",
+    evaluation_mode: "待接入 reader 后复用 Schema、空间字段和时序一致性检测。",
+    notes: "目前可登记清单，自动扫描画像暂未作为主路径开放。"
+  },
+  {
+    id: "vision_dataset",
+    name: "交通视觉数据",
+    formats: ["Image", "Video", "COCO", "YOLO"],
+    status: "待接入专用画像",
+    scope: "交通监控图片、视频片段、目标检测/分割/跟踪标注数据。",
+    evaluation_mode: "平台可管理，质量评估需补充视觉样本、标注和场景覆盖画像。",
+    notes: "建议后续与交通视觉数据平台的数据接入能力协同建设。"
+  }
+];
+
+const fallbackTrafficDomainSpec = {
+  title: "交通领域数据质量评估扩展体系",
+  subtitle: "在国家高质量数据集评测规范基础上，面向交通运行、时空轨迹、安全事件和模型应用增加行业指标。",
+  positioning: "国家规范 3 大类 17 项指标仍作为底座；交通扩展指标用于增强行业解释力、演示表达和后续算子研发路线。",
+  version: "traffic-quality-extension-0.1",
+  status: "规则体系已制定，部分算子进入规则化设计阶段",
+  dimensions: []
+};
+
 
 const riskClass = {
   优秀: "excellent",
@@ -12,6 +63,7 @@ const riskClass = {
 };
 
 const pageMeta = {
+  traffic: {title: "交通专项评估"},
   overview: {
     title: "总览",
     subtitle: "展示系统概况、统计信息和当前可用数据状态。"
@@ -395,7 +447,9 @@ const state = {
   operatorQuery: "",
   evaluationManifestPath: "",
   selectedOperatorIds: [],
-  evaluationRun: null
+  evaluationRun: null,
+  datasetDetailAssets: {},
+  reportDetails: new Map()
 };
 
 bindNavigation();
@@ -453,6 +507,7 @@ function bindEvaluationControls() {
 
   document.querySelector("#evaluation-manifest-path").addEventListener("input", (event) => {
     state.evaluationManifestPath = event.target.value;
+    renderEvaluationSelectionPreview();
     renderEvaluationActionState();
   });
 
@@ -578,18 +633,7 @@ function buildPlatformData(report, apiPayload = null, meta = {}) {
     highQualityCandidate: report.summary["高质量候选"],
     evaluatedAt: report.generated_at,
     manifestPath: "",
-    detailSections: buildDatasetDetailSections({
-      id: report.dataset["数据集ID"],
-      name: report.dataset["名称"],
-      domain: report.dataset["领域"],
-      type: report.dataset["类型"],
-      sampleCount: report.summary["样本数"],
-      finalScore: report.summary["总评分"],
-      riskLevel: report.summary["风险等级"],
-      highQualityCandidate: report.summary["高质量候选"],
-      manifestPath: "",
-      evaluatedAt: report.generated_at
-    }),
+    detailSections: [],
     dimensions: Object.values(report.dimensions).map((dimension) => ({
       name: dimension.name,
       score: dimension.score,
@@ -653,6 +697,8 @@ function buildPlatformData(report, apiPayload = null, meta = {}) {
     tasks,
     apiAvailable: Boolean(meta.apiAvailable),
     dataSource: meta.dataSource ?? "report",
+    supportedDatasetTypes: normalizeSupportedDatasetTypes(apiPayload),
+    trafficDomainSpec: normalizeTrafficDomainSpec(apiPayload),
     stats: {
       datasetCount: apiDatasets?.length ?? 1,
       resultCount: apiResults?.length ?? results.length,
@@ -677,6 +723,8 @@ function buildEmptyPlatformData(apiPayload = null, meta = {}) {
     tasks,
     apiAvailable: Boolean(meta.apiAvailable),
     dataSource: meta.dataSource ?? "report",
+    supportedDatasetTypes: normalizeSupportedDatasetTypes(apiPayload),
+    trafficDomainSpec: normalizeTrafficDomainSpec(apiPayload),
     stats: {
       datasetCount: apiPayload?.datasets?.length ?? 0,
       resultCount: apiPayload?.reports?.length ?? 0,
@@ -707,21 +755,7 @@ function normalizeApiDataset(item, report = null) {
     samplePreview: item.sample_preview ?? [],
     samplePreviewColumns: item.sample_preview_columns ?? [],
     samplePreviewSource: item.sample_preview_source ?? "",
-    detailSections: buildDatasetDetailSections({
-      id: item.id,
-      name: item.name,
-      domain: item.domain,
-      type: item.dataset_type,
-      sampleCount: isLatestDataset ? report.summary["样本数"] : "暂无",
-      finalScore: item.latest_score == null ? "暂无" : Number(item.latest_score).toFixed(1),
-      riskLevel: item.latest_risk_level ?? "暂无评估",
-      highQualityCandidate: Boolean(item.high_quality_candidate),
-      manifestPath: item.manifest_path,
-      samplePreview: item.sample_preview ?? [],
-      samplePreviewColumns: item.sample_preview_columns ?? [],
-      samplePreviewSource: item.sample_preview_source ?? "",
-      evaluatedAt: item.latest_generated_at
-    }),
+    detailSections: [],
     dimensions: isLatestDataset
       ? Object.values(report.dimensions).map((dimension) => ({
           name: dimension.name,
@@ -793,15 +827,20 @@ function switchPage(page) {
   if (!pageMeta[page]) {
     page = "overview";
   }
+  const previous = state.currentPage;
   state.currentPage = page;
   writeStoredPage(page);
   const navPage = resolveNavPage(page);
   document.querySelectorAll(".nav-item").forEach((button) => {
     button.classList.toggle("active", button.dataset.page === navPage);
+    if (button.dataset.page === navPage) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
   document.querySelectorAll(".page").forEach((section) => {
     section.classList.toggle("active", section.id === `page-${page}`);
   });
+  if (previous !== page) window.scrollTo(0, 0);
+  if (page === "traffic" && state.platform) openTrafficDesk();
 }
 
 function resolveNavPage(page) {
@@ -818,6 +857,7 @@ function resolveNavPage(page) {
 }
 
 function readStoredPage() {
+  if (window.location.hash === "#traffic") return "traffic";
   const stored = window.localStorage.getItem(pageStorageKey);
   return pageMeta[stored] ? stored : "overview";
 }
@@ -826,9 +866,187 @@ function writeStoredPage(page) {
   window.localStorage.setItem(pageStorageKey, page);
 }
 
+
+function normalizeSupportedDatasetTypes(apiPayload) {
+  return apiPayload?.supported_dataset_types?.length
+    ? apiPayload.supported_dataset_types
+    : fallbackSupportedDatasetTypes;
+}
+
+function normalizeTrafficDomainSpec(apiPayload) {
+  if (apiPayload?.traffic_domain_spec?.dimensions?.length) {
+    return apiPayload.traffic_domain_spec;
+  }
+  return fallbackTrafficDomainSpec;
+}
+
+function trafficDomainStats() {
+  const spec = state.platform?.trafficDomainSpec ?? fallbackTrafficDomainSpec;
+  const dimensions = spec.dimensions ?? [];
+  const indicators = dimensions.flatMap((dimension) => dimension.indicators ?? []);
+  const operators = indicators.flatMap((indicator) => indicator.operators ?? []);
+  const supportedTypes = state.platform?.supportedDatasetTypes ?? fallbackSupportedDatasetTypes;
+  return {
+    dimensionCount: dimensions.length,
+    indicatorCount: indicators.length,
+    operatorCount: operators.length,
+    implementedCount: operators.filter((item) => item.status === "已实现").length,
+    supportedTypeCount: supportedTypes.filter((item) => item.status === "已支持").length,
+    totalTypeCount: supportedTypes.length,
+    ruleReadyCount: operators.filter((item) => item.status === "规则化设计").length,
+  };
+}
+
+function renderSupportedDatasetTypesPanel() {
+  const types = state.platform.supportedDatasetTypes ?? [];
+  return `
+    <section class="panel support-type-panel" id="dataset-supported-types">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">评估支持范围</p>
+          <h2>当前支持的数据集类型</h2>
+        </div>
+        <span class="support-type-note">当前自动化评估主路径：Manifest + CSV</span>
+      </div>
+      <div class="support-type-grid">
+        ${types.map(renderSupportedDatasetTypeCard).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderSupportedDatasetTypeCard(item) {
+  const statusClass = item.status === "已支持" ? "supported" : item.status.includes("待接入") ? "partial" : "planned";
+  return `
+    <article class="support-type-card">
+      <div class="support-type-card-head">
+        <strong>${escapeHtml(item.name)}</strong>
+        <span class="support-status ${statusClass}">${escapeHtml(item.status)}</span>
+      </div>
+      <div class="support-format-row">
+        ${(item.formats ?? []).map((format) => `<span>${escapeHtml(format)}</span>`).join("")}
+      </div>
+      <p>${escapeHtml(item.scope)}</p>
+      <em>${escapeHtml(item.evaluation_mode)}</em>
+    </article>
+  `;
+}
+
+function renderDatasetSupportPanel() {
+  const listRoot = document.querySelector("#dataset-list");
+  if (!listRoot) {
+    return;
+  }
+  const panel = listRoot.closest(".panel");
+  if (!panel) {
+    return;
+  }
+  let root = document.querySelector("#dataset-supported-types-host");
+  if (!root) {
+    root = document.createElement("div");
+    root.id = "dataset-supported-types-host";
+    panel.insertAdjacentElement("beforebegin", root);
+  }
+  root.innerHTML = renderSupportedDatasetTypesPanel();
+}
+
+function renderTrafficDomainSpecPanel() {
+  const spec = state.platform.trafficDomainSpec;
+  const stats = trafficDomainStats();
+  const dimensions = spec.dimensions ?? [];
+  return `
+    <section class="traffic-spec-panel operator-system-card operator-system-card--traffic">
+      <div class="operator-section-kicker">
+        <span>交通领域扩展</span>
+        <strong>面向交通数据治理的专项算子库</strong>
+      </div>
+      <div class="traffic-spec-head">
+        <div>
+          <p class="eyebrow">Traffic Quality Extension</p>
+          <h2>${escapeHtml(spec.title)}</h2>
+          <p>${escapeHtml(spec.positioning)}</p>
+        </div>
+        <div class="traffic-spec-kpis">
+          <span><strong>${stats.dimensionCount}</strong> 维度</span>
+          <span><strong>${stats.indicatorCount}</strong> 指标</span>
+          <span><strong>${stats.operatorCount}</strong> 算子</span>
+        </div>
+      </div>
+      <div class="traffic-spec-dimensions">
+        ${dimensions.map(renderTrafficDomainDimension).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderTrafficDomainDimension(dimension) {
+  const indicators = dimension.indicators ?? [];
+  const operators = indicators.flatMap((indicator) => indicator.operators ?? []);
+  const readyCount = operators.filter((operator) => operator.status === "规则化设计").length;
+  return `
+    <article class="traffic-spec-dimension">
+      <div class="traffic-spec-dimension-head">
+        <div>
+          <span>${escapeHtml(dimension.id)}</span>
+          <strong>${escapeHtml(dimension.name)}</strong>
+          <p>${escapeHtml(dimension.description)}</p>
+        </div>
+        <em>${indicators.length} 项指标 · ${readyCount}/${operators.length} 规则化</em>
+      </div>
+      <div class="traffic-spec-indicators">
+        ${indicators.map(renderTrafficDomainIndicator).join("")}
+      </div>
+    </article>
+  `;
+}
+
+function renderTrafficDomainIndicator(indicator) {
+  const operators = indicator.operators ?? [];
+  return `
+    <div class="traffic-spec-indicator">
+      <div class="traffic-spec-indicator-title">
+        <span>${escapeHtml(indicator.id)}</span>
+        <strong>${escapeHtml(indicator.name)}</strong>
+      </div>
+      <p>${escapeHtml(indicator.definition)}</p>
+      <div class="traffic-operator-list">
+        ${operators.map(renderTrafficDomainOperator).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderTrafficDomainOperator(operator) {
+  const statusClass = ["规则化设计", "已实现"].includes(operator.status) ? "rule-ready" : "planned";
+  return `
+    <div class="traffic-operator-row">
+      <div>
+        <span class="traffic-operator-id">${escapeHtml(operator.id)}</span>
+        <strong>${escapeHtml(operator.name)}</strong>
+        <p>${escapeHtml(operator.method)}</p>
+      </div>
+      <span class="traffic-operator-status ${statusClass}">${escapeHtml(operator.status)}</span>
+    </div>
+  `;
+}
+
 function renderOverview() {
   const { stats, datasets, report } = state.platform;
-  renderOverviewHero();
+  const traffic = trafficDomainStats();
+  document.querySelector("#overview-hero").innerHTML = `
+    <div class="workspace-hero-content">
+      <p class="eyebrow">dataEval</p>
+      <h1>交通数据集质量评估</h1>
+      <p>核查数据能否用于业务分析和模型训练，按规则找出可复核的问题记录。</p>
+      <div class="hero-actions">
+        <button class="desk-primary" type="button" data-page="traffic">查看交通专项</button>
+        <button class="desk-secondary" type="button" data-page="evaluation">发起自动化评估</button>
+      </div>
+    </div>
+    <dl class="workspace-hero-numbers">
+      <div><dt>通用指标</dt><dd>17</dd></div>
+      <div><dt>可执行交通算子</dt><dd>${traffic.implementedCount}</dd></div>
+    </dl>`;
   const statItems = [
     ["数据集数量", String(stats.datasetCount)],
     ["评估结果数量", String(stats.resultCount)],
@@ -866,98 +1084,28 @@ function renderOverview() {
       `
     )
     .join("");
-}
 
-function renderOverviewHero() {
-  const root = document.querySelector("#overview-hero");
-  const { report, datasets, stats, tasks } = state.platform;
-  const latestDataset = datasets[0];
-
-  if (!report) {
-    root.innerHTML = `
-      <div class="hero-primary">
-        <p class="eyebrow">质量态势总览</p>
-        <h2>当前还没有可展示的评估结果</h2>
-        <p>启动一次自动化评估后，这里会展示总评分、风险等级、维度得分和任务运行态势。</p>
-      </div>
-      <div class="hero-side-panel">
-        <div class="hero-side-card">
-          <span>当前状态</span>
-          <strong>等待评估</strong>
-          <p>可先前往“自动化评估”页面，用 manifest 路径发起首轮评估。</p>
-        </div>
-      </div>
-    `;
-    return;
+  const source = document.querySelector("#overview-stats");
+  let trafficOffer = document.querySelector("#traffic-domain-overview");
+  if (!trafficOffer) {
+    trafficOffer = document.createElement("section");
+    trafficOffer.id = "traffic-domain-overview";
+    source.insertAdjacentElement("afterend", trafficOffer);
   }
-
-  const dimensionCards = Object.values(report.dimensions)
-    .map(
-      (dimension) => `
-        <div class="dimension-score-card">
-          <span>${dimension.name}</span>
-          <strong>${dimension.score.toFixed(1)}</strong>
-          <em>${dimension.covered_indicator_count}/${dimension.indicator_count} 项</em>
-        </div>
-      `
-    )
-    .join("");
-
-  const recentTasks = tasks.slice(0, 2)
-    .map(
-      (task) => `
-        <div class="hero-task-row">
-          <div>
-            <span>${task.datasetName}</span>
-            <strong>${task.status}</strong>
-          </div>
-          <em>${formatDate(task.finishedAt || task.createdAt)}</em>
-        </div>
-      `
-    )
-    .join("");
-
-  root.innerHTML = `
-    <div class="hero-primary">
-      <p class="eyebrow">质量态势总览</p>
-      <h2>${latestDataset?.displayName ?? buildDatasetDisplayName(report.dataset["名称"])}</h2>
-      <p>围绕《高质量数据集 质量评测规范》的三大类、十七项指标，持续跟踪当前数据集的质量成熟度、风险态势和算子覆盖情况。</p>
-      <div class="hero-kpis">
-        <div class="hero-kpi-card">
-          <span>最近评估时间</span>
-          <strong>${formatDate(report.generated_at)}</strong>
-        </div>
-        <div class="hero-kpi-card">
-          <span>最近任务数</span>
-          <strong>${stats.taskCount}</strong>
-        </div>
-        <div class="hero-kpi-card">
-          <span>已接入算子</span>
-          <strong>${stats.implementedOperatorCount}</strong>
-        </div>
-      </div>
-      <div class="hero-dimension-strip">${dimensionCards}</div>
-    </div>
-    <div class="hero-side-panel">
-      <div class="hero-score-panel">
-        <span>当前总评分</span>
-        <strong>${report.summary["总评分"].toFixed(1)}</strong>
-        <em>${report.summary["风险等级"]}</em>
-        <p>${report.summary["高质量候选"] ? "已满足高质量候选门槛，可作为优先展示对象。" : "尚未达到高质量候选门槛，建议继续优化低分指标。"}</p>
-      </div>
-      <div class="hero-side-card">
-        <span>任务快照</span>
-        <strong>${tasks.length ? "最近执行记录" : "暂无任务记录"}</strong>
-        <div class="hero-task-list">
-          ${recentTasks || `<p>当前还没有更多任务记录。</p>`}
-        </div>
-      </div>
-    </div>
-  `;
+  trafficOffer.className = "traffic-overview";
+  trafficOffer.innerHTML = `
+    <header><h2>交通专项检查什么</h2><button type="button" class="desk-link" data-page="traffic">打开案例 →</button></header>
+    <div class="traffic-overview-list">
+      <article><h3>运行监测</h3><p>缺哪些路段，数据在哪个时段断档，速度和流量是否越界。</p></article>
+      <article><h3>行程分析</h3><p>经纬度是否合理，里程和用时能否反推出合理的速度。</p></article>
+      <article><h3>事件台账</h3><p>事件类型是否合规，时间、路段和来源能否追溯。</p></article>
+      <article><h3>模型训练</h3><p>训练集和验证集按时间切分后，是否仍有交叉。</p></article>
+    </div>`;
 }
 
 function renderDatasetPage() {
   renderDatasetList();
+  renderDatasetSupportPanel();
 }
 
 function renderDatasetList() {
@@ -998,6 +1146,7 @@ function renderDatasetList() {
   });
 }
 
+
 function renderDatasetDetail() {
   const root = document.querySelector("#dataset-detail");
   const dataset = state.platform.datasets.find((item) => item.id === state.selectedDatasetId);
@@ -1006,156 +1155,576 @@ function renderDatasetDetail() {
     return;
   }
 
+  const detailState = ensureDatasetDetailState(dataset.id);
   root.innerHTML = `
-    <section class="dataset-detail-overview">
-      <div class="dataset-detail-header">
-        <div>
-          <p class="eyebrow">数据集详情</p>
-          <h3>${dataset.displayName}</h3>
-          ${dataset.displayName !== dataset.name ? `<p class="dataset-detail-fullname">${dataset.name}</p>` : ""}
-          <p>${dataset.domain} · ${dataset.type}</p>
-        </div>
-        <div class="dataset-detail-kpis">
-          <div class="dataset-kpi-card">
-            <span>样本量</span>
-            <strong>${dataset.sampleCount || "暂无"}</strong>
-          </div>
-          <div class="dataset-kpi-card">
-            <span>最近评分</span>
-            <strong>${dataset.finalScore == null ? "暂无" : Number(dataset.finalScore).toFixed(1)}</strong>
-          </div>
-        </div>
-      </div>
-      <div class="dataset-detail-sections">
-        ${dataset.detailSections.map(renderDatasetDetailSection).join("")}
-      </div>
-      ${renderDatasetSamplePreview(dataset)}
+    <section class="detail-page-panel dataset-detail-shell">
+      ${renderDatasetOverview(dataset)}
     </section>
-    <div class="subpanel">
-      <div class="subpanel-head">
-        <h3>大类得分概览</h3>
+    <section class="detail-page-panel">
+      ${renderDatasetAccessInfo(dataset, detailState)}
+    </section>
+    <section class="detail-page-panel">
+      ${renderDatasetManifestPanel(dataset, detailState)}
+    </section>
+    <section class="detail-page-panel">
+      ${renderDatasetProfilePanel(dataset, detailState)}
+    </section>
+    <section class="detail-page-panel">
+      ${renderDatasetSampleAndScorePanel(dataset)}
+    </section>
+  `;
+
+  if (detailState.status === "idle" && dataset.manifestPath) {
+    loadDatasetDetailAssets(dataset);
+  }
+}
+
+function ensureDatasetDetailState(datasetId) {
+  if (!state.datasetDetailAssets[datasetId]) {
+    state.datasetDetailAssets[datasetId] = {
+      status: "idle",
+      manifestPayload: null,
+      profilePayload: null,
+      error: "",
+      requestId: 0
+    };
+  }
+  return state.datasetDetailAssets[datasetId];
+}
+
+function loadDatasetDetailAssets(dataset) {
+  if (!dataset.manifestPath) {
+    const entry = ensureDatasetDetailState(dataset.id);
+    entry.status = "empty";
+    entry.error = "当前数据集未配置 Manifest 路径。";
+    return;
+  }
+
+  const entry = ensureDatasetDetailState(dataset.id);
+  if (entry.status === "loading" || entry.status === "ready") {
+    return;
+  }
+
+  const requestId = entry.requestId + 1;
+  entry.requestId = requestId;
+  entry.status = "loading";
+  entry.error = "";
+  renderDatasetDetail();
+
+  const manifestPromise = fetchJson(datasetManifestApiPath(dataset.id))
+    .then((manifestPayload) => {
+      const current = ensureDatasetDetailState(dataset.id);
+      if (current.requestId !== requestId) {
+        return;
+      }
+      current.manifestPayload = manifestPayload;
+      current.error = "";
+      if (current.profilePayload) {
+        current.status = "ready";
+      }
+      renderDatasetDetail();
+    })
+    .catch((error) => {
+      const current = ensureDatasetDetailState(dataset.id);
+      if (current.requestId !== requestId) {
+        return;
+      }
+      current.status = "error";
+      current.error = `数据集清单加载失败：${error.message || "加载失败"}`;
+      renderDatasetDetail();
+    });
+
+  const profilePromise = fetchJson(datasetProfileApiPath(dataset.id))
+    .then((profilePayload) => {
+      const current = ensureDatasetDetailState(dataset.id);
+      if (current.requestId !== requestId) {
+        return;
+      }
+      current.profilePayload = profilePayload;
+      current.error = "";
+      if (current.manifestPayload) {
+        current.status = "ready";
+      }
+      renderDatasetDetail();
+    })
+    .catch((error) => {
+      const current = ensureDatasetDetailState(dataset.id);
+      if (current.requestId !== requestId) {
+        return;
+      }
+      current.status = "error";
+      current.error = `数据扫描画像加载失败：${error.message || "加载失败"}`;
+      renderDatasetDetail();
+    });
+
+  Promise.allSettled([manifestPromise, profilePromise]).then(() => {
+    const current = ensureDatasetDetailState(dataset.id);
+    if (current.requestId !== requestId) {
+      return;
+    }
+    if (current.manifestPayload && current.profilePayload) {
+      current.status = "ready";
+    } else if (current.status !== "error") {
+      current.status = current.manifestPayload || current.profilePayload ? "loading" : "error";
+    }
+    renderDatasetDetail();
+  });
+}
+
+function fetchJson(path) {
+  return fetch(path).then((response) => {
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return response.json();
+  });
+}
+
+function renderDatasetOverview(dataset) {
+  const scoreText = dataset.finalScore == null ? "暂无" : `${Number(dataset.finalScore).toFixed(1)} 分`;
+  const riskText = dataset.riskLevel ?? "暂无风险等级";
+  const candidateText = dataset.highQualityCandidate ? "高质量候选" : dataset.finalScore == null ? "待评估" : "已完成评估";
+  const latestText = dataset.evaluatedAt ? formatDate(dataset.evaluatedAt) : "暂无评估记录";
+  const supportText = dataset.manifestPath ? "Manifest 已登记" : "Manifest 待补充";
+  const items = [
+    { label: "样本量", value: dataset.sampleCount || "暂无", note: "当前接入数据的样本规模" },
+    { label: "最近评分", value: scoreText, note: "最近一次评估的总评分" },
+    { label: "风险等级", value: riskText, note: "最近一次评估对应的风险状态" },
+    { label: "接入状态", value: supportText, note: "是否已登记数据集清单" },
+    { label: "最近评估", value: latestText, note: "最近一次入库时间" }
+  ];
+
+  return `
+    <div class="dataset-detail-hero">
+      <div class="dataset-detail-hero-copy">
+        <p class="eyebrow">数据集详情</p>
+        <h2>${escapeHtml(dataset.displayName)}</h2>
+        ${dataset.displayName !== dataset.name ? `<p class="dataset-detail-fullname">${escapeHtml(dataset.name)}</p>` : ""}
+        <div class="dataset-detail-tags">
+          <span>${escapeHtml(dataset.domain || "暂无领域")}</span>
+          <span>${escapeHtml(dataset.type || "暂无类型")}</span>
+          <span>${escapeHtml(candidateText)}</span>
+        </div>
+        <p class="dataset-detail-hero-meta">优先展示数据集身份、质量状态与接入情况，再向下查看清单、扫描画像、样例和评分依据。</p>
       </div>
-      <div class="summary-list">
-        ${dataset.dimensions
-          .map(
-            (dimension) => `
-              <div class="summary-row">
-                <span>${dimension.name}</span>
-                <strong>${dimension.score.toFixed(1)} 分 · ${dimension.covered}</strong>
-              </div>
-            `
-          )
-          .join("")}
+      <div class="dataset-detail-hero-badge dataset-quality-badge">
+        <span>当前质量状态</span>
+        <strong>${escapeHtml(scoreText)}</strong>
+        <p>${escapeHtml(riskText)} · ${escapeHtml(candidateText)}</p>
       </div>
+    </div>
+    <div class="dataset-detail-focus-strip">
+      <div>
+        <span>数据集 ID</span>
+        <strong>${escapeHtml(dataset.id)}</strong>
+      </div>
+      <div>
+        <span>Manifest</span>
+        <strong>${escapeHtml(dataset.manifestPath || "未登记")}</strong>
+      </div>
+      <div>
+        <span>最近评估</span>
+        <strong>${escapeHtml(latestText)}</strong>
+      </div>
+    </div>
+    <div class="detail-metric-grid detail-metric-grid--overview">
+      ${items
+        .map(
+          (item) => `
+            <article class="detail-metric-card">
+              <span>${escapeHtml(item.label)}</span>
+              <strong>${escapeHtml(String(item.value))}</strong>
+              <p>${escapeHtml(item.note)}</p>
+            </article>
+          `
+        )
+        .join("")}
     </div>
   `;
 }
 
-function buildDatasetDetailSections(dataset) {
-  return [
-    {
-      title: "基础信息",
-      items: [
-        ["数据集 ID", dataset.id],
-        ["数据集名称", dataset.name],
-        ["所属领域", dataset.domain],
-        ["数据类型", dataset.type]
-      ]
-    },
-    {
-      title: "接入与规模",
-      items: [
-        ["样本量", dataset.sampleCount || "暂无"],
-        ["Manifest 路径", dataset.manifestPath || "暂无"],
-        ["获取方式", dataset.manifestPath ? "本地 manifest 驱动接入" : "待补充"],
-        ["数据格式", inferDatasetFormat(dataset.manifestPath)],
-        ["样例来源", dataset.samplePreviewSource || "暂无"],
-        ["样例条数", dataset.samplePreview?.length ? `${dataset.samplePreview.length} 条` : "暂无"]
-      ]
-    },
-    {
-      title: "评估状态",
-      items: [
-        ["最近评分", dataset.finalScore == null ? "暂无" : Number(dataset.finalScore).toFixed(1)],
-        ["风险等级", dataset.riskLevel ?? "暂无评估"],
-        ["高质量候选", dataset.highQualityCandidate ? "是" : "否"],
-        ["最近评估时间", dataset.evaluatedAt ? formatDate(dataset.evaluatedAt) : "暂无"]
-      ]
-    }
-  ];
+function renderDatasetAccessInfo(dataset, detailState) {
+  const manifest = detailState.manifestPayload?.manifest ?? null;
+  const manifestSummary = detailState.manifestPayload?.manifest_summary ?? buildManifestSummary(manifest);
+  const manifestPath = dataset.manifestPath || detailState.manifestPayload?.manifest_path || "暂无";
+  const sampleSource = dataset.samplePreviewSource || (manifest?.files?.[0]?.path ?? "暂无");
+  const formatLabel = manifest ? describeDatasetFormat(manifest) : inferDatasetFormat(manifestPath);
+  const accessMode = dataset.manifestPath ? "Manifest 驱动接入" : "待补充";
+
+  return `
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">接入信息</p>
+        <h3>数据接入与登记信息</h3>
+        <p class="section-lead">这里只展示数据集的登记、路径和接入方式，避免与后面的清单和画像重复。</p>
+      </div>
+      <span class="section-status ${detailState.status === "ready" ? "is-ready" : detailState.status === "loading" ? "is-loading" : detailState.status === "error" ? "is-error" : ""}">
+        ${detailState.status === "ready" ? "已加载清单与画像" : detailState.status === "loading" ? "正在加载" : detailState.status === "error" ? "加载失败" : "等待加载"}
+      </span>
+    </div>
+    <div class="detail-grid detail-grid--access">
+      <div class="detail-item"><span>数据集 ID</span><strong>${escapeHtml(dataset.id)}</strong></div>
+      <div class="detail-item"><span>Manifest 路径</span><strong>${escapeHtml(manifestPath)}</strong></div>
+      <div class="detail-item"><span>数据格式</span><strong>${escapeHtml(formatLabel)}</strong></div>
+      <div class="detail-item"><span>样例来源</span><strong>${escapeHtml(sampleSource)}</strong></div>
+      <div class="detail-item"><span>接入方式</span><strong>${escapeHtml(accessMode)}</strong></div>
+      <div class="detail-item"><span>文档章节</span><strong>${manifestSummary ? `${manifestSummary["文档章节数"] ?? "暂无"}` : "暂无"}</strong></div>
+    </div>
+    ${detailState.error ? `<div class="empty-block"><strong>数据加载失败</strong><p>${escapeHtml(detailState.error)}</p></div>` : ""}
+  `;
 }
 
-function renderDatasetSamplePreview(dataset) {
-  const rows = dataset.samplePreview ?? [];
-  const columns = dataset.samplePreviewColumns?.length ? dataset.samplePreviewColumns : rows[0] ? Object.keys(rows[0]) : [];
-  if (!rows.length || !columns.length) {
-    return `
-      <section class="dataset-info-section dataset-sample-section">
-        <div class="dataset-info-section-head">
-          <h4>样例展示</h4>
+function renderDatasetManifestPanel(dataset, detailState) {
+  const payload = detailState.manifestPayload;
+  if (detailState.status === "loading" && !payload) {
+    return renderSectionLoading("数据集清单", "正在加载 manifest 信息和结构化说明。");
+  }
+  if (detailState.status === "error" && !payload) {
+    return renderSectionLoading("数据集清单", detailState.error || "manifest 加载失败。");
+  }
+  if (!payload) {
+    return renderSectionLoading("数据集清单", "当前没有可展示的 manifest 信息。");
+  }
+
+  const manifest = payload.manifest || {};
+  const summary = payload.manifest_summary || buildManifestSummary(manifest);
+  const fileRows = (manifest.files || []).map((file) => [file.path || "暂无", file.format || "暂无", file.encoding || "-", file.description || "-"]);
+  const schemaEntries = Object.entries(manifest.schema?.fields || {});
+  const schemaRows = schemaEntries.map(([field, spec]) => [field, spec?.type || "-", spec?.required ? "是" : "否"]);
+  const expectationRows = Object.entries(manifest.expectations || {})
+    .filter(([, value]) => value !== null && value !== undefined && value !== "" && !(Array.isArray(value) && value.length === 0))
+    .map(([key, value]) => [key, Array.isArray(value) ? value.join("、") : typeof value === "object" ? JSON.stringify(value) : String(value)]);
+
+  return `
+    ${renderSectionHeader("数据集清单", "Manifest 结构化说明", "由 manifest.json 解析出的结构化接入信息、字段定义与说明文档。", detailState.status)}
+    ${renderMetricCards([
+      ["文件数", summary["文件数"] ?? 0, "当前数据集包含的文件清单"],
+      ["字段数", summary["字段数"] ?? 0, "Schema 中声明的字段数量"],
+      ["必填字段", summary["必填字段数"] ?? 0, "标记为 required 的字段数量"],
+      ["文档章节", summary["文档章节数"] ?? 0, "说明文档中的结构化章节"],
+      ["标签类别", summary["标签类别数"] ?? 0, "标签体系的类别数量"],
+      ["期望配置", summary["期望配置项数"] ?? 0, "expectations 中的配置项数量"]
+    ])}
+    <div class="section-grid section-grid--manifest">
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>文件清单</h3></div>
+        ${renderDataTable(["路径", "格式", "编码", "说明"], fileRows, "当前没有可展示的文件清单。")}
+      </section>
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>Schema 字段</h3></div>
+        ${renderDataTable(["字段", "类型", "必填"], schemaRows, "当前没有可展示的 Schema 字段。")}
+      </section>
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>标签与期望配置</h3></div>
+        ${renderKeyValueRows([
+          ["标签字段", manifest.labels?.field || "暂无"],
+          ["标签类别", (manifest.labels?.classes || []).join("、") || "暂无"],
+          ["最少样本数", manifest.expectations?.minimum_samples ?? "暂无"],
+          ["时间字段", manifest.expectations?.timestamp_field || "暂无"],
+          ["ID 字段", manifest.expectations?.id_field || "暂无"]
+        ])}
+        <div class="detail-chip-list">
+          ${(manifest.labels?.classes || []).map((item) => `<span class="detail-chip">${escapeHtml(item)}</span>`).join("") || '<span class="detail-muted">暂无标签类别</span>'}
         </div>
-        <div class="empty-block">
-          <strong>暂无样例数据</strong>
-          <p>当前数据集未返回可展示的样例行。</p>
+        ${expectationRows.length ? `<div class="detail-kv-group">${renderKeyValueRows(expectationRows)}</div>` : ""}
+      </section>
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>说明文档完整性</h3></div>
+        <div class="dataset-doc-grid">
+          ${renderDocumentationCards(manifest.documentation || {})}
         </div>
       </section>
-    `;
+    </div>
+    ${renderJsonDisclosure("查看原始数据集清单", manifest)}
+  `;
+}
+
+function renderDatasetProfilePanel(dataset, detailState) {
+  const profilePayload = detailState.profilePayload;
+  if (detailState.status === "loading" && !profilePayload) {
+    return renderSectionLoading("数据扫描画像", "正在扫描样本并生成运行画像。");
+  }
+  if (detailState.status === "error" && !profilePayload) {
+    return renderSectionLoading("数据扫描画像", detailState.error || "profile 加载失败。");
+  }
+  if (!profilePayload) {
+    return renderSectionLoading("数据扫描画像", "当前没有可展示的扫描画像。");
+  }
+
+  const profile = profilePayload.profile || {};
+  const manifest = detailState.manifestPayload?.manifest || {};
+  const summary = profilePayload.profile_summary || buildProfileSummary(profile);
+  const fileRows = (profile.files || []).map((item) => [item.path || "暂无", item.format || "暂无", item.readable ? "是" : "否", item.sample_count == null ? "-" : String(item.sample_count), item.error || "-"]);
+  const fieldRows = (profile.expected_fields || []).map((field) => {
+    const required = (profile.required_fields || []).includes(field) ? "是" : "否";
+    const nonEmpty = profile.non_empty_by_field?.[field] ?? 0;
+    const missing = profile.missing_by_field?.[field] ?? 0;
+    const unique = profile.unique_by_field?.[field] ?? 0;
+    return [field, required, String(nonEmpty), String(missing), String(unique)];
+  });
+  const labelRows = Object.entries(profile.label_counts || {}).sort((a, b) => b[1] - a[1]).map(([label, count]) => [label, String(count)]);
+  const violationRows = (profile.type_violations || []).slice(0, 12).map((item) => [String(item.row), item.field || "-", item.value == null ? "" : String(item.value), item.expected_type || "-"]);
+
+  return `
+    ${renderSectionHeader("数据扫描画像", "运行画像 profile", "由程序基于真实数据扫描得到的统计画像，突出可读性、完整性、重复性和时序特征。", detailState.status)}
+    ${renderMetricCards([
+      ["样本数", summary["样本数"] ?? 0, "扫描得到的总样本数量"],
+      ["可读文件", summary["可读文件数"] ?? 0, "成功读取的文件数量"],
+      ["字段数", summary["字段数"] ?? 0, "扫描时覆盖的字段数量"],
+      ["必填字段", summary["必填字段数"] ?? 0, "声明为必填的字段数量"],
+      ["缺失字段", summary["缺失字段数"] ?? 0, "所有字段层面的缺失单元格数"],
+      ["重复率", `${Math.round((summary["重复率"] || 0) * 100)}%`, "完全重复样本占比"],
+      ["标签类别", summary["标签类别数"] ?? 0, "实际出现的标签类别数量"],
+      ["类型违规", summary["类型违规数"] ?? 0, "类型校验不通过的单元格数"]
+    ])}
+    <div class="section-grid section-grid--profile">
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>文件扫描结果</h3></div>
+        ${renderDataTable(["路径", "格式", "可读", "样本数", "错误"], fileRows, "当前没有可展示的文件扫描结果。")}
+      </section>
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>字段完整性</h3></div>
+        ${renderDataTable(["字段", "必填", "非空", "缺失", "唯一值"], fieldRows, "当前没有可展示的字段扫描结果。")}
+      </section>
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>标签分布</h3></div>
+        ${renderDataTable(["标签", "数量"], labelRows, "当前没有可展示的标签分布。")}
+      </section>
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>类型违规样例</h3></div>
+        ${renderDataTable(["行号", "字段", "值", "期望类型"], violationRows, (profile.type_violations || []).length ? "" : "当前未发现类型违规。")}
+      </section>
+    </div>
+    ${renderJsonDisclosure("查看原始扫描画像", profile)}
+  `;
+}
+
+function renderDatasetSampleAndScorePanel(dataset) {
+  const rows = dataset.samplePreview ?? [];
+  const columns = dataset.samplePreviewColumns?.length ? dataset.samplePreviewColumns : rows[0] ? Object.keys(rows[0]) : [];
+  const dimensionRows = (dataset.dimensions || []).map((dimension) => [dimension.name, `${dimension.score.toFixed(1)} 分`, dimension.covered]);
+
+  return `
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">样例数据与评分概览</p>
+        <h3>样例数据与大类得分</h3>
+        <p class="section-lead">这里保留真实样例和三大类评分，方便快速核查数据内容和评估结果。</p>
+      </div>
+    </div>
+    <div class="section-grid section-grid--sample-score">
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>样例展示</h3></div>
+        ${rows.length && columns.length ? `
+          <div class="sample-table-wrap">
+            <table class="sample-table">
+              <thead>
+                <tr>${columns.map((column) => `<th>${escapeHtml(column)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${rows
+                  .map(
+                    (row) => `
+                      <tr>${columns.map((column) => `<td>${escapeHtml(row[column] ?? "")}</td>`).join("")}</tr>
+                    `
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : renderEmptyBlock("暂无样例数据", "当前数据集未返回可展示的样例行。")}
+      </section>
+      <section class="subpanel">
+        <div class="subpanel-head"><h3>三大类得分概览</h3></div>
+        ${renderDataTable(["大类", "得分", "覆盖指标"], dimensionRows, "当前没有可展示的评估结果。")}
+      </section>
+    </div>
+  `;
+}
+
+function renderSectionHeader(eyebrow, title, lead, status) {
+  return `
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">${eyebrow}</p>
+        <h3>${title}</h3>
+        <p class="section-lead">${lead}</p>
+      </div>
+      <span class="section-status ${status === "ready" ? "is-ready" : status === "loading" ? "is-loading" : status === "error" ? "is-error" : ""}">
+        ${status === "ready" ? "已加载" : status === "loading" ? "加载中" : status === "error" ? "加载失败" : "等待加载"}
+      </span>
+    </div>
+  `;
+}
+
+function renderMetricCards(items) {
+  return `
+    <div class="detail-metric-grid detail-metric-grid--compact">
+      ${items
+        .map(
+          ([label, value, caption]) => `
+            <article class="detail-metric-card">
+              <span>${escapeHtml(label)}</span>
+              <strong>${escapeHtml(String(value))}</strong>
+              <p>${escapeHtml(String(caption))}</p>
+            </article>
+          `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function renderKeyValueRows(rows) {
+  return `
+    <div class="dataset-info-list dataset-info-list--compact">
+      ${rows
+        .map(
+          ([label, value]) => `
+            <div class="dataset-info-row">
+              <span>${escapeHtml(String(label))}</span>
+              <strong>${escapeHtml(String(value ?? "暂无"))}</strong>
+            </div>
+          `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function renderDataTable(headers, rows, emptyText) {
+  if (!rows.length) {
+    return `<div class="empty-block"><strong>暂无数据</strong><p>${escapeHtml(String(emptyText))}</p></div>`;
   }
 
   return `
-    <section class="dataset-info-section dataset-sample-section">
-      <div class="dataset-info-section-head">
-        <h4>样例展示</h4>
-      </div>
-      <div class="sample-table-wrap">
-        <table class="sample-table">
-          <thead>
-            <tr>
-              ${columns.map((column) => `<th>${escapeHtml(column)}</th>`).join("")}
-            </tr>
-          </thead>
-          <tbody>
-            ${rows
-              .map(
-                (row) => `
-                  <tr>
-                    ${columns.map((column) => `<td>${escapeHtml(row[column] ?? "")}</td>`).join("")}
-                  </tr>
-                `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <div class="detail-table-wrap">
+      <table class="detail-table">
+        <thead>
+          <tr>${headers.map((header) => `<th>${escapeHtml(String(header))}</th>`).join("")}</tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map(
+              (row) => `
+                <tr>${row.map((cell) => `<td>${escapeHtml(String(cell ?? ""))}</td>`).join("")}</tr>
+              `
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 
-function renderDatasetDetailSection(section) {
+function renderJsonDisclosure(label, value) {
   return `
-    <section class="dataset-info-section">
-      <div class="dataset-info-section-head">
-        <h4>${section.title}</h4>
-      </div>
-      <div class="dataset-info-list">
-        ${section.items
-          .map(
-            ([label, value]) => `
-              <div class="dataset-info-row">
-                <span>${label}</span>
-                <strong>${value || "暂无"}</strong>
-              </div>
-            `
-          )
-          .join("")}
-      </div>
-    </section>
+    <details class="json-disclosure">
+      <summary>${escapeHtml(label)}</summary>
+      <pre>${escapeHtml(JSON.stringify(value, null, 2))}</pre>
+    </details>
   `;
+}
+
+function renderDocumentationCards(documentation) {
+  const entries = Object.entries(documentation || {});
+  if (!entries.length) {
+    return `<div class="empty-block"><strong>暂无说明文档</strong><p>当前没有可展示的文档章节。</p></div>`;
+  }
+
+  return entries
+    .map(([key, section]) => {
+      const sectionEntries = Object.entries(section || {});
+      const filledCount = sectionEntries.filter(([, value]) => String(value ?? "").trim()).length;
+      const totalCount = sectionEntries.length;
+      return `
+        <article class="dataset-doc-card">
+          <div class="dataset-doc-card-head">
+            <div>
+              <span class="dataset-doc-code">${escapeHtml(key)}</span>
+              <strong>${escapeHtml(prettyManifestDocTitle(key))}</strong>
+            </div>
+            <span class="section-chip">${filledCount}/${totalCount} 已填写</span>
+          </div>
+          <div class="dataset-doc-grid">
+            ${sectionEntries
+              .map(
+                ([label, value]) => `
+                  <div class="dataset-doc-row">
+                    <span>${escapeHtml(label)}</span>
+                    <strong>${escapeHtml(String(value ?? "暂无"))}</strong>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function buildManifestSummary(manifest) {
+  if (!manifest) {
+    return null;
+  }
+  const fields = manifest.schema?.fields || {};
+  return {
+    "文件数": manifest.files?.length || 0,
+    "字段数": Object.keys(fields).length,
+    "必填字段数": Object.values(fields).filter((spec) => spec && spec.required).length,
+    "文档章节数": Object.keys(manifest.documentation || {}).length,
+    "标签类别数": manifest.labels?.classes?.length || 0,
+    "期望配置项数": Object.keys(manifest.expectations || {}).length
+  };
+}
+
+function buildProfileSummary(profile) {
+  if (!profile) {
+    return null;
+  }
+  return {
+    "文件数": profile.files?.length || 0,
+    "可读文件数": profile.files?.filter((item) => item.readable).length || 0,
+    "样本数": profile.sample_count || 0,
+    "字段数": profile.expected_fields?.length || 0,
+    "必填字段数": profile.required_fields?.length || 0,
+    "缺失字段数": Object.values(profile.missing_by_field || {}).reduce((total, value) => total + Number(value || 0), 0),
+    "重复样本数": profile.duplicate_rows || 0,
+    "重复率": profile.duplicate_rate || 0,
+    "标签类别数": Object.keys(profile.label_counts || {}).length,
+    "非法标签数": (profile.invalid_labels || []).length,
+    "类型违规数": (profile.type_violations || []).length,
+    "时间起点": profile.timestamp_min || null,
+    "时间终点": profile.timestamp_max || null,
+    "平均文本长度": profile.average_text_length || 0,
+    "平均文本Token数": profile.average_text_token_count || 0,
+    "文本Token数": profile.text_token_count || 0,
+    "唯一文本Token数": profile.unique_text_token_count || 0
+  };
+}
+
+function prettyManifestDocTitle(key) {
+  const mapping = {
+    basic_info: "基本信息",
+    content_features: "内容特征",
+    construction_process: "建设过程",
+    application_instruction: "应用说明"
+  };
+  return mapping[key] || key;
+}
+
+function describeDatasetFormat(manifest) {
+  const formats = [...new Set((manifest.files || []).map((file) => String(file.format || "").toUpperCase()).filter(Boolean))];
+  if (!formats.length) {
+    return "未知";
+  }
+  return formats.join(" / ");
 }
 
 function inferDatasetFormat(manifestPath) {
   if (!manifestPath) {
-    return "待补充";
+    return "暂无";
   }
   if (manifestPath.endsWith(".json")) {
     return "Manifest JSON";
@@ -1163,12 +1732,38 @@ function inferDatasetFormat(manifestPath) {
   return "本地文件";
 }
 
+function renderSectionLoading(title, message) {
+  return `
+    <section class="subpanel section-loading-card">
+      <div class="subpanel-head"><h3>${escapeHtml(title)}</h3></div>
+      <div class="empty-block">
+        <strong>${escapeHtml(title)}加载中</strong>
+        <p>${escapeHtml(message)}</p>
+      </div>
+    </section>
+  `;
+}
+
+function describeEvaluationDatasetOption(dataset) {
+  const parts = [dataset.displayName || dataset.name || dataset.id];
+  if (dataset.domain) {
+    parts.push(dataset.domain);
+  }
+  if (dataset.type) {
+    parts.push(dataset.type);
+  }
+  if (dataset.sampleCount) {
+    parts.push(`${dataset.sampleCount} 条`);
+  }
+  return parts.join(" ｜ ");
+}
+
 function renderEvaluationPage() {
   ensureEvaluationOperatorSelection();
   const select = document.querySelector("#evaluation-dataset");
   select.innerHTML = state.platform.datasets.length
     ? state.platform.datasets
-        .map((dataset) => `<option value="${dataset.id}">${dataset.displayName}</option>`)
+        .map((dataset) => `<option value="${dataset.id}">${escapeHtml(describeEvaluationDatasetOption(dataset))}</option>`)
         .join("")
     : `<option value="">未登记数据集，可直接输入 manifest 路径</option>`;
   select.value = state.selectedDatasetId ?? state.platform.datasets[0]?.id ?? "";
@@ -1184,9 +1779,47 @@ function renderEvaluationPage() {
         .join("")
     : renderEmptyBlock("暂无评估指标", "当前还没有可用于展示的最近评估报告。");
 
+  renderEvaluationSelectionPreview();
   renderEvaluationQuickStats();
 
   renderEvaluationActionState();
+}
+
+function renderEvaluationSelectionPreview() {
+  const root = document.querySelector("#evaluation-selection-preview");
+  if (!root) {
+    return;
+  }
+  const dataset = getSelectedDataset();
+  const manifestPath = state.evaluationManifestPath.trim();
+  if (!dataset && !manifestPath) {
+    root.innerHTML = `
+      <article class="evaluation-selection-card is-empty">
+        <span>当前配置</span>
+        <strong>请选择数据集或输入 Manifest 路径</strong>
+        <p>选择已登记数据集后，系统会自动带入对应 manifest.json。</p>
+      </article>
+    `;
+    return;
+  }
+
+  root.innerHTML = `
+    <article class="evaluation-selection-card">
+      <span>已选数据集</span>
+      <strong>${escapeHtml(dataset?.displayName || dataset?.name || "手动 Manifest")}</strong>
+      <p>${escapeHtml(dataset ? `${dataset.id} · ${dataset.domain || "暂无领域"} · ${dataset.type || "暂无类型"}` : "未绑定已登记数据集")}</p>
+    </article>
+    <article class="evaluation-selection-card">
+      <span>样本规模</span>
+      <strong>${escapeHtml(dataset?.sampleCount || "待扫描")}</strong>
+      <p>${escapeHtml(dataset?.highQualityCandidate ? "当前为高质量候选数据集" : dataset?.finalScore == null ? "等待评估生成质量状态" : `最近评分 ${Number(dataset.finalScore).toFixed(1)} 分`)}</p>
+    </article>
+    <article class="evaluation-selection-card evaluation-selection-card--path">
+      <span>Manifest 路径</span>
+      <strong>${escapeHtml(manifestPath || "未填写")}</strong>
+      <p>评估引擎将根据该路径加载数据集清单并生成扫描画像。</p>
+    </article>
+  `;
 }
 
 function renderEvaluationQuickStats() {
@@ -1391,8 +2024,21 @@ function renderResultList() {
       renderResultList();
       renderResultDetail();
       switchPage("result-detail");
+      loadReportDetail(state.selectedResultId);
     });
   });
+}
+
+async function loadReportDetail(id) {
+  if (!state.platform.apiAvailable || !/^\d+$/.test(id) || state.reportDetails.has(id)) return;
+  try {
+    state.reportDetails.set(id, await trafficRequest(`/reports/${id}`));
+    if (state.selectedResultId === id) renderResultDetail();
+  } catch (error) {
+    if (state.selectedResultId === id) document.querySelector("#result-detail").insertAdjacentHTML(
+      "afterbegin", `<p class="desk-error" role="alert">${escapeHtml(error.message)}</p>`
+    );
+  }
 }
 
 function renderResultDetail() {
@@ -1402,6 +2048,19 @@ function renderResultDetail() {
     root.innerHTML = renderEmptyBlock("暂无结果详情", "当前没有可展示的评估结果详情。");
     return;
   }
+
+  const latest = state.platform.report;
+  const fullReport = state.reportDetails.get(result.id) ?? (latest?.generated_at === result.evaluatedAt ? latest : null);
+  const profileSummary = fullReport?.profile_summary || null;
+  const profileCards = profileSummary
+    ? renderMetricCards([
+        ["样本数", profileSummary["样本数"] ?? "暂无", "本次扫描得到的样本规模"],
+        ["可读文件", profileSummary["可读文件数"] ?? "暂无", "可成功读取的数据文件数"],
+        ["缺失字段", profileSummary["缺失字段数"] ?? "暂无", "字段级缺失单元格总数"],
+        ["重复率", `${Math.round((profileSummary["重复率"] || 0) * 100)}%`, "完全重复样本占比"],
+        ["类型违规", profileSummary["类型违规数"] ?? "暂无", "类型校验不通过的单元格数"]
+      ])
+    : "";
 
   root.innerHTML = `
     <section class="detail-page-panel">
@@ -1434,12 +2093,21 @@ function renderResultDetail() {
         <div class="detail-item"><span>领域</span><strong>${result.domain}</strong></div>
       </div>
     </section>
+    ${profileCards ? `
+      <section class="subpanel detail-page-panel">
+        <div class="subpanel-head">
+          <h3>数据扫描摘要</h3>
+        </div>
+        ${profileCards}
+      </section>
+    ` : ""}
+    ${fullReport?.traffic ? `<section class="subpanel detail-page-panel"><h3>交通专项报告</h3>${renderTrafficEvidence(fullReport.traffic)}</section>` : ""}
     <div class="subpanel detail-page-panel">
       <div class="subpanel-head">
         <h3>三大类评估结果</h3>
       </div>
       <div class="result-dimension-list">
-        ${Object.values(result.dimensions)
+        ${Object.values(fullReport?.dimensions ?? result.dimensions)
           .map((dimension) => renderResultDimensionCard(dimension))
           .join("")}
       </div>
@@ -1539,15 +2207,69 @@ function renderOperatorTree() {
   }
 
   root.innerHTML = `
-    <div class="operator-workbench">
-      <aside class="operator-dimension-nav">
-        <span>评估维度</span>
-        ${dimensions.map(renderOperatorDimensionNavItem).join("")}
-      </aside>
-      <div class="operator-dimension-board">
-        ${dimensions.map(renderOperatorDimensionSection).join("")}
+    ${renderOperatorCommandBoard(dimensions)}
+    ${renderTrafficDomainSpecPanel()}
+    <section class="operator-system-card operator-system-card--standard">
+      <div class="operator-section-kicker">
+        <span>国家规范底座</span>
+        <strong>3 大类 / 17 项指标 / 已实现算子分层管理</strong>
       </div>
-    </div>
+      <div class="operator-workbench">
+        <aside class="operator-dimension-nav">
+          <span>评估维度索引</span>
+          ${dimensions.map(renderOperatorDimensionNavItem).join("")}
+        </aside>
+        <div class="operator-dimension-board">
+          ${dimensions.map(renderOperatorDimensionSection).join("")}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderOperatorCommandBoard(dimensions) {
+  const { stats } = state.platform;
+  const trafficStats = trafficDomainStats();
+  const implementedOperators = stats.implementedOperatorCount ?? 0;
+  const totalOperators = implementedOperators + trafficStats.implementedCount;
+  const coverageRate = stats.totalIndicatorCount
+    ? Math.round((stats.coveredIndicatorCount / stats.totalIndicatorCount) * 100)
+    : 0;
+
+  return `
+    <section class="operator-command-board">
+      <div class="operator-command-copy">
+        <p class="eyebrow">Quality Operator Command Center</p>
+        <h2>高质量数据集评测算子体系</h2>
+        <p>以国家规范 17 项指标为底座，叠加交通领域时空、轨迹、事件与模型应用专项规则，形成可执行、可追溯、可演示的质量评估算子库。</p>
+      </div>
+      <div class="operator-command-metrics">
+        <div>
+          <span>规范覆盖</span>
+          <strong>${coverageRate}%</strong>
+          <em>${stats.coveredIndicatorCount}/${stats.totalIndicatorCount} 项指标</em>
+        </div>
+        <div>
+          <span>算子总量</span>
+          <strong>${totalOperators}</strong>
+          <em>通用 ${implementedOperators} / 交通专项 ${trafficStats.implementedCount}</em>
+        </div>
+        <div>
+          <span>交通适配</span>
+          <strong>${trafficStats.supportedTypeCount}/${trafficStats.totalTypeCount}</strong>
+          <em>当前支持数据类型</em>
+        </div>
+      </div>
+      <div class="operator-command-flow" aria-label="评估链路">
+        <span>数据集清单</span>
+        <i></i>
+        <span>扫描画像</span>
+        <i></i>
+        <span>指标算子</span>
+        <i></i>
+        <span>质量报告</span>
+      </div>
+    </section>
   `;
 }
 
@@ -1583,12 +2305,15 @@ function renderOperatorStats() {
   document.querySelector("#operator-last-updated").textContent = state.platform.report
     ? `最近更新：${formatDate(state.platform.report.generated_at)}`
     : "最近更新：暂无";
+  const trafficStats = trafficDomainStats();
   const statItems = [
     ["评估维度", `${stats.dimensionCount} 个`, "覆盖说明文档、数据质量、模型应用三类维度", "D"],
     ["评估指标", `${stats.totalIndicatorCount} 项`, "对齐质量评测规范 17 项指标", "M"],
     ["已接入算子", `${stats.implementedOperatorCount} 个`, "当前代码库已注册并可运行的检测算子", "O"],
     ["指标覆盖率", coverageRate, "全部规范指标均已接入至少一个算子", "C"],
-    ["待建设指标", `${pendingIndicatorCount} 项`, "后续重点转向高阶算子和阈值配置", "P"]
+    ["待建设指标", `${pendingIndicatorCount} 项`, "后续重点转向高阶算子和阈值配置", "P"],
+    ["交通扩展指标", `${trafficStats.indicatorCount} 项`, "面向交通运行、时空轨迹、事件安全和模型适配", "T"],
+    ["支持数据类型", `${trafficStats.supportedTypeCount}/${trafficStats.totalTypeCount}`, "当前自动化评估主路径为 Manifest + CSV", "S"]
   ];
 
   document.querySelector("#operator-stats").innerHTML = statItems
@@ -1622,10 +2347,14 @@ function buildOperatorTableGroups(query) {
 }
 
 function renderOperatorDimensionNavItem(dimension) {
+  const operatorCount = countOperatorsInDimension(dimension);
   return `
     <a href="#operator-dimension-${dimension.id}">
-      <span>${dimension.name}</span>
-      <strong>${dimension.indicators.length}</strong>
+      <span>
+        <strong>${dimension.name}</strong>
+        <em>${dimension.indicators.length} 项指标 · ${operatorCount} 个算子</em>
+      </span>
+      <b>${dimension.covered_indicator_count}/${dimension.indicator_count}</b>
     </a>
   `;
 }
@@ -1634,21 +2363,22 @@ function renderOperatorDimensionSection(dimension) {
   const coverage = dimension.indicator_count
     ? Math.round((dimension.covered_indicator_count / dimension.indicator_count) * 100)
     : 0;
+  const operatorCount = countOperatorsInDimension(dimension);
 
   return `
     <section class="operator-dimension-section" id="operator-dimension-${dimension.id}" data-dimension="${dimension.id}">
       <div class="operator-dimension-header">
         <div>
           <div class="dimension-title-row">
-            <h3>${dimension.name}</h3>
             <span class="dimension-index">${dimension.id}</span>
+            <h3>${dimension.name}</h3>
           </div>
           <p>${dimension.description}</p>
         </div>
         <div class="dimension-header-actions">
           <div class="dimension-build-status">
-            <strong>${dimension.covered_indicator_count}/${dimension.indicator_count}</strong>
-            <span>指标已覆盖</span>
+            <strong>${coverage}%</strong>
+            <span>${dimension.covered_indicator_count}/${dimension.indicator_count} 指标覆盖 · ${operatorCount} 个算子</span>
             <div class="dimension-progress">
               <span style="width: ${coverage}%"></span>
             </div>
@@ -1665,21 +2395,29 @@ function renderOperatorIndicatorRows(dimension) {
   return dimension.indicators
     .map((indicator) => {
       const rows = operatorRowsForIndicator(indicator);
+      const operatorCount = indicator.operators.length;
 
       return `
         <article class="operator-indicator-card">
           <div class="operator-indicator-summary">
-            <div>
-              <strong><span class="indicator-number">${indicator.code}.</span>${indicator.name}</strong>
-              <p>${indicator.definition}</p>
+            <div class="indicator-heading">
+              <span class="indicator-number">${indicator.code}</span>
+              <div>
+                <strong>${indicator.name}</strong>
+                <p>${indicator.definition}</p>
+              </div>
             </div>
-            <span class="indicator-coverage-tag">已接入 ${indicator.operators.length} 个算子</span>
+            <span class="indicator-coverage-tag">${operatorCount ? `已接入 ${operatorCount} 个算子` : "待接入算子"}</span>
           </div>
           <div class="operator-card-list">${rows.map(renderOperatorCard).join("")}</div>
         </article>
       `;
     })
     .join("");
+}
+
+function countOperatorsInDimension(dimension) {
+  return dimension.indicators.reduce((sum, indicator) => sum + indicator.operators.length, 0);
 }
 
 function operatorRowsForIndicator(indicator) {
@@ -1713,7 +2451,7 @@ function renderOperatorCard(row) {
               ${renderOperatorConfidence(row)}
             </div>
           `
-          : `<div><strong>${row.name}</strong><p>${row.meta}</p></div>`
+          : `<div class="operator-empty-state"><strong>${row.name}</strong><p>${row.meta}</p></div>`
       }
       <div class="operator-action-cell">${renderOperatorActions(row)}</div>
     </div>

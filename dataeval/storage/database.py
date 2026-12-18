@@ -1,16 +1,25 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from pathlib import Path
 from typing import Any
 
 
-DEFAULT_DB_PATH = Path("runtime/dataeval.db")
+DATAEVAL_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB_PATH = Path(os.environ.get("DATAEVAL_DB_PATH", DATAEVAL_ROOT / "runtime" / "dataeval.db")).expanduser()
 
 
-def connect(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
-    path = Path(db_path)
+def resolve_db_path(db_path: str | Path | None = None) -> Path:
+    path = Path(db_path or DEFAULT_DB_PATH).expanduser()
+    if not path.is_absolute():
+        path = DATAEVAL_ROOT / path
+    return path.resolve()
+
+
+def connect(db_path: str | Path | None = None) -> sqlite3.Connection:
+    path = resolve_db_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row

@@ -1,0 +1,16 @@
+{
+  "dataset_id": "traffic-trip-demo",
+  "name": "行程数据｜位置、速度与训练切分",
+  "dataset_type": "结构化行程 CSV",
+  "domain": "交通分析演示",
+  "files": [{"path": "trips.csv", "format": "csv"}],
+  "schema": {"fields": {"trip_id": {"type": "string", "required": true}, "trip_time": {"type": "timestamp", "required": true}, "split": {"type": "category", "required": true}, "longitude": {"type": "number"}, "latitude": {"type": "number"}, "distance_km": {"type": "number"}, "duration_minutes": {"type": "number"}}},
+  "expectations": {
+    "timestamp_field": "trip_time",
+    "traffic": {
+      "coordinate": {"longitude": "longitude", "latitude": "latitude", "bbox": [119.5, 29.7, 120.8, 30.7]},
+      "trip": {"distance_km": "distance_km", "duration_minutes": "duration_minutes", "max_speed_kmh": 130},
+      "split": {"field": "split", "timestamp": "trip_time", "order": ["train", "validation", "test"]}
+    }
+  }
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dataeval.services.evaluation_service import evaluate_and_store
+from dataeval.services.traffic_cases import CASE_DIR, TRAFFIC_CASES
 from dataeval.storage.database import connect, initialize
 
 
@@ -15,6 +16,7 @@ def main() -> None:
         Path("runtime/datasets/ft_aed/processed/ft-aed-nashville-2023-10-16.manifest.json"),
         Path("runtime/datasets/guangzhou_traffic_speed/processed/guangzhou-traffic-speed-2016-08-09-slice.manifest.json"),
         Path("runtime/datasets/xuancheng_trip/processed/xuancheng-trip-2019-week-slice.manifest.json"),
+        *(CASE_DIR / f"{name}.json" for name in reversed(TRAFFIC_CASES)),
     ]
     conn = connect()
     try:

@@ -1,0 +1,17 @@
+{
+  "dataset_id": "traffic-operation-fixed-demo",
+  "name": "高速运行监测｜整改复评样例",
+  "dataset_type": "结构化运行监测 CSV",
+  "domain": "交通运行演示",
+  "files": [{"path": "operation-fixed.csv", "format": "csv"}],
+  "schema": {"fields": {"road_id": {"type": "string", "required": true}, "timestamp": {"type": "timestamp", "required": true}, "speed_kmh": {"type": "number", "required": true}, "flow_15min": {"type": "integer", "required": true}}},
+  "expectations": {
+    "timestamp_field": "timestamp",
+    "traffic": {
+      "coverage": {"field": "road_id", "targets": ["G01-A", "G01-B", "G01-C"]},
+      "speed": {"field": "speed_kmh", "max": 130},
+      "flow": {"field": "flow_15min", "max": 500, "unit": "辆/15 分钟"},
+      "continuity": {"group": "road_id", "timestamp": "timestamp", "max_gap_minutes": 15}
+    }
+  }
+}

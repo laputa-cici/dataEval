@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>dataEval 数据集质量评估平台</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="workspace.css" />
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar">
         <div class="brand">
-          <span class="brand-mark">D</span>
+          <span class="brand-mark" aria-hidden="true">D</span>
           <div>
             <strong>dataEval</strong>
             <p>数据集质量评估平台</p>
@@ -18,14 +19,15 @@
         </div>
         <nav class="nav-list" aria-label="平台模块">
           <button class="nav-item active" type="button" data-page="overview">总览</button>
+          <button class="nav-item" type="button" data-page="traffic">交通专项评估</button>
           <button class="nav-item" type="button" data-page="datasets">数据集管理</button>
           <button class="nav-item" type="button" data-page="evaluation">自动化评估</button>
           <button class="nav-item" type="button" data-page="results">评估结果</button>
           <button class="nav-item" type="button" data-page="operators">算子管理</button>
         </nav>
         <div class="sidebar-note">
-          <span>规范主线</span>
-          <strong>3 大类 · 17 项指标 · 30 个检测算子</strong>
+          <span>通用质量评估</span>
+          <strong>3 大类 / 17 项指标 / 30 个算子</strong>
         </div>
       </aside>
 
@@ -34,18 +36,6 @@
           <section class="dashboard-hero" id="overview-hero"></section>
           <div class="stats-grid" id="overview-stats"></div>
           <div class="content-grid overview-grid">
-            <section class="panel">
-              <div class="panel-head">
-                <div>
-                  <p class="eyebrow">系统动态</p>
-                  <h2>公告与活动</h2>
-                </div>
-              </div>
-              <div class="empty-block">
-                <strong>暂无系统动态数据</strong>
-                <p>当前后台未提供公告、活动或广告位数据，因此此模块暂时留空。</p>
-              </div>
-            </section>
             <section class="panel">
               <div class="panel-head">
                 <div>
@@ -58,14 +48,21 @@
           </div>
         </section>
 
+        <section class="page" id="page-traffic" aria-labelledby="traffic-title">
+          <header class="workspace-hero traffic-desk-hero">
+            <div>
+              <p class="eyebrow">交通数据质量</p>
+              <h1 id="traffic-title">交通专项评估</h1>
+              <p>查看规则如何定位断档、越界、台账缺项和训练切分风险。</p>
+            </div>
+            <div class="traffic-desk-hero-meta" id="traffic-rule-count"></div>
+          </header>
+          <div id="traffic-desk"></div>
+        </section>
+
         <section class="page" id="page-datasets">
           <div class="toolbar">
             <input class="search-input" id="dataset-search" type="search" placeholder="查询数据集名称、领域或类型" />
-            <div class="toolbar-actions">
-              <button class="ghost-action" type="button" disabled>上传数据集</button>
-              <button class="ghost-action" type="button" disabled>下载数据集</button>
-              <button class="ghost-action" type="button" disabled>删除数据集</button>
-            </div>
           </div>
           <div class="content-grid dual-grid">
             <section class="panel">
@@ -113,16 +110,17 @@
                   <h2>评估任务配置</h2>
                 </div>
               </div>
-              <div class="form-grid">
-                <label class="field">
-                  <span>选择数据集</span>
+              <div class="form-grid evaluation-config-grid">
+                <label class="field evaluation-select-field">
+                  <span>选择已登记数据集</span>
                   <select id="evaluation-dataset"></select>
                 </label>
-                <label class="field">
-                  <span>Manifest 路径</span>
+                <label class="field evaluation-manifest-field">
+                  <span>Manifest 路径确认</span>
                   <input id="evaluation-manifest-path" type="text" placeholder="例如：examples/sample_traffic_dataset/manifest.json" />
                 </label>
               </div>
+              <div class="evaluation-selection-preview" id="evaluation-selection-preview"></div>
               <div class="operator-picker" id="evaluation-operator-picker"></div>
               <div class="action-row">
                 <button class="primary-action" id="evaluation-submit" type="button">开始自动化评估</button>
@@ -227,6 +225,7 @@
         <div class="modal-body" id="operator-modal-body"></div>
       </section>
     </div>
+    <script src="traffic.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

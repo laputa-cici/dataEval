@@ -9,9 +9,16 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from dataeval.services.evaluation_service import evaluate_and_store, platform_payload, sync_operator_registry
+from dataeval.services.evaluation_service import (
+    evaluate_and_store,
+    load_dataset_manifest_payload,
+    load_dataset_profile_payload,
+    platform_payload,
+    sync_operator_registry,
+)
 from dataeval.storage import repository
-from dataeval.storage.database import DEFAULT_DB_PATH, connect, initialize
+from dataeval.services.traffic_cases import CASE_DIR, TRAFFIC_CASES
+from dataeval.storage.database import DEFAULT_DB_PATH, connect, initialize, resolve_db_path
 
 
 class EvaluationRequest(BaseModel):
@@ -43,7 +50,20 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> FastAPI:
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok"}
+        with get_conn() as conn:
+            sync_operator_registry(conn)
+            counts = {
+                "datasets": conn.execute("SELECT COUNT(*) FROM datasets").fetchone()[0],
+                "operators": conn.execute("SELECT COUNT(*) FROM operators").fetchone()[0],
+                "reports": conn.execute("SELECT COUNT(*) FROM evaluation_reports").fetchone()[0],
+                "tasks": conn.execute("SELECT COUNT(*) FROM evaluation_tasks").fetchone()[0],
+            }
+        return {
+            "status": "ok",
+            "db_path": str(resolve_db_path(db_path)),
+            "counts": counts,
+            "ready": counts["datasets"] > 0 and counts["operators"] > 0,
+        }
 
     @app.get("/", include_in_schema=False)
     def root():
@@ -60,6 +80,26 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> FastAPI:
     def datasets():
         with get_conn() as conn:
             return {"items": repository.list_datasets(conn)}
+
+    @app.get("/api/datasets/{dataset_id}/manifest")
+    def dataset_manifest(dataset_id: str):
+        with get_conn() as conn:
+            try:
+                return load_dataset_manifest_payload(conn, dataset_id)
+            except LookupError as exc:
+                raise HTTPException(status_code=404, detail=str(exc)) from exc
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/datasets/{dataset_id}/scan-profile")
+    def dataset_scan_profile(dataset_id: str):
+        with get_conn() as conn:
+            try:
+                return load_dataset_profile_payload(conn, dataset_id)
+            except LookupError as exc:
+                raise HTTPException(status_code=404, detail=str(exc)) from exc
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/reports")
     def reports():
@@ -92,6 +132,22 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> FastAPI:
         with get_conn() as conn:
             sync_operator_registry(conn)
             return {"items": repository.list_operators(conn)}
+
+    @app.get("/api/traffic-cases")
+    def traffic_cases():
+        with get_conn() as conn:
+            latest_by_dataset = {}
+            for row in repository.list_reports(conn):
+                latest_by_dataset.setdefault(row["dataset_id"], row["id"])
+            return {"items": [{"id": key, **case, "report_id": latest_by_dataset.get(case["dataset_id"])}
+                              for key, case in TRAFFIC_CASES.items()]}
+
+    @app.post("/api/traffic-cases/{case_id}/evaluate")
+    def run_traffic_case(case_id: str):
+        if case_id not in TRAFFIC_CASES:
+            raise HTTPException(status_code=404, detail="演示案例不存在")
+        with get_conn() as conn:
+            return evaluate_and_store(conn, CASE_DIR / f"{case_id}.json")
 
     @app.post("/api/evaluations")
     def run_evaluation(request: EvaluationRequest):
