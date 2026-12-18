@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from dataeval.operators.traffic import TRAFFIC_OPERATORS
+from dataeval.operators.traffic_staged import STAGED_TRAFFIC_OPERATORS, STAGED_TRAFFIC_STATUS
 
 
 SUPPORTED_DATASET_TYPES: list[dict[str, Any]] = [
@@ -127,7 +128,7 @@ TRAFFIC_DOMAIN_SPEC: dict[str, Any] = {
                         },
                         {
                             "id": "TR-003-OP-002",
-                            "name": "高峰平峰覆盖算子",
+                            "name": "高峰与平峰覆盖算子",
                             "method": "按时段桶统计样本，检查早高峰、晚高峰、平峰、夜间是否均有有效样本覆盖。",
                             "input": "timestamp、peak_period_config",
                             "output": "时段覆盖矩阵、缺失时段、覆盖率",
@@ -172,10 +173,10 @@ TRAFFIC_DOMAIN_SPEC: dict[str, Any] = {
                         },
                         {
                             "id": "TR-005-OP-002",
-                            "name": "路网匹配距离代理算子",
+                            "name": "路网匹配距离检查算子",
                             "method": "在接入路网后，计算点到最近路段距离，统计超过阈值的疑似漂移点比例。",
                             "input": "lon/lat、road_network、max_match_distance",
-                            "output": "漂移点比例、疑似漂移样例、匹配距离分布",
+                            "output": "超限点比例、疑似漂移样例、最近路段及距离",
                             "status": "规划接入",
                         },
                     ],
@@ -238,6 +239,13 @@ TRAFFIC_DOMAIN_SPEC: dict[str, Any] = {
                             "output": "关键字段完整率、缺失字段排行、问题样本",
                             "status": "规则化设计",
                         },
+                        {
+                            "id": "TR-008-OP-002",
+                            "name": "事件起止时间与持续时长校验算子",
+                            "method": "核对事件结束是否早于开始，并根据起止时间和容差核验填报时长。",
+                            "input": "起止时间，选填持续时长、处置状态和允许误差",
+                            "output": "起止异常、时长差异和待回查事件位置",
+                        },
                     ],
                 },
             ],
@@ -254,10 +262,10 @@ TRAFFIC_DOMAIN_SPEC: dict[str, Any] = {
                     "operators": [
                         {
                             "id": "TR-009-OP-001",
-                            "name": "预测标签窗口完整性算子",
+                            "name": "预测标签与时间窗口完整性算子",
                             "method": "检查 label_field、prediction_horizon、history_window 等配置，并统计目标标签非空率。",
                             "input": "label_field、prediction_horizon、history_window、标签字段",
-                            "output": "标签非空率、窗口配置完整性、任务适配等级",
+                            "output": "标签非空率、窗口不符记录和实测时间差",
                             "status": "规划接入",
                         },
                     ],
@@ -275,6 +283,13 @@ TRAFFIC_DOMAIN_SPEC: dict[str, Any] = {
                             "output": "时间重叠区间、泄露风险样本、切分建议",
                             "status": "规划接入",
                         },
+                        {
+                            "id": "TR-010-OP-002",
+                            "name": "同一对象跨集合检查算子",
+                            "method": "按车辆、轨迹或事件等对象标识分组，检查同一对象是否出现在不同数据集合。",
+                            "input": "对象标识、集合字段和目标集合清单",
+                            "output": "对象级交叉数量、涉及集合和各集合的证据位置",
+                        },
                     ],
                 },
             ],
@@ -285,26 +300,32 @@ TRAFFIC_DOMAIN_SPEC: dict[str, Any] = {
 TRAFFIC_DOMAIN_SPEC.update(
     subtitle="围绕交通运行、行程空间、事件台账和训练切分，运行可配置的 CSV 检查规则。",
     positioning="专项评估提供问题证据和整改建议，通用质量总评分沿用原计算口径。",
-    version="traffic-quality-extension-1.0",
-    status="已上线首批可执行算子",
+    version="traffic-quality-extension-1.1",
+    status="首批 9 个已接入，第二批 8 个已开发未接入",
 )
 
-for dimension in TRAFFIC_DOMAIN_SPEC["dimensions"]:
-    for indicator in dimension["indicators"]:
-        for operator in indicator["operators"]:
-            implementation = TRAFFIC_OPERATORS.get(operator["id"])
-            if implementation:
-                operator.update(status="已实现", config_key=implementation[0], recommendation=implementation[2])
-
 OPERATOR_TEXT = {
+    "TR-001-OP-002": ("按目标区域统计观测数，以区域平均观测量为基准定位低覆盖区域并报告分布熵。", "区域字段、目标区域清单、最低相对覆盖比例"),
     "TR-002-OP-001": ("按清单设定上下限检查速度，空值和非有限数值也记录为异常。", "speed.field、speed.max（km/h）"),
     "TR-002-OP-002": ("按清单的统计窗口和容量上限检查流量。", "flow.field、flow.max、flow.unit"),
     "TR-003-OP-001": ("按路段或设备去重并排序，比较相邻有效时间点与断档阈值。", "continuity.group、continuity.timestamp、continuity.max_gap_minutes"),
+    "TR-003-OP-002": ("按业务时区和可配置时段统计观测数，检查高峰、平峰等时段是否达标。", "时间列、时段及最低观测数，可选业务时区、分组字段和目标分组"),
+    "TR-004-OP-001": ("按文件内原始记录顺序比较同一轨迹的相邻有效点，定位时间回跳和时间重复。", "轨迹标识、时间字段"),
+    "TR-005-OP-002": ("计算有效坐标点到最近路网线段的球面距离，以阈值识别疑似漂移点。", "经纬度、WGS84 GeoJSON 路网、距离阈值"),
     "TR-006-OP-001": ("按公里和分钟反推平均速度并与配置上限比对。", "trip.distance_km、trip.duration_minutes、trip.max_speed_kmh"),
+    "TR-007-OP-002": ("按事件类型及可配置的持续时长、影响范围条件核对严重等级。", "事件类型、等级、等级规则，可选时长和影响范围字段"),
+    "TR-009-OP-001": ("核对标签是否缺失、历史窗口是否足够、目标时间是否符合预测提前量。", "标签、预测基准、历史起止、目标时间及窗口约束"),
     "TR-010-OP-001": ("比较相邻集合的最晚、最早时间，定位时间交叉或顺序异常。", "split.field、split.timestamp、split.order"),
 }
 for dimension in TRAFFIC_DOMAIN_SPEC["dimensions"]:
     for indicator in dimension["indicators"]:
         for operator in indicator["operators"]:
-            if operator["id"] in OPERATOR_TEXT:
-                operator["method"], operator["input"] = OPERATOR_TEXT[operator["id"]]
+            operator_id = operator["id"]
+            if operator_id in TRAFFIC_OPERATORS:
+                key, _, recommendation = TRAFFIC_OPERATORS[operator_id]
+                operator.update(status="已实现", config_key=key, recommendation=recommendation)
+            elif operator_id in STAGED_TRAFFIC_OPERATORS:
+                key, _, recommendation = STAGED_TRAFFIC_OPERATORS[operator_id]
+                operator.update(status=STAGED_TRAFFIC_STATUS, config_key=key, recommendation=recommendation)
+            if operator_id in OPERATOR_TEXT:
+                operator["method"], operator["input"] = OPERATOR_TEXT[operator_id]

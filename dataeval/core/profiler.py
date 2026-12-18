@@ -11,7 +11,7 @@ from typing import Any
 from dataeval.core.models import DatasetManifest
 
 
-def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]:
+def profile_dataset(manifest: DatasetManifest, base_dir: Path, *, include_traffic_records: bool = False) -> dict[str, Any]:
     rows: list[dict[str, str]] = []
     file_profiles: list[dict[str, Any]] = []
     traffic_records = []
@@ -36,7 +36,7 @@ def profile_dataset(manifest: DatasetManifest, base_dir: Path) -> dict[str, Any]
                 reader = csv.DictReader(f)
                 file_rows = [{key: item for key, item in row.items() if key is not None} for row in reader]
                 rows.extend(file_rows)
-                if manifest.expectations.get("traffic"):
+                if include_traffic_records or manifest.expectations.get("traffic"):
                     traffic_records.extend((rel_path, index, row) for index, row in enumerate(file_rows, 1))
                 file_profiles.append(
                     {

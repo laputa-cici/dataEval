@@ -893,7 +893,7 @@ function trafficDomainStats() {
     implementedCount: operators.filter((item) => item.status === "已实现").length,
     supportedTypeCount: supportedTypes.filter((item) => item.status === "已支持").length,
     totalTypeCount: supportedTypes.length,
-    ruleReadyCount: operators.filter((item) => item.status === "规则化设计").length,
+    stagedCount: operators.filter((item) => item.status === "已开发未接入").length,
   };
 }
 
@@ -969,7 +969,8 @@ function renderTrafficDomainSpecPanel() {
         <div class="traffic-spec-kpis">
           <span><strong>${stats.dimensionCount}</strong> 维度</span>
           <span><strong>${stats.indicatorCount}</strong> 指标</span>
-          <span><strong>${stats.operatorCount}</strong> 算子</span>
+          <span><strong>${stats.implementedCount}</strong> 已接入</span>
+          <span><strong>${stats.stagedCount}</strong> 已开发未接入</span>
         </div>
       </div>
       <div class="traffic-spec-dimensions">
@@ -982,7 +983,8 @@ function renderTrafficDomainSpecPanel() {
 function renderTrafficDomainDimension(dimension) {
   const indicators = dimension.indicators ?? [];
   const operators = indicators.flatMap((indicator) => indicator.operators ?? []);
-  const readyCount = operators.filter((operator) => operator.status === "规则化设计").length;
+  const activeCount = operators.filter((operator) => operator.status === "已实现").length;
+  const stagedCount = operators.filter((operator) => operator.status === "已开发未接入").length;
   return `
     <article class="traffic-spec-dimension">
       <div class="traffic-spec-dimension-head">
@@ -991,7 +993,7 @@ function renderTrafficDomainDimension(dimension) {
           <strong>${escapeHtml(dimension.name)}</strong>
           <p>${escapeHtml(dimension.description)}</p>
         </div>
-        <em>${indicators.length} 项指标 · ${readyCount}/${operators.length} 规则化</em>
+        <em>${activeCount} 个已接入${stagedCount ? ` / ${stagedCount} 个已开发未接入` : ""}</em>
       </div>
       <div class="traffic-spec-indicators">
         ${indicators.map(renderTrafficDomainIndicator).join("")}
@@ -1017,7 +1019,8 @@ function renderTrafficDomainIndicator(indicator) {
 }
 
 function renderTrafficDomainOperator(operator) {
-  const statusClass = ["规则化设计", "已实现"].includes(operator.status) ? "rule-ready" : "planned";
+  const statusClasses = {已实现: "rule-ready", 已开发未接入: "staged"};
+  const statusClass = statusClasses[operator.status] ?? "planned";
   return `
     <div class="traffic-operator-row">
       <div>
@@ -1025,7 +1028,7 @@ function renderTrafficDomainOperator(operator) {
         <strong>${escapeHtml(operator.name)}</strong>
         <p>${escapeHtml(operator.method)}</p>
       </div>
-      <span class="traffic-operator-status ${statusClass}">${escapeHtml(operator.status)}</span>
+      <span class="traffic-operator-status ${statusClass}">${escapeHtml(operator.status === "已实现" ? "已接入" : operator.status)}</span>
     </div>
   `;
 }

@@ -25,7 +25,28 @@
 - `traffic.records` 是可读 CSV 记录数。每条规则提供自己的判定单位和分母，例如目标路段、相邻时间点或集合对。问题命中数按规则累计，同一记录可命中多条规则。
 - 每条规则报告完整问题数，保留前 20 条证据。`file + record` 定位到 CSV 文件名和从 1 开始的逻辑数据记录号（表头不计入）。带换行的 CSV 单元格仍算同一条记录。
 - 规则有配置错误或缺少有效输入时，单独标注“配置有误”或“数据不足”。不可读文件、未纳入时间检查的记录和未知规则单独列出。通用 30 个算子的原总分计算口径不变。
-- 当前专项入口面向结构化 CSV。路网匹配、视觉标注专项以及更细的训练泄漏检查仍然需要输入和实现。
+- 当前平台专项入口面向结构化 CSV。其 9 个已接入算子由 `expectations.traffic` 配置。
+
+## 第二批交通扩展算子
+
+以下 8 项均为**已开发未接入**。在数据集清单的 `expectations.traffic_staged` 下配置所需算子，从项目根目录执行离线命令。项目的常规评估入口只执行已接入算子。
+
+```bash
+python scripts/run_staged_traffic.py examples/traffic_staged/manifest.json -o runtime/staged-traffic-check.json
+```
+
+| 清单配置键 | 算子 | 检查内容和主要配置 |
+| --- | --- | --- |
+| `region_balance` | 区域覆盖均衡性 | 按 `field` 和 `targets` 统计各目标区域的观测数，以区域平均观测数乘 `min_relative_coverage` 识别低覆盖区域，同时报告分布熵。 |
+| `peak_coverage` | 高峰与平峰覆盖 | 按 `timestamp` 和 `periods` 检查各时段的最低记录数。支持跨午夜，起点计入、终点不计入。默认按 UTC+08:00 划分时段，可配置 `utc_offset`、`group` 和目标分组 `targets`，以识别整个目标分组缺测。 |
+| `trajectory_rollback` | 轨迹时间回跳 | 按文件内原始顺序检查同一 `group` 的相邻有效 `timestamp`，定位时间回跳和相邻重复。不同文件独立比较。 |
+| `road_match_distance` | 路网匹配距离 | 检查 `longitude`、`latitude` 到最近路网线段的球面距离是否超过 `max_distance_meters`。路网支持 WGS84 GeoJSON 的 LineString 和 MultiLineString，可内嵌 `road_network` 或用清单目录内的 `road_network_file`。 |
+| `event_severity` | 事件严重等级一致性 | 按 `event_type` 对照 `rules` 检查 `severity`，支持按持续时长和影响范围细分。同一事件类型按配置顺序采用首条匹配规则，阈值下限计入、上限不计入。 |
+| `event_duration` | 事件起止时间与持续时长 | 核对 `start` 和 `end`，可校验填报的 `duration_minutes` 是否超出 `tolerance_minutes`，并通过 `status` 和 `open_statuses` 区分尚未结束的事件。 |
+| `prediction_label_window` | 预测标签与时间窗口完整性 | 检查 `label` 是否有值，按 `anchor`、`history_start`、可选 `history_end` 和 `target` 核验历史窗口、预测提前量及历史数据是否晚于预测基准。 |
+| `cross_split_objects` | 同一对象跨集合 | 按 `object_id` 汇总对象在配置的 `splits` 中的出现位置，标出跨训练、验证或测试集的对象。有效集合不足两个时报告数据不足。 |
+
+样例使用 6 条合成 CSV 记录和一份合成路网，同时覆盖正常和异常情况。时间算子使用含时分的日期时间。未附时区偏移量的值应统一使用同一时间口径。报告记录每项的检查分母、问题数、证据样本和整改建议。
 
 ## 演示走法
 

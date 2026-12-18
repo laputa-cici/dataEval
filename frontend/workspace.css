@@ -124,6 +124,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #19a78e; outlin
 .finding-list strong { margin-right: 10px; }
 .finding-list code { color: #744319; overflow-wrap: anywhere; }
 .evidence-action { color: #316359; font-size: 13px; }
+.traffic-operator-status.staged { background: #fef0d9; border-color: #edc794; color: #754018; }
 .panel { border-color: var(--line); }
 
 @media (max-width: 1080px) {

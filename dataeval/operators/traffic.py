@@ -227,12 +227,16 @@ TRAFFIC_OPERATORS = {
 
 
 def evaluate_traffic(config, profile):
+    return evaluate_traffic_rules(config, profile, TRAFFIC_OPERATORS)
+
+
+def evaluate_traffic_rules(config, profile, operators):
     if not isinstance(config, dict) or not config:
         return None
     records = profile["traffic_records"]
     columns = {column for item in profile["files"] if item["readable"] for column in item["fields"]}
     results = []
-    for operator_id, (key, check, action) in TRAFFIC_OPERATORS.items():
+    for operator_id, (key, check, action) in operators.items():
         if key not in config:
             continue
         result = {"operator_id": operator_id, "config_key": key, "recommendation": action, "checked": 0,
@@ -257,4 +261,4 @@ def evaluate_traffic(config, profile):
     return {"records": len(records), "unreadable_files": [item["path"] for item in profile["files"] if not item["readable"]],
             "executed": sum(item["status"] == "已执行" for item in results),
             "issue_count": sum(item["issue_count"] for item in results),
-            "unknown_rules": sorted(set(config) - {item[0] for item in TRAFFIC_OPERATORS.values()}), "results": results}
+            "unknown_rules": sorted(set(config) - {item[0] for item in operators.values()}), "results": results}

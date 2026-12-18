@@ -78,9 +78,11 @@ async function runTrafficCase() {
 
 function renderTrafficDesk() {
   const root = document.querySelector("#traffic-desk");
-  const ruleCount = [...trafficOperatorIndex().values()].filter((operator) => operator.status === "已实现").length;
+  const operators = [...trafficOperatorIndex().values()];
+  const ruleCount = operators.filter((operator) => operator.status === "已实现").length;
+  const stagedCount = operators.filter((operator) => operator.status === "已开发未接入").length;
   document.querySelector("#traffic-rule-count").innerHTML =
-    `<strong>${ruleCount}</strong><span>可执行交通算子</span>`;
+    `<strong>${ruleCount}</strong><span>已接入交通算子</span>${stagedCount ? `<span>${stagedCount} 个已开发未接入</span>` : ""}`;
   const selected = trafficDesk.cases.find((item) => item.id === trafficDesk.active);
   const report = trafficDesk.reports.get(trafficDesk.active);
   if (!selected) {

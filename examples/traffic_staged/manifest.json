@@ -1,0 +1,26 @@
+{
+  "dataset_id": "traffic-staged-offline-demo",
+  "name": "交通扩展算子离线合成样例",
+  "dataset_type": "结构化交通 CSV",
+  "domain": "交通专项离线验证",
+  "files": [{"path": "observations.csv", "format": "csv"}],
+  "expectations": {
+    "traffic_staged": {
+      "region_balance": {"field": "region", "targets": ["东区", "西区", "南区"], "min_relative_coverage": 0.75},
+      "peak_coverage": {"timestamp": "observed_at", "group": "road_id", "utc_offset": "+08:00", "periods": {
+        "早高峰": {"start": "07:00", "end": "10:00"},
+        "平峰": {"start": "10:00", "end": "17:00"},
+        "夜间": {"start": "22:00", "end": "06:00"}
+      }},
+      "trajectory_rollback": {"group": "track_id", "timestamp": "observed_at"},
+      "road_match_distance": {"longitude": "longitude", "latitude": "latitude", "road_network_file": "roads.geojson", "max_distance_meters": 100},
+      "event_severity": {"event_type": "event_type", "severity": "severity", "duration_minutes": "duration_minutes", "impact": "affected_lanes", "rules": {
+        "事故": [{"allowed": ["严重"], "min_duration_minutes": 30, "min_impact": 2}, {"allowed": ["一般", "严重"]}],
+        "施工": [{"allowed": ["一般"]}]
+      }},
+      "event_duration": {"start": "event_start", "end": "event_end", "duration_minutes": "duration_minutes", "tolerance_minutes": 2, "status": "status", "open_statuses": ["处置中"]},
+      "prediction_label_window": {"label": "label", "anchor": "observed_at", "history_start": "history_start", "history_end": "history_end", "target": "target_time", "history_minutes": 30, "horizon_minutes": 15},
+      "cross_split_objects": {"object_id": "object_id", "split": "split", "splits": ["train", "validation", "test"]}
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type": "Feature", "properties": {"road_id": "G01-A"}, "geometry": {"type": "LineString", "coordinates": [[120, 30], [120.01, 30]]}}
+  ]
+}
